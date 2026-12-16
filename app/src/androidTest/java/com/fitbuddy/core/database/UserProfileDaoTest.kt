@@ -4,8 +4,12 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.fitbuddy.core.database.dao.UserProfileDao
 import com.fitbuddy.core.database.entity.UserProfileEntity
+import com.fitbuddy.data.repository.RoomUserProfileRepository
+import com.fitbuddy.domain.model.ExperienceLevel
+import com.fitbuddy.domain.model.FitnessGoal
+import com.fitbuddy.domain.model.MovementPattern
+import com.fitbuddy.domain.model.UserProfile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -19,31 +23,53 @@ import org.junit.runner.RunWith
 class UserProfileDaoTest {
 
     private lateinit var database: FitBuddyDatabase
-    private lateinit var dao: UserProfileDao
+    private lateinit var repository: RoomUserProfileRepository
 
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         database = Room.inMemoryDatabaseBuilder(context, FitBuddyDatabase::class.java).build()
-        dao = database.userProfileDao()
+        repository = RoomUserProfileRepository(database.userProfileDao(), CatalogSeeder(database))
     }
 
     @After
     fun tearDown() = database.close()
 
+    private val profile = UserProfile(
+        displayName = "Sam",
+        experience = ExperienceLevel.INTERMEDIATE,
+        goals = setOf(FitnessGoal.BUILD_MUSCLE, FitnessGoal.LOSE_FAT),
+        avoidedMovements = setOf(MovementPattern.HINGE),
+        createdAtEpochMillis = 1,
+        updatedAtEpochMillis = 1,
+    )
+
     @Test
     fun profileIsNullBeforeCreation() = runTest {
-        assertNull(dao.observeById(UserProfileEntity.SINGLE_PROFILE_ID).first())
+        assertNull(repository.observeProfile().first())
     }
 
     @Test
-    fun upsertInsertsThenUpdatesTheSingleProfile() = runTest {
-        dao.upsert(UserProfileEntity(displayName = "Athul", createdAt = 1L, updatedAt = 1L))
-        dao.upsert(UserProfileEntity(displayName = "Athul N", createdAt = 1L, updatedAt = 2L))
+    fun profileRoundTripsWithGoalsAndEnumSets() = runTest {
+        repository.saveProfile(profile)
+        assertEquals(profile, repository.observeProfile().first())
+    }
 
-        val stored = dao.observeById(UserProfileEntity.SINGLE_PROFILE_ID).first()
-        assertEquals("Athul N", stored?.displayName)
-        assertEquals(1L, stored?.createdAt)
-        assertEquals(2L, stored?.updatedAt)
+    @Test
+    fun savingAgainReplacesGoalsInsteadOfAppending() = runTest {
+        repository.saveProfile(profile)
+        repository.saveProfile(profile.copy(goals = setOf(FitnessGoal.MOBILITY), updatedAtEpochMillis = 2))
+
+        val stored = repository.observeProfile().first()!!
+        assertEquals(setOf(FitnessGoal.MOBILITY), stored.goals)
+        assertEquals(2L, stored.updatedAtEpochMillis)
+    }
+
+    @Test
+    fun deletingTheProfileCascadesToItsGoals() = runTest {
+        repository.saveProfile(profile)
+        database.openHelper.writableDatabase.execSQL("DELETE FROM user_profile")
+
+        assertEquals(emptyList<String>(), database.userProfileDao().observeGoalIds(UserProfileEntity.SINGLE_PROFILE_ID).first())
     }
 }

@@ -1,0 +1,143 @@
+<resources>
+    <!-- Fitness goals -->
+    <string name="goal_build_muscle">Build muscle</string>
+    <string name="goal_lose_fat">Lose fat</string>
+    <string name="goal_get_stronger">Get stronger</string>
+    <string name="goal_improve_endurance">Improve endurance</string>
+    <string name="goal_general_fitness">General fitness</string>
+    <string name="goal_mobility">Mobility</string>
+
+    <!-- Experience -->
+    <string name="experience_beginner">Beginner</string>
+    <string name="experience_beginner_desc">New to training, or returning after a long break.</string>
+    <string name="experience_intermediate">Intermediate</string>
+    <string name="experience_intermediate_desc">Training regularly for 6+ months and comfortable with common lifts.</string>
+    <string name="experience_advanced">Advanced</string>
+    <string name="experience_advanced_desc">Several years of consistent, structured training.</string>
+
+    <!-- Locations -->
+    <string name="location_gym">Gym</string>
+    <string name="location_home">Home</string>
+    <string name="location_outdoor">Outdoor</string>
+    <string name="location_custom">Custom</string>
+
+    <!-- Equipment categories -->
+    <string name="category_free_weights">Free weights</string>
+    <string name="category_machines">Machines</string>
+    <string name="category_functional">Functional</string>
+    <string name="category_accessories">Accessories</string>
+    <string name="category_cardio">Cardio</string>
+    <string name="category_no_equipment">No equipment</string>
+
+    <!-- Movement patterns -->
+    <string name="movement_push">Push</string>
+    <string name="movement_pull">Pull</string>
+    <string name="movement_squat">Squat</string>
+    <string name="movement_hinge">Hinge</string>
+    <string name="movement_lunge">Lunge</string>
+    <string name="movement_carry">Carry</string>
+    <string name="movement_rotation">Rotation</string>
+    <string name="movement_anti_rotation">Anti-rotation</string>
+    <string name="movement_cardio">Cardio</string>
+    <string name="movement_mobility">Mobility</string>
+
+    <!-- Muscle groups -->
+    <string name="muscle_chest">Chest</string>
+    <string name="muscle_back">Back</string>
+    <string name="muscle_shoulders">Shoulders</string>
+    <string name="muscle_biceps">Biceps</string>
+    <string name="muscle_triceps">Triceps</string>
+    <string name="muscle_forearms">Forearms</string>
+    <string name="muscle_abs">Abs</string>
+    <string name="muscle_core">Core</string>
+    <string name="muscle_quadriceps">Quadriceps</string>
+    <string name="muscle_hamstrings">Hamstrings</string>
+    <string name="muscle_glutes">Glutes</string>
+    <string name="muscle_calves">Calves</string>
+    <string name="muscle_full_body">Full body</string>
+
+    <!-- Form sections -->
+    <string name="field_name">Name</string>
+    <string name="field_name_hint">Used for your greeting</string>
+    <string name="field_birth_year">Birth year</string>
+    <string name="field_height_cm">Height (cm)</string>
+    <string name="optional">Optional</string>
+    <string name="section_goals">Goals</string>
+    <string name="section_goals_hint">Choose any that apply.</string>
+    <string name="section_experience">Experience</string>
+    <string name="section_availability">Availability</string>
+    <string name="field_days_per_week">Workouts per week</string>
+    <string name="field_session_minutes">Time per workout</string>
+    <string name="minutes_value">%1$d min</string>
+    <string name="section_preferences">Preferences</string>
+    <string name="field_focus_muscles">Muscles to focus on</string>
+    <string name="field_avoid_movements">Movements to avoid</string>
+    <string name="field_avoid_movements_hint">Generated workouts will leave these out. You can still add any exercise yourself.</string>
+    <string name="field_limitations_note">Notes on limitations</string>
+    <string name="field_limitations_note_hint">For your own reference, e.g. \"avoid deep knee bends\". FitBuddy does not give medical advice.</string>
+
+    <!-- Validation errors -->
+    <string name="error_name_too_long">Use 40 characters or fewer.</string>
+    <string name="error_birth_year">Enter a year between %1$d and %2$d.</string>
+    <string name="error_height">Enter a height between 100 and 250 cm.</string>
+    <string name="error_days">Choose 1 to 7 days.</string>
+    <string name="error_minutes">Choose 10 to 180 minutes.</string>
+    <string name="error_note_too_long">Use 500 characters or fewer.</string>
+    <string name="error_save_failed">Couldn\'t save. Please try again.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Welcome to FitBuddy</string>
+    <string name="onboarding_welcome_body">A few quick questions help FitBuddy suggest workouts that fit your goals, equipment and time. Everything stays on this phone, and you can change your answers later in Profile.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_skip_setup">Skip for now</string>
+    <string name="onboarding_profile_title">About you</string>
+    <string name="onboarding_goals_title">What are your goals?</string>
+    <string name="onboarding_experience_title">How experienced are you?</string>
+    <string name="onboarding_locations_title">Where do you work out?</string>
+    <string name="onboarding_locations_hint">Choose all that apply. Each location keeps its own equipment.</string>
+    <string name="onboarding_equipment_title">What equipment is there?</string>
+    <string name="onboarding_equipment_hint">We\'ve preselected typical equipment. Untick anything that isn\'t available. Bodyweight exercises are always available.</string>
+    <string name="onboarding_equipment_none">No locations selected, so you\'ll start with bodyweight exercises. You can add locations later in Profile.</string>
+    <string name="onboarding_availability_title">How much time do you have?</string>
+    <string name="onboarding_preferences_title">Any preferences?</string>
+    <string name="onboarding_step_progress">Step %1$d of %2$d</string>
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_finish">Finish</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_add">Add</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_manage">Manage</string>
+
+    <!-- Custom location -->
+    <string name="custom_location_name">Custom location name</string>
+    <string name="custom_location_add">Add custom location</string>
+    <string name="location_name">Location name</string>
+    <string name="error_location_name_blank">Enter a name.</string>
+
+    <!-- Profile tab -->
+    <string name="profile_your_profile">Your profile</string>
+    <string name="profile_not_set">Not set</string>
+    <string name="profile_summary_experience">Experience: %1$s</string>
+    <string name="profile_summary_goals">Goals: %1$s</string>
+    <string name="profile_summary_availability">%1$d workouts a week</string>
+    <string name="profile_summary_availability_minutes">%1$d workouts a week, %2$d min each</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_locations_title">Locations and equipment</string>
+    <string name="equipment_count">%1$d items</string>
+    <string name="equipment_bodyweight_only">Bodyweight only</string>
+    <string name="greeting_with_name">%1$s, %2$s</string>
+
+    <!-- Locations screens -->
+    <string name="locations_title">Locations</string>
+    <string name="locations_add_title">Add location</string>
+    <string name="locations_type">Type</string>
+    <string name="locations_delete_title">Delete %1$s?</string>
+    <string name="locations_delete_body">Its equipment settings will be removed. Your workout history is not affected.</string>
+    <string name="locations_last_location">Keep at least one location.</string>
+    <string name="location_equipment_hint">Tap to toggle. Changes save immediately. Bodyweight exercises are always available.</string>
+    <string name="location_not_found">This location no longer exists.</string>
+</resources>

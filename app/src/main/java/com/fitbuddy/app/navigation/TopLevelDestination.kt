@@ -5,13 +5,18 @@ import androidx.annotation.StringRes
 import com.fitbuddy.R
 import kotlinx.serialization.Serializable
 
-// Type-safe routes. Nested destinations (exercise detail, active workout, ...) are added
-// beside these in later milestones.
+// Type-safe routes.
 @Serializable data object HomeRoute
 @Serializable data object WorkoutsRoute
 @Serializable data object PlansRoute
 @Serializable data object ProgressRoute
+
+/** The Profile tab is a nested graph so the tab stays selected on its drill-down screens. */
+@Serializable data object ProfileGraph
 @Serializable data object ProfileRoute
+@Serializable data object EditProfileRoute
+@Serializable data object LocationsRoute
+@Serializable data class LocationEquipmentRoute(val locationId: Long)
 
 enum class TopLevelDestination(
     val route: Any,
@@ -22,5 +27,5 @@ enum class TopLevelDestination(
     WORKOUTS(WorkoutsRoute, R.drawable.ic_nav_workouts, R.string.nav_workouts),
     PLANS(PlansRoute, R.drawable.ic_nav_plans, R.string.nav_plans),
     PROGRESS(ProgressRoute, R.drawable.ic_nav_progress, R.string.nav_progress),
-    PROFILE(ProfileRoute, R.drawable.ic_nav_profile, R.string.nav_profile),
+    PROFILE(ProfileGraph, R.drawable.ic_nav_profile, R.string.nav_profile),
 }

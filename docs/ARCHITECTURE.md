@@ -95,6 +95,12 @@ PersonalRecord (exerciseId, type: MAX_WEIGHT | MAX_REPS | MAX_VOLUME, value, set
 ProgressMeasurement (type: BODY_WEIGHT | WAIST | …, value, unit, measuredAt)
 ```
 
+Implemented so far (M2): `user_profile`, `fitness_goal`, `user_fitness_goal`, `equipment`, `workout_location`, `user_equipment`, `seed_metadata`.
+- Profile preferences that are small enum sets (avoided movement patterns, focus muscles) are stored as comma-separated names via a `TypeConverter`. Unknown names are dropped on read, which keeps future backups forward-compatible.
+- `equipment` and `fitness_goal` are seeded by `CatalogSeeder` the first time a repository needs them, not at startup. Rows are upserted by stable ID, and the seed version is written in the same transaction.
+- Bodyweight is a catalogue item but is never stored per location; `WorkoutLocation.availableEquipmentIds` always includes it.
+- Onboarding writes the profile, goals and locations in one transaction, then sets the DataStore completion flag. If the app dies in between, onboarding simply runs again and the transaction replaces the earlier data.
+
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.
 - Indexes on every foreign key, plus `WorkoutSession(startedAt)`, `WorkoutSet(completedAt)`, `PersonalRecord(exerciseId, type)`, and unique `(exerciseId, muscleGroup)` / `(locationId, equipmentId)` pairs.

@@ -4,9 +4,14 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.fitbuddy.FitBuddyApplication
+import com.fitbuddy.core.database.CatalogSeeder
 import com.fitbuddy.core.database.FitBuddyDatabase
 import com.fitbuddy.core.datastore.UserPreferencesDataStore
+import com.fitbuddy.data.repository.RoomLocationRepository
+import com.fitbuddy.data.repository.RoomSetupRepository
 import com.fitbuddy.data.repository.RoomUserProfileRepository
+import com.fitbuddy.domain.repository.LocationRepository
+import com.fitbuddy.domain.repository.SetupRepository
 import com.fitbuddy.domain.repository.UserPreferencesRepository
 import com.fitbuddy.domain.repository.UserProfileRepository
 
@@ -19,12 +24,22 @@ class AppContainer(context: Context) {
 
     val database: FitBuddyDatabase by lazy { FitBuddyDatabase.build(appContext) }
 
+    private val catalogSeeder by lazy { CatalogSeeder(database) }
+
     val userPreferencesRepository: UserPreferencesRepository by lazy {
         UserPreferencesDataStore(appContext)
     }
 
     val userProfileRepository: UserProfileRepository by lazy {
-        RoomUserProfileRepository(database.userProfileDao())
+        RoomUserProfileRepository(database.userProfileDao(), catalogSeeder)
+    }
+
+    val locationRepository: LocationRepository by lazy {
+        RoomLocationRepository(database.locationDao(), database.catalogDao(), catalogSeeder)
+    }
+
+    val setupRepository: SetupRepository by lazy {
+        RoomSetupRepository(database, catalogSeeder, userPreferencesRepository)
     }
 }
 

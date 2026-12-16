@@ -2,6 +2,8 @@ package com.fitbuddy.app.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -9,13 +11,16 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -23,15 +28,41 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.fitbuddy.app.appContainer
+import com.fitbuddy.feature.equipment.LocationEquipmentScreen
+import com.fitbuddy.feature.equipment.LocationsScreen
 import com.fitbuddy.feature.home.HomeScreen
+import com.fitbuddy.feature.onboarding.OnboardingScreen
 import com.fitbuddy.feature.plans.PlansScreen
+import com.fitbuddy.feature.profile.EditProfileScreen
 import com.fitbuddy.feature.profile.ProfileScreen
 import com.fitbuddy.feature.progress.ProgressScreen
 import com.fitbuddy.feature.workouts.WorkoutsScreen
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun FitBuddyApp() {
+    val preferences = appContainer().userPreferencesRepository
+    val onboardingFlow = remember(preferences) { preferences.preferences.map { it.onboardingCompleted } }
+    // null while the (millisecond) DataStore read is in flight; the window background shows meanwhile.
+    val onboardingCompleted by onboardingFlow.collectAsStateWithLifecycle(initialValue = null)
+
+    // The Surface sets the default content colour, so text is readable on every screen,
+    // including onboarding, which sits outside the Scaffold.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        when (onboardingCompleted) {
+            null -> Box(Modifier.fillMaxSize())
+            false -> OnboardingScreen()
+            true -> MainScaffold()
+        }
+    }
+}
+
+@Composable
+private fun MainScaffold() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -74,7 +105,29 @@ fun FitBuddyApp() {
             composable<WorkoutsRoute> { WorkoutsScreen() }
             composable<PlansRoute> { PlansScreen() }
             composable<ProgressRoute> { ProgressScreen() }
-            composable<ProfileRoute> { ProfileScreen() }
+            navigation<ProfileGraph>(startDestination = ProfileRoute) {
+                composable<ProfileRoute> {
+                    ProfileScreen(
+                        onEditProfile = { navController.navigate(EditProfileRoute) },
+                        onManageLocations = { navController.navigate(LocationsRoute) },
+                    )
+                }
+                composable<EditProfileRoute> {
+                    EditProfileScreen(onDone = { navController.popBackStack() })
+                }
+                composable<LocationsRoute> {
+                    LocationsScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenLocation = { navController.navigate(LocationEquipmentRoute(it)) },
+                    )
+                }
+                composable<LocationEquipmentRoute> { entry ->
+                    LocationEquipmentScreen(
+                        locationId = entry.toRoute<LocationEquipmentRoute>().locationId,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+            }
         }
     }
 }

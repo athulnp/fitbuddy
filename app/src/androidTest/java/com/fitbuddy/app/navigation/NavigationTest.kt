@@ -1,11 +1,13 @@
 package com.fitbuddy.app.navigation
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.fitbuddy.MainActivity
+import com.fitbuddy.core.designsystem.theme.FitBuddyTheme
+import com.fitbuddy.testing.TestAppState
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,10 +16,16 @@ import org.junit.runner.RunWith
 class NavigationTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        TestAppState.reset(onboardingCompleted = true)
+        composeRule.setContent { FitBuddyTheme { FitBuddyApp() } }
+    }
 
     @Test
-    fun appStartsOnHome() {
+    fun appStartsOnHomeOnceSetUp() {
         composeRule.onNodeWithTag("screen_home").assertIsDisplayed()
     }
 
@@ -31,8 +39,11 @@ class NavigationTest {
     }
 
     @Test
-    fun returningToHomeAfterVisitingOtherTabs() {
-        composeRule.onNodeWithTag("nav_progress").performClick()
+    fun profileTabReturnsToItsRootFromADrillDownScreen() {
+        composeRule.onNodeWithTag("nav_profile").performClick()
+        composeRule.onNodeWithTag("locations_manage").performClick()
+        composeRule.onNodeWithTag("screen_locations").assertIsDisplayed()
+
         composeRule.onNodeWithTag("nav_home").performClick()
         composeRule.onNodeWithTag("screen_home").assertIsDisplayed()
     }

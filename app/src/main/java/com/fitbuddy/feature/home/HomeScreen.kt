@@ -2,14 +2,18 @@ package com.fitbuddy.feature.home
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitbuddy.R
+import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
 import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
 import com.fitbuddy.core.designsystem.theme.FitBuddyTheme
 import java.time.LocalTime
+import kotlinx.coroutines.flow.map
 
 enum class Greeting(@StringRes val textRes: Int) {
     MORNING(R.string.greeting_morning),
@@ -25,9 +29,17 @@ fun greetingFor(time: LocalTime): Greeting = when (time.hour) {
 
 @Composable
 fun HomeScreen() {
-    val greeting = remember { greetingFor(LocalTime.now()) }
+    val profileRepository = appContainer().userProfileRepository
+    val nameFlow = remember(profileRepository) { profileRepository.observeProfile().map { it?.displayName } }
+    val name by nameFlow.collectAsStateWithLifecycle(initialValue = null)
+    HomeContent(name)
+}
+
+@Composable
+private fun HomeContent(name: String?) {
+    val greeting = stringResource(remember { greetingFor(LocalTime.now()) }.textRes)
     FitBuddyScreen(
-        title = stringResource(greeting.textRes),
+        title = if (name == null) greeting else stringResource(R.string.greeting_with_name, greeting, name),
         subtitle = stringResource(R.string.tagline),
         testTag = "screen_home",
     ) {
@@ -58,5 +70,5 @@ fun HomeScreen() {
 @Preview
 @Composable
 private fun HomeScreenPreview() {
-    FitBuddyTheme { HomeScreen() }
+    FitBuddyTheme { HomeContent(name = "Alex") }
 }
