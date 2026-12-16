@@ -1,0 +1,150 @@
+# FitBuddy architecture
+
+## 1. Layers and modules
+
+Two Gradle modules. More modules would add build time without real benefit for a single app.
+
+| Module | Type | Contains | May depend on |
+|---|---|---|---|
+| `:domain` | Pure Kotlin/JVM | Models, enums, repository interfaces, use cases, workout generator | kotlinx-coroutines-core only |
+| `:app` | Android application | Compose UI, ViewModels, Room, DataStore, media, backup | `:domain`, AndroidX |
+
+Because `:domain` cannot see Android, Room or Compose types, the generator and business rules stay portable (for a future iOS app via KMP, or a backend) and are tested on the JVM.
+
+Packages inside `:app` (`com.fitbuddy`):
+
+```
+app/            AppContainer (manual DI), navigation/
+core/
+  database/     FitBuddyDatabase, entity/, dao/
+  datastore/    UserPreferencesDataStore
+  designsystem/ theme/ (colour, type, spacing, shape tokens), component/
+  backup/       (M9)
+data/
+  mapper/       entity <-> domain
+  repository/   Room/DataStore implementations of domain interfaces
+feature/<name>/ Screen + ViewModel per feature
+media/          (M7) manager/, cache/, manifest/, renderer/
+```
+
+Data flow: `Composable -> ViewModel (StateFlow<UiState>) -> domain repository interface -> data implementation -> Room/DataStore`. ViewModels expose immutable UI state and collect it with `collectAsStateWithLifecycle`. Screens are split into a stateful entry point (`ProfileScreen`) and a stateless content composable (`ProfileContent`) so they can be previewed and UI-tested without a ViewModel.
+
+**DI:** `AppContainer` holds lazily created singletons and lives on `FitBuddyApplication`. ViewModels are built with `viewModelFactory { initializer { … } }`. A DI framework (Hilt) can replace this later without touching `:domain`.
+
+## 2. Navigation map
+
+```
+Onboarding (M2, shown once; gated by DataStore flag)
+  Welcome → Profile → Goals → Experience → Locations → Equipment → Availability → Preferences
+
+Bottom navigation (5 tabs, one back stack each, state saved and restored)
+├─ Home
+│   ├─ Quick Start → Active Workout (M6)
+│   ├─ Today's workout → Active Workout
+│   └─ Exercise library shortcut → Exercise Library
+├─ Workouts
+│   ├─ Workout templates → Workout Builder (M4) → Exercise Picker
+│   └─ Exercise Library (M3) → Exercise Detail (media, steps, mistakes, safety, alternatives)
+├─ Plans
+│   ├─ Weekly schedule (M4)
+│   └─ Workout Generator (M5) → Generated plan (editable) → Workout Builder
+├─ Progress (M8)
+│   ├─ Calendar → Session detail
+│   ├─ Exercise history → charts
+│   └─ Personal records, body measurements
+└─ Profile
+    ├─ Fitness profile, goals, experience (M2)
+    ├─ Locations → Equipment per location (M2)
+    ├─ Units (M1, working), notifications
+    ├─ Backup / restore, import shared workout (M9)
+    └─ Media cache management (M7), About
+
+Active Workout (full screen, no bottom bar) → Workout Summary
+```
+
+Rule: starting a workout takes at most two taps from Home. Active Workout is a top-level destination outside the tabs, so an in-progress session restores straight to it on relaunch.
+
+## 3. Database entity plan
+
+Room is the source of truth. Enum vocabularies (muscle group, movement pattern, difficulty, location type, equipment category) are stored by name. Seeded reference rows use stable string IDs (`EX001`, `EQ_DUMBBELL`) so the seed is idempotent and backups stay portable. User-created rows use auto-generated `Long` IDs.
+
+```
+UserProfile (1 row)
+ ├─< UserFitnessGoal >── FitnessGoal                      many-to-many
+ └─< WorkoutLocation (GYM/HOME/OUTDOOR/CUSTOM)
+        └─< UserEquipment >── Equipment                    per-location availability
+
+Exercise
+ ├─< ExerciseMuscle >── MuscleGroup   (role: PRIMARY | SECONDARY)
+ ├─< ExerciseEquipment >── Equipment  (mandatory: Boolean)
+ └─< ExerciseAlternative (exerciseId, alternativeId)       self many-to-many
+
+WorkoutPlan (template; split type)
+ └─< WorkoutDay (order)
+       └─< WorkoutExercise (order, sets, reps range, target weight kg, rest s) ── Exercise
+WorkoutSchedule (dayOfWeek → WorkoutDay)
+
+WorkoutSession (state, startedAt, endedAt, pausedDuration, notes,
+                planNameSnapshot, sourceWorkoutDayId nullable ON DELETE SET NULL)
+ └─< WorkoutSessionExercise (order, plannedExerciseId?, performedExerciseId,
+                             exerciseNameSnapshot, skipped)
+       └─< WorkoutSet (setNumber, targetReps, actualReps, actualWeightKg, rpe?,
+                       status, completedAt, note)
+
+PersonalRecord (exerciseId, type: MAX_WEIGHT | MAX_REPS | MAX_VOLUME, value, setId, achievedAt)
+ProgressMeasurement (type: BODY_WEIGHT | WAIST | …, value, unit, measuredAt)
+```
+
+Key rules:
+- **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.
+- Indexes on every foreign key, plus `WorkoutSession(startedAt)`, `WorkoutSet(completedAt)`, `PersonalRecord(exerciseId, type)`, and unique `(exerciseId, muscleGroup)` / `(locationId, equipmentId)` pairs.
+- Multi-row writes (save plan, finish session, restore backup) run in `withTransaction`.
+- Weights are always stored in kg; unit conversion happens only in the UI (`WeightConversion`).
+- Schema exports go in `app/schemas/`. Version 1 stays mutable until the first build is shared; after that every change ships with a `Migration` and a `MigrationTestHelper` test.
+- Exercise media is **never** stored in Room, only the manifest metadata. Files live in the cache directory.
+
+## 4. Performance and size strategy
+
+Startup
+- Nothing runs in `Application.onCreate`. The DI container, Room and DataStore are lazy, and Room opens its file on the first query.
+- The window background matches the theme, so there's no white flash and no splash work.
+- No network, media players or manifest refresh at startup. A Baseline Profile and Macrobenchmark come in M9.
+
+Runtime
+- Room suspend/Flow APIs keep the database off the main thread. Generation, serialization and backup use `Dispatchers.Default` / `IO`.
+- `LazyColumn` with stable keys everywhere. UI state is immutable data classes. Tab switches have no animation.
+- Rest timer: store the deadline as epoch millis in Room and derive remaining time from the clock, so it survives process death (M6).
+
+Size
+- R8 and resource shrinking are on for release from day one. English-only resources (`resourceConfigurations`).
+- No icon library (`material-icons-extended` is large). Navigation icons are hand-made vector drawables.
+- System font only. No bundled videos or GIFs. Exercise illustrations are reused vector parts (M3/M7).
+- No Firebase, Retrofit, analytics or image-loading library. Media downloads in M7 will use `HttpURLConnection`, plus Media3 ExoPlayer for video only.
+- APK/AAB size is recorded in the checklist after each milestone. Targets are budgets to verify, not claims.
+
+## 5. Dependency inventory (M1)
+
+| Dependency | Why |
+|---|---|
+| core-ktx, activity-compose | Compose host activity, edge-to-edge |
+| lifecycle-runtime-compose / viewmodel-compose | Lifecycle-aware state collection, ViewModels |
+| navigation-compose | Type-safe navigation (uses kotlinx-serialization-core transitively) |
+| compose BOM: ui, material3, tooling-preview | UI toolkit (tooling only in debug) |
+| room-runtime, room-ktx, room-compiler (KSP) | Local database |
+| datastore-preferences | Small key-value preferences |
+| kotlinx-coroutines-core (`:domain`) | `Flow` in repository contracts |
+| junit, coroutines-test, androidx test, compose ui-test | Tests only, not shipped |
+
+Versions are pinned in `gradle/libs.versions.toml`: Gradle 9.9.3, AGP 9.5.3 (built-in Kotlin, so no `kotlin-android` plugin), Kotlin 2.4.21, KSP 2.3.14, Compose BOM 2026.11.01, Room 2.8.5, compileSdk 37.1 (Compose 1.13 requires it), targetSdk 37, minSdk 26. All are stable releases at least two weeks old when chosen (2026-12-16). Android Studio's bundled JDK is Java 25, which Gradle 8.x cannot run, so Gradle 9 is required. Take upgrades one milestone at a time and rebuild after each.
+
+## 6. Assumptions (defaults chosen instead of blocking)
+
+1. One local user per device; no accounts.
+2. Dark theme only.
+3. English only for the MVP; all strings are already in `strings.xml`.
+4. Weights stored in kg; default display unit is kg, switchable to lb.
+5. Application ID `com.fitbuddy`. Change it before the first Play upload if that ID is taken.
+6. Release builds use the debug signing key until a release keystore is created (M9).
+7. Android auto-backup is disabled in favour of the explicit JSON backup.
+8. CDN provider undecided. The media base URL will be a build config value (M7).
+9. Reference device for performance targets: to be chosen by the owner (e.g. a recent mid-range Samsung A-series or Pixel "a" phone).

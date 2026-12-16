@@ -1,0 +1,5 @@
+<resources>
+    <!-- Mirrors FitBuddyColors.Background so the window never flashes white before Compose draws. -->
+    <color name="fb_background">#FF121417</color>
+    <color name="fb_accent">#FF7BD88F</color>
+</resources>
