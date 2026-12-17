@@ -15,6 +15,15 @@ import kotlinx.serialization.Serializable
 @Serializable data object WorkoutsRoute
 @Serializable data object ExerciseLibraryRoute
 @Serializable data class ExerciseDetailRoute(val exerciseId: String)
+@Serializable data class PlanEditorRoute(val planId: Long)
+@Serializable data class WorkoutDayRoute(val dayId: Long)
+
+/** [locationId] pre-selects the library's location filter; [NO_LOCATION] means none. */
+@Serializable data class ExercisePickerRoute(val dayId: Long, val locationId: Long = NO_LOCATION) {
+    companion object {
+        const val NO_LOCATION = -1L
+    }
+}
 
 /** The Profile tab is a nested graph so the tab stays selected on its drill-down screens. */
 @Serializable data object ProfileGraph

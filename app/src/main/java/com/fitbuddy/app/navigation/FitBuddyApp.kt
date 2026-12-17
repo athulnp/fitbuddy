@@ -38,6 +38,9 @@ import com.fitbuddy.feature.home.HomeScreen
 import com.fitbuddy.feature.library.ExerciseDetailScreen
 import com.fitbuddy.feature.library.ExerciseLibraryScreen
 import com.fitbuddy.feature.onboarding.OnboardingScreen
+import com.fitbuddy.feature.planner.ExercisePickerScreen
+import com.fitbuddy.feature.planner.PlanEditorScreen
+import com.fitbuddy.feature.planner.WorkoutDayScreen
 import com.fitbuddy.feature.plans.PlansScreen
 import com.fitbuddy.feature.profile.EditProfileScreen
 import com.fitbuddy.feature.profile.ProfileScreen
@@ -113,7 +116,43 @@ private fun MainScaffold() {
             }
             navigation<WorkoutsGraph>(startDestination = WorkoutsRoute) {
                 composable<WorkoutsRoute> {
-                    WorkoutsScreen(onOpenLibrary = { navController.navigate(ExerciseLibraryRoute) })
+                    WorkoutsScreen(
+                        onOpenLibrary = { navController.navigate(ExerciseLibraryRoute) },
+                        onOpenPlan = { navController.navigate(PlanEditorRoute(it)) },
+                    )
+                }
+                composable<PlanEditorRoute> { entry ->
+                    PlanEditorScreen(
+                        planId = entry.toRoute<PlanEditorRoute>().planId,
+                        onBack = { navController.popBackStack() },
+                        onOpenDay = { navController.navigate(WorkoutDayRoute(it)) },
+                        // A duplicate replaces the original on the back stack, so Back returns to the list.
+                        onOpenPlan = { navController.navigate(PlanEditorRoute(it)) { popUpTo<WorkoutsRoute>() } },
+                    )
+                }
+                composable<WorkoutDayRoute> { entry ->
+                    WorkoutDayScreen(
+                        dayId = entry.toRoute<WorkoutDayRoute>().dayId,
+                        onBack = { navController.popBackStack() },
+                        onAddExercise = { locationId ->
+                            navController.navigate(
+                                ExercisePickerRoute(
+                                    entry.toRoute<WorkoutDayRoute>().dayId,
+                                    locationId ?: ExercisePickerRoute.NO_LOCATION,
+                                ),
+                            )
+                        },
+                        onOpenDay = { navController.navigate(WorkoutDayRoute(it)) { popUpTo<WorkoutDayRoute> { inclusive = true } } },
+                        onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
+                    )
+                }
+                composable<ExercisePickerRoute> { entry ->
+                    val route = entry.toRoute<ExercisePickerRoute>()
+                    ExercisePickerScreen(
+                        dayId = route.dayId,
+                        locationId = route.locationId.takeIf { it != ExercisePickerRoute.NO_LOCATION },
+                        onDone = { navController.popBackStack() },
+                    )
                 }
                 composable<ExerciseLibraryRoute> {
                     ExerciseLibraryScreen(

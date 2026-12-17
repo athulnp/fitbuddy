@@ -51,13 +51,14 @@ data class ExerciseLibraryUiState(
 class ExerciseLibraryViewModel(
     exerciseRepository: ExerciseRepository,
     locationRepository: LocationRepository,
+    initialLocationId: Long? = null,
 ) : ViewModel() {
 
     // Compose state, not a flow round trip, so the text field never lags or jumps.
     var query by mutableStateOf("")
         private set
 
-    private val filters = MutableStateFlow(LibraryFilters())
+    private val filters = MutableStateFlow(LibraryFilters(locationId = initialLocationId))
 
     val uiState: StateFlow<ExerciseLibraryUiState> = combine(
         exerciseRepository.observeExercises(),
@@ -109,7 +110,10 @@ class ExerciseLibraryViewModel(
     companion object {
         const val MAX_QUERY = 50
 
-        fun factory(exerciseRepository: ExerciseRepository, locationRepository: LocationRepository) =
-            viewModelFactory { initializer { ExerciseLibraryViewModel(exerciseRepository, locationRepository) } }
+        fun factory(
+            exerciseRepository: ExerciseRepository,
+            locationRepository: LocationRepository,
+            initialLocationId: Long? = null,
+        ) = viewModelFactory { initializer { ExerciseLibraryViewModel(exerciseRepository, locationRepository, initialLocationId) } }
     }
 }

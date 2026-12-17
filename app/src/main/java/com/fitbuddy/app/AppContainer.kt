@@ -12,12 +12,14 @@ import com.fitbuddy.data.repository.RoomExerciseRepository
 import com.fitbuddy.data.repository.RoomLocationRepository
 import com.fitbuddy.data.repository.RoomSetupRepository
 import com.fitbuddy.data.repository.RoomUserProfileRepository
+import com.fitbuddy.data.repository.RoomWorkoutPlanRepository
 import com.fitbuddy.data.seed.ExerciseSeed
 import com.fitbuddy.domain.repository.ExerciseRepository
 import com.fitbuddy.domain.repository.LocationRepository
 import com.fitbuddy.domain.repository.SetupRepository
 import com.fitbuddy.domain.repository.UserPreferencesRepository
 import com.fitbuddy.domain.repository.UserProfileRepository
+import com.fitbuddy.domain.repository.WorkoutPlanRepository
 
 /**
  * Manual dependency injection. Everything is lazy so nothing is created at
@@ -48,6 +50,10 @@ class AppContainer(context: Context) {
 
     val exerciseRepository: ExerciseRepository by lazy {
         RoomExerciseRepository(database.exerciseDao(), exerciseSeeder)
+    }
+
+    val workoutPlanRepository: WorkoutPlanRepository by lazy {
+        RoomWorkoutPlanRepository(database, exerciseSeeder)
     }
 
     val setupRepository: SetupRepository by lazy {

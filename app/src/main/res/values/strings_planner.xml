@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_full_body">Full body</string>
+    <string name="split_push_pull_legs">Push/Pull/Legs</string>
+    <string name="split_upper_lower">Upper/Lower</string>
+    <string name="split_bro">Bro split</string>
+    <string name="split_ab">A/B split</string>
+    <string name="split_custom">Custom</string>
+
+    <string name="plans_list_title">Your workout plans</string>
+    <string name="plans_empty">No plans yet. Create one and add exercises from the library.</string>
+    <string name="plan_new">New plan</string>
+    <string name="plan_create">Create</string>
+    <string name="plan_name">Plan name</string>
+    <string name="plan_name_default">My plan</string>
+    <string name="plan_name_error">Enter a name</string>
+    <string name="plan_split">Split</string>
+    <string name="plan_location">Location</string>
+    <string name="plan_location_any">Any</string>
+    <plurals name="plan_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="plan_edit_title">Edit plan</string>
+    <string name="plan_days">Workout days</string>
+    <string name="plan_add_day">Add day</string>
+    <string name="plan_day_default">Day %1$d</string>
+    <string name="plan_duplicate">Duplicate plan</string>
+    <string name="plan_copy_name">%1$s (copy)</string>
+    <string name="plan_delete">Delete plan</string>
+    <string name="plan_delete_confirm">Delete \"%1$s\"? Its days are removed from your weekly schedule too.</string>
+    <string name="plan_not_found">This plan no longer exists.</string>
+    <string name="plan_autosave">Changes are saved automatically.</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+
+    <plurals name="day_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="day_minutes">about %1$d min</string>
+    <string name="day_name">Day name</string>
+    <string name="day_works">Works: %1$s</string>
+    <string name="day_empty">No exercises yet.</string>
+    <string name="day_add_exercise">Add exercise</string>
+    <string name="day_duplicate">Duplicate day</string>
+    <string name="day_delete">Delete day</string>
+    <string name="day_delete_confirm">Delete \"%1$s\" and its exercises?</string>
+    <string name="day_not_found">This workout day no longer exists.</string>
+    <string name="day_unavailable">Not possible at %1$s with its current equipment: %2$s</string>
+    <string name="day_limit">A day can hold up to %1$d exercises.</string>
+    <string name="exercise_remove">Remove %1$s</string>
+    <string name="targets_summary">%1$d × %2$s · %3$s rest</string>
+    <string name="targets_summary_weight">%1$d × %2$s · %3$s · %4$s rest</string>
+    <string name="targets_seconds">%1$d s</string>
+    <string name="targets_minutes">%1$d min</string>
+    <string name="targets_minutes_seconds">%1$d min %2$d s</string>
+
+    <string name="targets_title">Sets, reps and rest</string>
+    <string name="targets_sets">Sets</string>
+    <string name="targets_reps_min">Reps from</string>
+    <string name="targets_reps_max">Reps to</string>
+    <string name="targets_weight">Target weight (%1$s, optional)</string>
+    <string name="targets_rest">Rest between sets</string>
+    <string name="targets_error_sets">Sets must be 1–10.</string>
+    <string name="targets_error_reps">Reps must be 1–100, and \"from\" no more than \"to\".</string>
+    <string name="targets_error_weight">Weight must be between 0 and 500 kg (1,100 lb).</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="action_increase">Increase</string>
+    <string name="picker_title">Add exercise</string>
+    <string name="unit_kg_short">kg</string>
+    <string name="unit_lb_short">lb</string>
+
+    <string name="schedule_subtitle">Pick a workout for each day, or leave it as rest.</string>
+    <string name="schedule_rest">Rest</string>
+    <string name="schedule_pick_title">%1$s</string>
+    <string name="schedule_no_days">Create a plan in Workouts first, then schedule its days here.</string>
+    <string name="schedule_warning_days">%1$d training days scheduled, but your profile says %2$d per week.</string>
+    <string name="schedule_warning_back_to_back">%1$s and %2$s both work %3$s. Muscles usually recover better with a day between.</string>
+    <string name="schedule_warning_no_rest">No rest day this week. At least one is recommended.</string>
+    <string name="schedule_today">Today</string>
+</resources>

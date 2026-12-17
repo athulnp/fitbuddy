@@ -10,6 +10,7 @@ import com.fitbuddy.core.database.dao.CatalogDao
 import com.fitbuddy.core.database.dao.ExerciseDao
 import com.fitbuddy.core.database.dao.LocationDao
 import com.fitbuddy.core.database.dao.UserProfileDao
+import com.fitbuddy.core.database.dao.WorkoutPlanDao
 import com.fitbuddy.core.database.entity.EquipmentEntity
 import com.fitbuddy.core.database.entity.ExerciseEntity
 import com.fitbuddy.core.database.entity.FitnessGoalEntity
@@ -17,7 +18,11 @@ import com.fitbuddy.core.database.entity.SeedMetadataEntity
 import com.fitbuddy.core.database.entity.UserEquipmentEntity
 import com.fitbuddy.core.database.entity.UserFitnessGoalEntity
 import com.fitbuddy.core.database.entity.UserProfileEntity
+import com.fitbuddy.core.database.entity.WorkoutDayEntity
+import com.fitbuddy.core.database.entity.WorkoutExerciseEntity
 import com.fitbuddy.core.database.entity.WorkoutLocationEntity
+import com.fitbuddy.core.database.entity.WorkoutPlanEntity
+import com.fitbuddy.core.database.entity.WorkoutScheduleEntity
 
 /**
  * Local source of truth. Every schema change bumps the version and ships with a
@@ -33,10 +38,14 @@ import com.fitbuddy.core.database.entity.WorkoutLocationEntity
         UserEquipmentEntity::class,
         SeedMetadataEntity::class,
         ExerciseEntity::class,
+        WorkoutPlanEntity::class,
+        WorkoutDayEntity::class,
+        WorkoutExerciseEntity::class,
+        WorkoutScheduleEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 abstract class FitBuddyDatabase : RoomDatabase() {
@@ -44,6 +53,7 @@ abstract class FitBuddyDatabase : RoomDatabase() {
     abstract fun catalogDao(): CatalogDao
     abstract fun locationDao(): LocationDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun workoutPlanDao(): WorkoutPlanDao
 
     companion object {
         const val NAME = "fitbuddy.db"

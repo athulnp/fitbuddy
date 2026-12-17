@@ -45,17 +45,22 @@ import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.MuscleGroup
 
 @Composable
-fun ExerciseLibraryScreen(onBack: () -> Unit, onOpenExercise: (String) -> Unit) {
+fun ExerciseLibraryScreen(
+    onBack: () -> Unit,
+    onOpenExercise: (String) -> Unit,
+    title: String = stringResource(R.string.library_title),
+    initialLocationId: Long? = null,
+) {
     val container = appContainer()
     val viewModel: ExerciseLibraryViewModel = viewModel(
-        factory = ExerciseLibraryViewModel.factory(container.exerciseRepository, container.locationRepository),
+        factory = ExerciseLibraryViewModel.factory(container.exerciseRepository, container.locationRepository, initialLocationId),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
     Column(Modifier.fillMaxSize().imePadding().testTag("screen_library")) {
-        FitBuddyTopBar(title = stringResource(R.string.library_title), onBack = onBack)
+        FitBuddyTopBar(title = title, onBack = onBack)
         LazyColumn(
             modifier = Modifier.testTag("library_list"),
             contentPadding = PaddingValues(horizontal = Spacing.screenGutter, vertical = Spacing.md),

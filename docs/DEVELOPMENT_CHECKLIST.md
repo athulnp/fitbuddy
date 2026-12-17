@@ -47,7 +47,22 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
   - Search matches names only (not muscles or synonyms like "pullup").
   - Library filters reset if Android kills the app while it is in the background.
 
-## Milestone 4 — Workout planner
+## Milestone 4 — Workout planner (verified 2026-12-18)
+- [x] Plans with split type (Full body, PPL, Upper/Lower, Bro, A/B, Custom), optional location, default days per split
+- [x] Workout days: add, rename, reorder, duplicate, delete (1–7 per plan)
+- [x] Exercises per day from the library picker (pre-filtered to the plan's location): add, remove, reorder, sets, rep range, target weight (kg/lb), rest
+- [x] Duplicate and delete plans; every change saved immediately
+- [x] Duration estimate per day; warning when the plan's location lacks equipment for an exercise
+- [x] Weekly schedule on the Plans tab with advice (too many days, no rest day, same muscles back to back)
+- [x] Database v3 via `AutoMigration(2, 3)`, migration test; no new dependencies
+- [x] Unit tests: 68/68 pass (domain 31, app 37)
+- [x] Instrumented tests on API 37 emulator: 34/34 pass (adds plan repository/migration 6, planner UI 4)
+- [x] Manual release-build walkthrough with screenshots (new plan, plan editor, picker, day editor, targets dialog, schedule)
+- Known gaps:
+  - Time-based exercises (plank, wall sit, cardio) use reps for now; a "seconds" target type is needed before M6 logging.
+  - Reordering uses up/down buttons, not drag and drop.
+  - Spec deviation from M3: muscles/equipment/alternatives are columns, not many-to-many tables (decision pending).
+  - The final Plans-tab spacing tweak was verified by the release build, not by a rerun of the device tests.
 ## Milestone 5 — Workout generator
 ## Milestone 6 — Active workout
 ## Milestone 7 — Exercise media
@@ -59,6 +74,7 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 |---|---|---|---|---|---|
 | 2026-12-16 | M1 | 13.5 MB | 1.2 MB | ~1.06 s (5 runs: 836–1076 ms, `am start -W`) | API 37 emulator on dev PC, not a reference device |
 | 2026-12-16 | M2 | — | 1.52 MB | ~0.84 s (10 runs: 762–972 ms, after onboarding) | same emulator, 8 min after cold boot |
+| 2026-12-18 | M4 | — | 1.63 MB | ~0.41 s (10 runs: 284–1786 ms, emulator load < 2) | same emulator; readings while the emulator was busy were 0.75–1.09 s |
 | 2026-12-17 | M3 | 14.7 MB | 1.58 MB | ~0.38 s (10 runs: 263–542 ms); first launch after install 7.8 s | same emulator, long-running session |
 
 Emulator start times are indicative only. Real targets need a physical mid-range phone and Macrobenchmark (M9).

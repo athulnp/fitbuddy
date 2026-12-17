@@ -43,10 +43,10 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
 │   ├─ Today's workout → Active Workout
 │   └─ Exercise library shortcut → Exercise Library
 ├─ Workouts
-│   ├─ Workout templates → Workout Builder (M4) → Exercise Picker
+│   ├─ Workout plans → Plan editor (M4) → Workout day → Exercise picker / sets-reps-rest dialog
 │   └─ Exercise Library (M3) → Exercise Detail (muscle map, steps, mistakes, safety, alternatives)
 ├─ Plans
-│   ├─ Weekly schedule (M4)
+│   ├─ Weekly schedule with advice (M4)
 │   └─ Workout Generator (M5) → Generated plan (editable) → Workout Builder
 ├─ Progress (M8)
 │   ├─ Calendar → Session detail
@@ -77,10 +77,11 @@ UserProfile (1 row)
 Exercise (primary/secondary muscles, required equipment IDs, steps,
           mistakes, safety notes, alternative IDs: stored as columns, see M3 notes)
 
-WorkoutPlan (template; split type)
- └─< WorkoutDay (order)
-       └─< WorkoutExercise (order, sets, reps range, target weight kg, rest s) ── Exercise
-WorkoutSchedule (dayOfWeek → WorkoutDay)
+WorkoutPlan (name, split type, location? ON DELETE SET NULL)
+ └─< WorkoutDay (name, position)                                  CASCADE
+       └─< WorkoutExercise (position, sets, reps min/max,          CASCADE
+                            target weight kg?, rest s) ── Exercise
+WorkoutSchedule (ISO day of week PK → WorkoutDay)                 CASCADE
 
 WorkoutSession (state, startedAt, endedAt, pausedDuration, notes,
                 planNameSnapshot, sourceWorkoutDayId nullable ON DELETE SET NULL)
@@ -105,6 +106,15 @@ Added in M3 (schema version 2, `AutoMigration(1, 2)`): `exercise`.
 - Search and filters run in memory (`ExerciseSearch` in `:domain`) on `Dispatchers.Default`. A JVM test filters 5,000 exercises inside the 200 ms budget; the real catalogue has 70.
 - "Can be done at" means every required piece of equipment is available at that location (bodyweight always is).
 - Exercise illustrations are a front/back muscle map drawn with Compose `Canvas` from one shared shape table, so they cost no image files.
+
+Added in M4 (schema version 3, `AutoMigration(2, 3)`): `workout_plan`, `workout_day`, `workout_exercise`, `workout_schedule`.
+- A plan is intended training: named, with a split type (Full body, Push/Pull/Legs, Upper/Lower, Bro, A/B, Custom) and an optional location. New plans start with the split's default days, which the user can rename, reorder, duplicate or delete (1–7 days, up to 20 exercises each).
+- Every edit is written straight to Room ("saved automatically"), so there is no unsaved draft to lose on process death. Multi-row changes (create, duplicate, reorder) run in one transaction.
+- Order is an explicit `position` column, not a unique constraint, so reordering is a simple batch of updates.
+- Duplicating a plan deep-copies its days and exercises; the copy is independent. Schedule entries are not copied.
+- The schedule maps each weekday to at most one workout day; deleting the day clears that weekday. `ScheduleValidation` (`:domain`) gives advice only: more days than the profile allows, no rest day, and large muscles trained on consecutive days (Sunday wraps to Monday).
+- `WorkoutDuration` estimates session length as 3 s per rep plus planned rest between sets plus 60 s between exercises. M5's generator will reuse it.
+- **Deviation from the spec, open for decision:** the spec asks for explicit many-to-many tables (ExerciseMuscle, ExerciseEquipment, ExerciseAlternative). M3 stores these as columns on `exercise` instead. Converting them is a version 4 migration plus a seed version bump; see the M4 summary.
 
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.
@@ -145,6 +155,8 @@ Size
 | datastore-preferences | Small key-value preferences |
 | kotlinx-serialization-json 1.9.0 (M3) | Parses the bundled exercise seed; reused for backups in M9. The core library was already present via Navigation, so the JSON layer adds roughly 100–200 KB before R8 shrinking. |
 | room-testing (M3, tests only) | `MigrationTestHelper` for schema migration tests |
+
+M4 added no dependencies.
 | kotlinx-coroutines-core (`:domain`) | `Flow` in repository contracts |
 | junit, coroutines-test, androidx test, compose ui-test | Tests only, not shipped |
 

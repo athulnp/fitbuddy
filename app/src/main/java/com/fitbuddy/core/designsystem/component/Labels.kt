@@ -9,6 +9,7 @@ import com.fitbuddy.domain.model.FitnessGoal
 import com.fitbuddy.domain.model.LocationType
 import com.fitbuddy.domain.model.MovementPattern
 import com.fitbuddy.domain.model.MuscleGroup
+import com.fitbuddy.domain.model.SplitType
 
 // Display names for domain enums. The domain stays free of Android resources;
 // exhaustive `when`s make a new enum constant a compile error until it gets a label.
@@ -91,4 +92,14 @@ fun Difficulty.labelRes(): Int = when (this) {
     Difficulty.BEGINNER -> R.string.experience_beginner
     Difficulty.INTERMEDIATE -> R.string.experience_intermediate
     Difficulty.ADVANCED -> R.string.experience_advanced
+}
+
+@StringRes
+fun SplitType.labelRes(): Int = when (this) {
+    SplitType.FULL_BODY -> R.string.split_full_body
+    SplitType.PUSH_PULL_LEGS -> R.string.split_push_pull_legs
+    SplitType.UPPER_LOWER -> R.string.split_upper_lower
+    SplitType.BRO_SPLIT -> R.string.split_bro
+    SplitType.AB_SPLIT -> R.string.split_ab
+    SplitType.CUSTOM -> R.string.split_custom
 }
