@@ -35,6 +35,8 @@ import com.fitbuddy.app.appContainer
 import com.fitbuddy.feature.equipment.LocationEquipmentScreen
 import com.fitbuddy.feature.equipment.LocationsScreen
 import com.fitbuddy.feature.home.HomeScreen
+import com.fitbuddy.feature.library.ExerciseDetailScreen
+import com.fitbuddy.feature.library.ExerciseLibraryScreen
 import com.fitbuddy.feature.onboarding.OnboardingScreen
 import com.fitbuddy.feature.plans.PlansScreen
 import com.fitbuddy.feature.profile.EditProfileScreen
@@ -101,8 +103,32 @@ private fun MainScaffold() {
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
         ) {
-            composable<HomeRoute> { HomeScreen() }
-            composable<WorkoutsRoute> { WorkoutsScreen() }
+            composable<HomeRoute> {
+                HomeScreen(
+                    onOpenLibrary = {
+                        navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
+                        navController.navigate(ExerciseLibraryRoute) { launchSingleTop = true }
+                    },
+                )
+            }
+            navigation<WorkoutsGraph>(startDestination = WorkoutsRoute) {
+                composable<WorkoutsRoute> {
+                    WorkoutsScreen(onOpenLibrary = { navController.navigate(ExerciseLibraryRoute) })
+                }
+                composable<ExerciseLibraryRoute> {
+                    ExerciseLibraryScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
+                    )
+                }
+                composable<ExerciseDetailRoute> { entry ->
+                    ExerciseDetailScreen(
+                        exerciseId = entry.toRoute<ExerciseDetailRoute>().exerciseId,
+                        onBack = { navController.popBackStack() },
+                        onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
+                    )
+                }
+            }
             composable<PlansRoute> { PlansScreen() }
             composable<ProgressRoute> { ProgressScreen() }
             navigation<ProfileGraph>(startDestination = ProfileRoute) {

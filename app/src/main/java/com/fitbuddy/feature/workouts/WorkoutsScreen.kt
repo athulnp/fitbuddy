@@ -3,11 +3,14 @@ package com.fitbuddy.feature.workouts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fitbuddy.R
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.fitbuddy.core.designsystem.component.ActionCard
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
 import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
 
 @Composable
-fun WorkoutsScreen() {
+fun WorkoutsScreen(onOpenLibrary: () -> Unit) {
     FitBuddyScreen(
         title = stringResource(R.string.nav_workouts),
         subtitle = stringResource(R.string.workouts_subtitle),
@@ -21,10 +24,12 @@ fun WorkoutsScreen() {
             )
         }
         item(key = "library") {
-            MilestonePlaceholder(
+            ActionCard(
                 title = stringResource(R.string.home_library_title),
                 description = stringResource(R.string.home_library_description),
-                milestone = 3,
+                actionLabel = stringResource(R.string.library_open),
+                onClick = onOpenLibrary,
+                modifier = Modifier.testTag("workouts_library"),
             )
         }
     }

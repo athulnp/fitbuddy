@@ -9,6 +9,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.fitbuddy.core.designsystem.component.ActionCard
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
 import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
 import com.fitbuddy.core.designsystem.theme.FitBuddyTheme
@@ -28,15 +31,15 @@ fun greetingFor(time: LocalTime): Greeting = when (time.hour) {
 }
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onOpenLibrary: () -> Unit) {
     val profileRepository = appContainer().userProfileRepository
     val nameFlow = remember(profileRepository) { profileRepository.observeProfile().map { it?.displayName } }
     val name by nameFlow.collectAsStateWithLifecycle(initialValue = null)
-    HomeContent(name)
+    HomeContent(name, onOpenLibrary)
 }
 
 @Composable
-private fun HomeContent(name: String?) {
+private fun HomeContent(name: String?, onOpenLibrary: () -> Unit) {
     val greeting = stringResource(remember { greetingFor(LocalTime.now()) }.textRes)
     FitBuddyScreen(
         title = if (name == null) greeting else stringResource(R.string.greeting_with_name, greeting, name),
@@ -58,10 +61,12 @@ private fun HomeContent(name: String?) {
             )
         }
         item(key = "library") {
-            MilestonePlaceholder(
+            ActionCard(
                 title = stringResource(R.string.home_library_title),
                 description = stringResource(R.string.home_library_description),
-                milestone = 3,
+                actionLabel = stringResource(R.string.library_open),
+                onClick = onOpenLibrary,
+                modifier = Modifier.testTag("home_library"),
             )
         }
     }
@@ -70,5 +75,5 @@ private fun HomeContent(name: String?) {
 @Preview
 @Composable
 private fun HomeScreenPreview() {
-    FitBuddyTheme { HomeContent(name = "Alex") }
+    FitBuddyTheme { HomeContent(name = "Alex", onOpenLibrary = {}) }
 }

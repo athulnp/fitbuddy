@@ -2,6 +2,7 @@ package com.fitbuddy.core.designsystem.component
 
 import androidx.annotation.StringRes
 import com.fitbuddy.R
+import com.fitbuddy.domain.model.Difficulty
 import com.fitbuddy.domain.model.EquipmentCategory
 import com.fitbuddy.domain.model.ExperienceLevel
 import com.fitbuddy.domain.model.FitnessGoal
@@ -83,4 +84,11 @@ fun MuscleGroup.labelRes(): Int = when (this) {
     MuscleGroup.GLUTES -> R.string.muscle_glutes
     MuscleGroup.CALVES -> R.string.muscle_calves
     MuscleGroup.FULL_BODY -> R.string.muscle_full_body
+}
+
+@StringRes
+fun Difficulty.labelRes(): Int = when (this) {
+    Difficulty.BEGINNER -> R.string.experience_beginner
+    Difficulty.INTERMEDIATE -> R.string.experience_intermediate
+    Difficulty.ADVANCED -> R.string.experience_advanced
 }

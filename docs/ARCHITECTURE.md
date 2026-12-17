@@ -44,7 +44,7 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
 │   └─ Exercise library shortcut → Exercise Library
 ├─ Workouts
 │   ├─ Workout templates → Workout Builder (M4) → Exercise Picker
-│   └─ Exercise Library (M3) → Exercise Detail (media, steps, mistakes, safety, alternatives)
+│   └─ Exercise Library (M3) → Exercise Detail (muscle map, steps, mistakes, safety, alternatives)
 ├─ Plans
 │   ├─ Weekly schedule (M4)
 │   └─ Workout Generator (M5) → Generated plan (editable) → Workout Builder
@@ -74,10 +74,8 @@ UserProfile (1 row)
  └─< WorkoutLocation (GYM/HOME/OUTDOOR/CUSTOM)
         └─< UserEquipment >── Equipment                    per-location availability
 
-Exercise
- ├─< ExerciseMuscle >── MuscleGroup   (role: PRIMARY | SECONDARY)
- ├─< ExerciseEquipment >── Equipment  (mandatory: Boolean)
- └─< ExerciseAlternative (exerciseId, alternativeId)       self many-to-many
+Exercise (primary/secondary muscles, required equipment IDs, steps,
+          mistakes, safety notes, alternative IDs: stored as columns, see M3 notes)
 
 WorkoutPlan (template; split type)
  └─< WorkoutDay (order)
@@ -101,12 +99,19 @@ Implemented so far (M2): `user_profile`, `fitness_goal`, `user_fitness_goal`, `e
 - Bodyweight is a catalogue item but is never stored per location; `WorkoutLocation.availableEquipmentIds` always includes it.
 - Onboarding writes the profile, goals and locations in one transaction, then sets the DataStore completion flag. If the app dies in between, onboarding simply runs again and the transaction replaces the earlier data.
 
+Added in M3 (schema version 2, `AutoMigration(1, 2)`): `exercise`.
+- The catalogue lives in `assets/exercises.json` (versioned, 70 exercises) and is imported by `ExerciseSeeder` the first time the library opens, and again only when `ExerciseSeed.VERSION` increases. Rows are upserted by stable ID (`EX001`) and never deleted, so plans and history keep valid references.
+- Muscles, equipment and text lists are columns, not join tables. The catalogue is small and always loaded whole, so join tables would add queries without speeding anything up. Integrity is enforced by `ExerciseSeedTest`, which checks every equipment ID and alternative ID against the real asset.
+- Search and filters run in memory (`ExerciseSearch` in `:domain`) on `Dispatchers.Default`. A JVM test filters 5,000 exercises inside the 200 ms budget; the real catalogue has 70.
+- "Can be done at" means every required piece of equipment is available at that location (bodyweight always is).
+- Exercise illustrations are a front/back muscle map drawn with Compose `Canvas` from one shared shape table, so they cost no image files.
+
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.
 - Indexes on every foreign key, plus `WorkoutSession(startedAt)`, `WorkoutSet(completedAt)`, `PersonalRecord(exerciseId, type)`, and unique `(exerciseId, muscleGroup)` / `(locationId, equipmentId)` pairs.
 - Multi-row writes (save plan, finish session, restore backup) run in `withTransaction`.
 - Weights are always stored in kg; unit conversion happens only in the UI (`WeightConversion`).
-- Schema exports go in `app/schemas/`. Version 1 stays mutable until the first build is shared; after that every change ships with a `Migration` and a `MigrationTestHelper` test.
+- Schema exports go in `app/schemas/`. Since M3 every schema change bumps the version and ships with a migration (an `AutoMigration` where Room can derive it) and a `MigrationTestHelper` test.
 - Exercise media is **never** stored in Room, only the manifest metadata. Files live in the cache directory.
 
 ## 4. Performance and size strategy
@@ -128,7 +133,7 @@ Size
 - No Firebase, Retrofit, analytics or image-loading library. Media downloads in M7 will use `HttpURLConnection`, plus Media3 ExoPlayer for video only.
 - APK/AAB size is recorded in the checklist after each milestone. Targets are budgets to verify, not claims.
 
-## 5. Dependency inventory (M1)
+## 5. Dependency inventory
 
 | Dependency | Why |
 |---|---|
@@ -138,6 +143,8 @@ Size
 | compose BOM: ui, material3, tooling-preview | UI toolkit (tooling only in debug) |
 | room-runtime, room-ktx, room-compiler (KSP) | Local database |
 | datastore-preferences | Small key-value preferences |
+| kotlinx-serialization-json 1.9.0 (M3) | Parses the bundled exercise seed; reused for backups in M9. The core library was already present via Navigation, so the JSON layer adds roughly 100–200 KB before R8 shrinking. |
+| room-testing (M3, tests only) | `MigrationTestHelper` for schema migration tests |
 | kotlinx-coroutines-core (`:domain`) | `Flow` in repository contracts |
 | junit, coroutines-test, androidx test, compose ui-test | Tests only, not shipped |
 

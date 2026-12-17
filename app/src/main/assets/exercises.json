@@ -1,0 +1,705 @@
+{
+  "version": 1,
+  "exercises": [
+    {
+      "id": "EX001", "name": "Push-up",
+      "description": "Classic bodyweight press that builds the chest, shoulders and triceps.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["TRICEPS", "SHOULDERS", "CORE"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Place your hands slightly wider than your shoulders with your body in a straight line from head to heels.", "Lower your chest until it is just above the floor, elbows about 45 degrees from your body.", "Press the floor away to return to the top without letting your hips sag."],
+      "commonMistakes": ["Letting the hips sag or pike up.", "Flaring the elbows straight out to the sides.", "Doing half reps without lowering the chest."],
+      "safetyNotes": ["If your wrists hurt, try holding dumbbell handles or making fists."],
+      "alternatives": ["EX002", "EX003", "EX006"]
+    },
+    {
+      "id": "EX002", "name": "Knee push-up",
+      "description": "Push-up from the knees, a shorter lever for building up to full push-ups.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Kneel with your hands under your shoulders and walk them forward until your body is straight from knees to head.", "Lower your chest towards the floor with control.", "Press back up, keeping your hips in line with your shoulders."],
+      "commonMistakes": ["Bending at the hips instead of keeping a straight line.", "Dropping the head towards the floor."],
+      "safetyNotes": ["Use a folded towel or mat under your knees."],
+      "alternatives": ["EX001", "EX006"]
+    },
+    {
+      "id": "EX003", "name": "Dumbbell bench press",
+      "description": "Flat bench press with dumbbells, allowing a natural path for each arm.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["dumbbells", "bench"],
+      "instructions": ["Lie on the bench with feet flat and a dumbbell in each hand above your chest.", "Lower the dumbbells to the sides of your chest, elbows slightly tucked.", "Press them back up until your arms are straight but not locked hard."],
+      "commonMistakes": ["Bouncing the weights off the chest.", "Letting the wrists bend back."],
+      "safetyNotes": ["To finish a set, bring the dumbbells to your chest and sit up with them rather than dropping them to the sides."],
+      "alternatives": ["EX004", "EX006", "EX001"]
+    },
+    {
+      "id": "EX004", "name": "Barbell bench press",
+      "description": "The main barbell press for chest strength.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": ["barbell", "weight_plates", "bench"],
+      "instructions": ["Lie under the bar with eyes beneath it, feet planted and shoulder blades pulled back.", "Grip slightly wider than shoulder width and unrack the bar over your shoulders.", "Lower the bar to your lower chest with control.", "Press it back up over your shoulders."],
+      "commonMistakes": ["Lifting the hips off the bench.", "Bouncing the bar off the chest.", "Flaring the elbows to 90 degrees."],
+      "safetyNotes": ["Use a spotter or safety arms when lifting heavy.", "Do not use a thumbless grip."],
+      "alternatives": ["EX003", "EX006"]
+    },
+    {
+      "id": "EX005", "name": "Incline dumbbell press",
+      "description": "Press on an inclined bench that shifts more work to the upper chest.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["SHOULDERS", "TRICEPS"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": ["dumbbells", "bench"],
+      "instructions": ["Set the bench to a low incline of 30 to 45 degrees.", "Start with the dumbbells above your upper chest.", "Lower them to the sides of your upper chest, then press back up."],
+      "commonMistakes": ["Setting the bench too steep, turning it into a shoulder press.", "Arching off the bench."],
+      "safetyNotes": ["Make sure the bench is locked at its angle before you start."],
+      "alternatives": ["EX003", "EX015"]
+    },
+    {
+      "id": "EX006", "name": "Machine chest press",
+      "description": "Guided chest press that is easy to learn and adjust.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["chest_press_machine"],
+      "instructions": ["Adjust the seat so the handles line up with the middle of your chest.", "Press the handles forward until your arms are almost straight.", "Return slowly until you feel a stretch in the chest."],
+      "commonMistakes": ["Seat set too high or low.", "Letting the weight stack slam between reps."],
+      "safetyNotes": ["Keep your back against the pad throughout."],
+      "alternatives": ["EX003", "EX001"]
+    },
+    {
+      "id": "EX007", "name": "Cable chest fly",
+      "description": "Standing fly on a cable machine with tension through the whole range.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": ["cable_machine"],
+      "instructions": ["Set both pulleys at shoulder height and stand in the middle with one foot forward.", "With a slight bend in the elbows, bring the handles together in front of your chest.", "Open your arms slowly until you feel a stretch, then repeat."],
+      "commonMistakes": ["Bending the elbows more and turning it into a press.", "Using too much weight and losing control at the stretch."],
+      "safetyNotes": ["Avoid stretching further than is comfortable for your shoulders."],
+      "alternatives": ["EX008", "EX006"]
+    },
+    {
+      "id": "EX008", "name": "Dumbbell fly",
+      "description": "Lying fly that stretches and isolates the chest.",
+      "primaryMuscles": ["CHEST"], "secondaryMuscles": ["SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": ["dumbbells", "bench"],
+      "instructions": ["Lie on the bench holding dumbbells above your chest, palms facing each other.", "Keeping a slight elbow bend, lower the weights out to the sides in an arc.", "Bring them back together over your chest."],
+      "commonMistakes": ["Straightening the arms fully under load.", "Lowering the weights too far below the chest."],
+      "safetyNotes": ["Use light weights; this exercise puts the shoulder in a stretched position."],
+      "alternatives": ["EX007", "EX003"]
+    },
+    {
+      "id": "EX009", "name": "Parallel bar dip",
+      "description": "Bodyweight dip that works the triceps and lower chest.",
+      "primaryMuscles": ["TRICEPS", "CHEST"], "secondaryMuscles": ["SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": ["dip_bars"],
+      "instructions": ["Support yourself on the bars with straight arms.", "Lean slightly forward and lower until your upper arms are about parallel to the floor.", "Press back up to straight arms."],
+      "commonMistakes": ["Dropping too deep.", "Shrugging the shoulders up to the ears."],
+      "safetyNotes": ["Stop the descent if you feel pain at the front of the shoulder."],
+      "alternatives": ["EX010", "EX033"]
+    },
+    {
+      "id": "EX010", "name": "Bench dip",
+      "description": "Triceps dip with hands on a bench, scalable by moving your feet.",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": ["CHEST", "SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["bench"],
+      "instructions": ["Sit on the edge of the bench, hands beside your hips, and slide your hips forward off the bench.", "Bend your elbows to lower your hips, keeping your back close to the bench.", "Press back up until your arms are straight."],
+      "commonMistakes": ["Letting the elbows flare out wide.", "Lowering too far."],
+      "safetyNotes": ["Keep the range short if you feel strain in the front of your shoulders."],
+      "alternatives": ["EX009", "EX033", "EX031"]
+    },
+    {
+      "id": "EX011", "name": "Dumbbell shoulder press",
+      "description": "Overhead press with dumbbells, seated or standing.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["TRICEPS", "CORE"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Hold the dumbbells at shoulder height, palms facing forward.", "Press them overhead until your arms are straight.", "Lower back to shoulder height with control."],
+      "commonMistakes": ["Leaning back and arching the lower back.", "Stopping short of full extension."],
+      "safetyNotes": ["Brace your stomach so the lower back stays neutral."],
+      "alternatives": ["EX012", "EX013", "EX015"]
+    },
+    {
+      "id": "EX012", "name": "Barbell overhead press",
+      "description": "Standing barbell press for overall shoulder strength.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["TRICEPS", "CORE"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": ["barbell", "weight_plates"],
+      "instructions": ["Hold the bar at the front of your shoulders with hands just outside shoulder width.", "Squeeze your glutes and brace, then press the bar straight up, moving your head back slightly to clear it.", "Finish with the bar over the middle of your feet, then lower to the shoulders."],
+      "commonMistakes": ["Pressing the bar forward instead of straight up.", "Leaning far back."],
+      "safetyNotes": ["Start light to learn the bar path."],
+      "alternatives": ["EX011", "EX013"]
+    },
+    {
+      "id": "EX013", "name": "Machine shoulder press",
+      "description": "Guided overhead press that is stable and beginner friendly.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["TRICEPS"],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["shoulder_press_machine"],
+      "instructions": ["Adjust the seat so the handles start at about shoulder height.", "Press the handles up until your arms are nearly straight.", "Lower slowly to the start."],
+      "commonMistakes": ["Seat set so low that the start position strains the shoulders.", "Arching the back off the pad."],
+      "safetyNotes": ["Keep your back against the pad."],
+      "alternatives": ["EX011", "EX012"]
+    },
+    {
+      "id": "EX014", "name": "Dumbbell lateral raise",
+      "description": "Isolation raise for the side of the shoulders.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": [],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Stand holding light dumbbells at your sides with a slight bend in the elbows.", "Raise your arms out to the sides until they reach shoulder height.", "Lower slowly."],
+      "commonMistakes": ["Swinging the body to lift the weight.", "Shrugging the shoulders up."],
+      "safetyNotes": ["Light weights work best; stop at shoulder height."],
+      "alternatives": ["EX016", "EX011"]
+    },
+    {
+      "id": "EX015", "name": "Pike push-up",
+      "description": "Push-up with hips high that targets the shoulders without equipment.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["TRICEPS", "CHEST"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": [],
+      "instructions": ["Start in a push-up position, then walk your feet in and lift your hips into an upside-down V.", "Bend your elbows to lower the top of your head towards the floor between your hands.", "Press back up."],
+      "commonMistakes": ["Letting the hips drop so it becomes a regular push-up.", "Flaring the elbows wide."],
+      "safetyNotes": ["Lower with control; do not let your head hit the floor."],
+      "alternatives": ["EX011", "EX001"]
+    },
+    {
+      "id": "EX016", "name": "Band pull-apart",
+      "description": "Light band exercise for the upper back and rear shoulders.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["BACK"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["resistance_bands"],
+      "instructions": ["Hold a band in front of you at shoulder height with straight arms.", "Pull the band apart by moving your hands out to the sides until it touches your chest.", "Return slowly."],
+      "commonMistakes": ["Bending the elbows a lot.", "Arching the back to finish the rep."],
+      "safetyNotes": ["Check the band for nicks or tears before use."],
+      "alternatives": ["EX017", "EX025"]
+    },
+    {
+      "id": "EX017", "name": "Cable face pull",
+      "description": "Rope pull towards the face for the rear shoulders and upper back.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["BACK"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["cable_machine"],
+      "instructions": ["Set a rope attachment at upper chest to face height.", "Pull the rope towards your face, separating the ends and pointing your elbows out.", "Return slowly to straight arms."],
+      "commonMistakes": ["Leaning back to move heavy weight.", "Pulling to the chest instead of the face."],
+      "safetyNotes": ["Use a moderate weight you can control."],
+      "alternatives": ["EX016", "EX021"]
+    },
+    {
+      "id": "EX018", "name": "Pull-up",
+      "description": "Overhand bodyweight pull for back width and grip strength.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS", "FOREARMS"],
+      "movementPattern": "PULL", "difficulty": "INTERMEDIATE", "equipment": ["pull_up_bar"],
+      "instructions": ["Hang from the bar with an overhand grip slightly wider than your shoulders.", "Pull your shoulder blades down and pull yourself up until your chin clears the bar.", "Lower all the way to straight arms."],
+      "commonMistakes": ["Kicking or swinging to get up.", "Cutting the range short at the bottom."],
+      "safetyNotes": ["Use a step to get on and off the bar instead of dropping."],
+      "alternatives": ["EX019", "EX020", "EX024"]
+    },
+    {
+      "id": "EX019", "name": "Chin-up",
+      "description": "Underhand pull-up with more biceps involvement.",
+      "primaryMuscles": ["BACK", "BICEPS"], "secondaryMuscles": ["FOREARMS"],
+      "movementPattern": "PULL", "difficulty": "INTERMEDIATE", "equipment": ["pull_up_bar"],
+      "instructions": ["Hang with an underhand grip about shoulder width apart.", "Pull until your chin is over the bar.", "Lower to straight arms with control."],
+      "commonMistakes": ["Swinging the legs.", "Only doing the top half of the movement."],
+      "safetyNotes": ["Step down at the end of a set rather than dropping."],
+      "alternatives": ["EX018", "EX020"]
+    },
+    {
+      "id": "EX020", "name": "Lat pulldown",
+      "description": "Machine pull for the upper back, a stepping stone to pull-ups.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["lat_pulldown_machine"],
+      "instructions": ["Sit with thighs under the pad and grip the bar slightly wider than your shoulders.", "Pull the bar down to your upper chest, leading with your elbows.", "Let it rise slowly until your arms are straight."],
+      "commonMistakes": ["Leaning far back and turning it into a row.", "Pulling the bar behind the neck."],
+      "safetyNotes": ["Always pull the bar to the front of your body."],
+      "alternatives": ["EX018", "EX025"]
+    },
+    {
+      "id": "EX021", "name": "Seated cable row",
+      "description": "Horizontal cable pull for the middle back.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS", "SHOULDERS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["cable_machine"],
+      "instructions": ["Sit tall with feet on the platform and knees slightly bent.", "Pull the handle to your stomach, squeezing your shoulder blades together.", "Extend your arms slowly without rounding your back."],
+      "commonMistakes": ["Rocking the torso back and forth.", "Rounding the lower back at the stretch."],
+      "safetyNotes": ["Keep your back straight throughout."],
+      "alternatives": ["EX022", "EX025"]
+    },
+    {
+      "id": "EX022", "name": "One-arm dumbbell row",
+      "description": "Supported single-arm row that is easy on the lower back.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["dumbbells", "bench"],
+      "instructions": ["Place one knee and hand on the bench with your back flat.", "Row the dumbbell towards your hip, keeping your elbow close.", "Lower it until your arm is straight, then switch sides after the set."],
+      "commonMistakes": ["Twisting the torso to lift the weight.", "Shrugging instead of pulling with the back."],
+      "safetyNotes": ["Keep a flat back; support yourself with your free hand."],
+      "alternatives": ["EX021", "EX023", "EX025"]
+    },
+    {
+      "id": "EX023", "name": "Barbell bent-over row",
+      "description": "Free-weight row that builds the whole back.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS", "HAMSTRINGS", "CORE"],
+      "movementPattern": "PULL", "difficulty": "INTERMEDIATE", "equipment": ["barbell", "weight_plates"],
+      "instructions": ["Hinge at the hips until your torso is about 45 degrees, bar hanging at arm's length.", "Pull the bar to your lower ribs.", "Lower it under control while holding the hinge."],
+      "commonMistakes": ["Rounding the lower back.", "Standing more upright as the set goes on."],
+      "safetyNotes": ["Choose a weight you can lift with a flat back."],
+      "alternatives": ["EX022", "EX021"]
+    },
+    {
+      "id": "EX024", "name": "Inverted row",
+      "description": "Bodyweight row under a fixed bar, scalable by foot position.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS", "CORE"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["smith_machine"],
+      "instructions": ["Set the Smith machine bar at about waist height and lie underneath it.", "Grip the bar and keep your body straight from heels to head.", "Pull your chest to the bar, then lower with control."],
+      "commonMistakes": ["Letting the hips sag.", "Pulling with the neck reaching forward."],
+      "safetyNotes": ["Make sure the bar is locked before hanging from it."],
+      "alternatives": ["EX018", "EX021", "EX025"]
+    },
+    {
+      "id": "EX025", "name": "Band row",
+      "description": "Seated or standing row with a resistance band, good for home workouts.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["BICEPS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["resistance_bands"],
+      "instructions": ["Anchor the band around your feet or a sturdy post at chest height.", "Pull the ends towards your stomach, squeezing your shoulder blades.", "Return slowly to straight arms."],
+      "commonMistakes": ["Leaning back instead of pulling with the arms and back.", "Letting the band snap back."],
+      "safetyNotes": ["Check the anchor point is secure before pulling."],
+      "alternatives": ["EX021", "EX022"]
+    },
+    {
+      "id": "EX026", "name": "Superman hold",
+      "description": "Floor exercise for the muscles along the spine.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["GLUTES"],
+      "movementPattern": "HINGE", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Lie face down with arms stretched overhead.", "Lift your arms, chest and legs a few centimetres off the floor.", "Hold for a few seconds, then lower."],
+      "commonMistakes": ["Cranking the neck up to look forward.", "Lifting too high and straining the lower back."],
+      "safetyNotes": ["Keep the lift small and controlled."],
+      "alternatives": ["EX057", "EX045"]
+    },
+    {
+      "id": "EX027", "name": "Dumbbell biceps curl",
+      "description": "Standard curl for the biceps.",
+      "primaryMuscles": ["BICEPS"], "secondaryMuscles": ["FOREARMS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Stand with dumbbells at your sides, palms facing forward.", "Curl the weights up while keeping your elbows by your sides.", "Lower slowly to straight arms."],
+      "commonMistakes": ["Swinging the body.", "Letting the elbows drift forward."],
+      "safetyNotes": ["Lower the weight under control rather than letting it drop."],
+      "alternatives": ["EX028", "EX029", "EX030"]
+    },
+    {
+      "id": "EX028", "name": "Hammer curl",
+      "description": "Neutral-grip curl that also works the forearms.",
+      "primaryMuscles": ["BICEPS", "FOREARMS"], "secondaryMuscles": [],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Hold dumbbells at your sides with palms facing each other.", "Curl them up without rotating your wrists.", "Lower slowly."],
+      "commonMistakes": ["Using momentum from the hips.", "Moving the elbows forward."],
+      "safetyNotes": ["Keep your wrists straight."],
+      "alternatives": ["EX027", "EX030"]
+    },
+    {
+      "id": "EX029", "name": "Barbell curl",
+      "description": "Two-handed curl that allows heavier loading.",
+      "primaryMuscles": ["BICEPS"], "secondaryMuscles": ["FOREARMS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["barbell", "weight_plates"],
+      "instructions": ["Hold the bar with an underhand grip at shoulder width.", "Curl it towards your shoulders, elbows fixed at your sides.", "Lower to straight arms."],
+      "commonMistakes": ["Leaning back to lift the bar.", "Partial reps."],
+      "safetyNotes": ["If a straight bar bothers your wrists, use dumbbells instead."],
+      "alternatives": ["EX027", "EX030"]
+    },
+    {
+      "id": "EX030", "name": "Band biceps curl",
+      "description": "Biceps curl with a resistance band, anywhere.",
+      "primaryMuscles": ["BICEPS"], "secondaryMuscles": ["FOREARMS"],
+      "movementPattern": "PULL", "difficulty": "BEGINNER", "equipment": ["resistance_bands"],
+      "instructions": ["Stand on the middle of the band and hold the ends, palms forward.", "Curl your hands towards your shoulders.", "Lower slowly against the band."],
+      "commonMistakes": ["Letting the band snap the arms down.", "Elbows moving forward."],
+      "safetyNotes": ["Keep the band securely under your feet."],
+      "alternatives": ["EX027", "EX028"]
+    },
+    {
+      "id": "EX031", "name": "Cable triceps pushdown",
+      "description": "Cable isolation exercise for the triceps.",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": [],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["cable_machine"],
+      "instructions": ["Attach a bar or rope to a high pulley and hold it with elbows at your sides.", "Push down until your arms are straight.", "Let it rise until your forearms pass parallel, then repeat."],
+      "commonMistakes": ["Letting the elbows move forward and back.", "Leaning over the weight."],
+      "safetyNotes": ["Keep your wrists straight."],
+      "alternatives": ["EX032", "EX010"]
+    },
+    {
+      "id": "EX032", "name": "Overhead dumbbell triceps extension",
+      "description": "Overhead extension that stretches the long head of the triceps.",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": [],
+      "movementPattern": "PUSH", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Hold one dumbbell with both hands above your head.", "Bend your elbows to lower it behind your head.", "Straighten your arms to raise it again."],
+      "commonMistakes": ["Elbows flaring wide.", "Arching the lower back."],
+      "safetyNotes": ["Use a weight you can control behind your head."],
+      "alternatives": ["EX031", "EX033"]
+    },
+    {
+      "id": "EX033", "name": "Close-grip push-up",
+      "description": "Push-up with hands close together to emphasise the triceps.",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": ["CHEST", "SHOULDERS"],
+      "movementPattern": "PUSH", "difficulty": "INTERMEDIATE", "equipment": [],
+      "instructions": ["Set up in a push-up with hands under your shoulders or slightly closer.", "Lower with elbows tucked close to your sides.", "Press back up."],
+      "commonMistakes": ["Elbows flaring out.", "Hips sagging."],
+      "safetyNotes": ["Avoid placing the hands so close that your wrists hurt."],
+      "alternatives": ["EX001", "EX010"]
+    },
+    {
+      "id": "EX034", "name": "Bodyweight squat",
+      "description": "Basic squat to build leg strength and practise the movement.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS", "CORE"],
+      "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Stand with feet about shoulder width apart, toes slightly out.", "Sit your hips back and down, keeping your chest up and knees in line with your toes.", "Go as low as you comfortably can, then stand back up."],
+      "commonMistakes": ["Knees caving inward.", "Heels lifting off the floor."],
+      "safetyNotes": ["Only squat as deep as you can with a neutral back."],
+      "alternatives": ["EX035", "EX049", "EX039"]
+    },
+    {
+      "id": "EX035", "name": "Goblet squat",
+      "description": "Squat holding a dumbbell at the chest, which helps keep the torso upright.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["CORE"],
+      "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Hold one dumbbell vertically against your chest.", "Squat down between your knees, keeping your elbows inside them.", "Drive through your whole foot to stand up."],
+      "commonMistakes": ["Letting the dumbbell pull you forward.", "Knees caving in."],
+      "safetyNotes": ["Keep your back neutral throughout."],
+      "alternatives": ["EX034", "EX036", "EX037"]
+    },
+    {
+      "id": "EX036", "name": "Barbell back squat",
+      "description": "The main barbell exercise for lower-body strength.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS", "CORE"],
+      "movementPattern": "SQUAT", "difficulty": "INTERMEDIATE", "equipment": ["barbell", "weight_plates"],
+      "instructions": ["Rest the bar across your upper back and unrack it with feet under the bar.", "Brace your core and squat down, knees tracking over your toes.", "Stand up by driving through your feet, keeping your chest up."],
+      "commonMistakes": ["Rounding the lower back at the bottom.", "Rising hips first so the chest drops."],
+      "safetyNotes": ["Squat inside a rack with safety bars set just below your lowest point."],
+      "alternatives": ["EX035", "EX038", "EX037"]
+    },
+    {
+      "id": "EX037", "name": "Leg press",
+      "description": "Machine press for the legs with back support.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS"],
+      "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": ["leg_press_machine"],
+      "instructions": ["Sit with your back flat on the pad and feet shoulder width apart on the platform.", "Release the safety handles and lower the platform until your knees are bent about 90 degrees.", "Press it back up without locking your knees."],
+      "commonMistakes": ["Lowering so far that the hips lift off the pad.", "Locking the knees hard at the top."],
+      "safetyNotes": ["Re-engage the safety handles before getting out."],
+      "alternatives": ["EX036", "EX035"]
+    },
+    {
+      "id": "EX038", "name": "Smith machine squat",
+      "description": "Squat on a guided bar for extra stability.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS"],
+      "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": ["smith_machine"],
+      "instructions": ["Position the bar across your upper back with feet slightly in front of you.", "Unhook the bar and squat down with control.", "Stand back up and re-hook the bar at the end."],
+      "commonMistakes": ["Feet directly under the bar, which pushes the knees far forward.", "Forgetting to set the safety stops."],
+      "safetyNotes": ["Set the safety stops before starting."],
+      "alternatives": ["EX036", "EX037"]
+    },
+    {
+      "id": "EX039", "name": "Reverse lunge",
+      "description": "Step-back lunge that is easier on the knees than a forward lunge.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS", "CORE"],
+      "movementPattern": "LUNGE", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Stand tall, then step one foot back.", "Lower until both knees are bent about 90 degrees.", "Push through your front foot to return, then switch legs."],
+      "commonMistakes": ["Front knee caving inward.", "Leaning the torso far forward."],
+      "safetyNotes": ["Hold on to a wall or chair for balance if needed."],
+      "alternatives": ["EX040", "EX041", "EX042"]
+    },
+    {
+      "id": "EX040", "name": "Dumbbell walking lunge",
+      "description": "Travelling lunge holding dumbbells for leg strength and balance.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS", "FOREARMS"],
+      "movementPattern": "LUNGE", "difficulty": "INTERMEDIATE", "equipment": ["dumbbells"],
+      "instructions": ["Hold dumbbells at your sides and step forward into a lunge.", "Lower your back knee towards the floor.", "Drive up and bring the back foot forward into the next step."],
+      "commonMistakes": ["Steps too short, putting stress on the front knee.", "Losing balance from rushing."],
+      "safetyNotes": ["Make sure you have a clear path."],
+      "alternatives": ["EX039", "EX041"]
+    },
+    {
+      "id": "EX041", "name": "Bulgarian split squat",
+      "description": "Single-leg squat with the back foot raised on a bench.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS"],
+      "movementPattern": "LUNGE", "difficulty": "INTERMEDIATE", "equipment": ["bench"],
+      "instructions": ["Stand a stride in front of a bench and rest the top of one foot on it.", "Lower your back knee towards the floor, keeping your front heel down.", "Push through the front foot to rise, then switch legs after the set."],
+      "commonMistakes": ["Front foot too close to the bench.", "Front knee caving in."],
+      "safetyNotes": ["Start without weights until your balance is steady."],
+      "alternatives": ["EX039", "EX042"]
+    },
+    {
+      "id": "EX042", "name": "Step-up",
+      "description": "Step onto a bench to train each leg on its own.",
+      "primaryMuscles": ["QUADRICEPS", "GLUTES"], "secondaryMuscles": ["HAMSTRINGS", "CALVES"],
+      "movementPattern": "LUNGE", "difficulty": "BEGINNER", "equipment": ["bench"],
+      "instructions": ["Place one foot fully on the bench.", "Push through that foot to stand up on the bench.", "Step back down with control and repeat."],
+      "commonMistakes": ["Pushing off the back foot to help.", "Knee caving in on the way up."],
+      "safetyNotes": ["Use a stable bench that will not slide or tip."],
+      "alternatives": ["EX039", "EX041"]
+    },
+    {
+      "id": "EX043", "name": "Dumbbell Romanian deadlift",
+      "description": "Hip hinge that trains the hamstrings and glutes.",
+      "primaryMuscles": ["HAMSTRINGS", "GLUTES"], "secondaryMuscles": ["BACK", "FOREARMS"],
+      "movementPattern": "HINGE", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Stand holding dumbbells in front of your thighs with a soft bend in your knees.", "Push your hips back and slide the weights down your legs until you feel a stretch in your hamstrings.", "Drive your hips forward to stand tall."],
+      "commonMistakes": ["Rounding the back to reach lower.", "Bending the knees into a squat."],
+      "safetyNotes": ["Only go as low as you can with a flat back."],
+      "alternatives": ["EX044", "EX050", "EX047"]
+    },
+    {
+      "id": "EX044", "name": "Barbell deadlift",
+      "description": "Lift a barbell from the floor; trains the whole back of the body.",
+      "primaryMuscles": ["HAMSTRINGS", "GLUTES", "BACK"], "secondaryMuscles": ["FOREARMS", "CORE", "QUADRICEPS"],
+      "movementPattern": "HINGE", "difficulty": "INTERMEDIATE", "equipment": ["barbell", "weight_plates"],
+      "instructions": ["Stand with the bar over the middle of your feet and grip it just outside your legs.", "Bend your knees until your shins touch the bar, flatten your back and brace.", "Push the floor away and stand up with the bar close to your legs.", "Lower it by pushing the hips back first."],
+      "commonMistakes": ["Rounding the lower back.", "Letting the bar drift away from the legs.", "Jerking the bar off the floor."],
+      "safetyNotes": ["Learn the movement with light weight before adding load."],
+      "alternatives": ["EX043", "EX047"]
+    },
+    {
+      "id": "EX045", "name": "Glute bridge",
+      "description": "Floor exercise that strengthens the glutes.",
+      "primaryMuscles": ["GLUTES"], "secondaryMuscles": ["HAMSTRINGS", "CORE"],
+      "movementPattern": "HINGE", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Lie on your back with knees bent and feet flat.", "Squeeze your glutes and lift your hips until your body is straight from knees to shoulders.", "Lower slowly."],
+      "commonMistakes": ["Arching the lower back at the top instead of using the glutes.", "Pushing through the toes."],
+      "safetyNotes": ["Keep the movement smooth and controlled."],
+      "alternatives": ["EX046", "EX050"]
+    },
+    {
+      "id": "EX046", "name": "Barbell hip thrust",
+      "description": "Loaded glute exercise with your upper back on a bench.",
+      "primaryMuscles": ["GLUTES"], "secondaryMuscles": ["HAMSTRINGS"],
+      "movementPattern": "HINGE", "difficulty": "INTERMEDIATE", "equipment": ["barbell", "weight_plates", "bench"],
+      "instructions": ["Sit with your upper back against a bench and roll the bar over your hips.", "Plant your feet and drive your hips up until your torso is level.", "Lower the hips with control."],
+      "commonMistakes": ["Overarching the lower back at the top.", "Feet too far away."],
+      "safetyNotes": ["Use a bar pad or folded towel over your hips."],
+      "alternatives": ["EX045", "EX043"]
+    },
+    {
+      "id": "EX047", "name": "Kettlebell swing",
+      "description": "Explosive hip hinge that builds power and conditioning.",
+      "primaryMuscles": ["GLUTES", "HAMSTRINGS"], "secondaryMuscles": ["CORE", "SHOULDERS", "FOREARMS"],
+      "movementPattern": "HINGE", "difficulty": "INTERMEDIATE", "equipment": ["kettlebells"],
+      "instructions": ["Stand with the kettlebell a little in front of you, hinge and grip it with both hands.", "Hike it back between your legs, then snap your hips forward to swing it to chest height.", "Let it fall back between your legs and hinge to absorb it."],
+      "commonMistakes": ["Squatting the swing instead of hinging.", "Lifting with the arms."],
+      "safetyNotes": ["Clear the area around you and keep a firm grip."],
+      "alternatives": ["EX043", "EX045"]
+    },
+    {
+      "id": "EX048", "name": "Standing calf raise",
+      "description": "Raise onto your toes to strengthen the calves.",
+      "primaryMuscles": ["CALVES"], "secondaryMuscles": [],
+      "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Stand on the edge of a step or on flat ground, holding a wall for balance.", "Rise onto your toes as high as you can.", "Lower slowly, letting the heels drop below the step if you are on one."],
+      "commonMistakes": ["Bouncing quickly.", "Using a short range of motion."],
+      "safetyNotes": ["Hold on to something stable."],
+      "alternatives": ["EX062"]
+    },
+    {
+      "id": "EX049", "name": "Wall sit",
+      "description": "Hold a seated position against a wall to build leg endurance.",
+      "primaryMuscles": ["QUADRICEPS"], "secondaryMuscles": ["GLUTES"],
+      "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Lean your back against a wall and slide down until your knees are bent about 90 degrees.", "Keep your feet flat and knees over your ankles.", "Hold for the planned time, then slide up."],
+      "commonMistakes": ["Feet too close to the wall.", "Pushing on the thighs with your hands."],
+      "safetyNotes": ["Stop if you feel sharp knee pain; a higher position is easier."],
+      "alternatives": ["EX034", "EX035"]
+    },
+    {
+      "id": "EX050", "name": "Single-leg Romanian deadlift",
+      "description": "Balance-challenging hinge on one leg.",
+      "primaryMuscles": ["HAMSTRINGS", "GLUTES"], "secondaryMuscles": ["CORE"],
+      "movementPattern": "HINGE", "difficulty": "INTERMEDIATE", "equipment": [],
+      "instructions": ["Stand on one leg with a soft knee.", "Hinge forward, extending the other leg behind you until your torso is near parallel.", "Return to standing and switch legs after the set."],
+      "commonMistakes": ["Rotating the hips open.", "Rounding the back."],
+      "safetyNotes": ["Touch a wall lightly for balance while learning."],
+      "alternatives": ["EX043", "EX045"]
+    },
+    {
+      "id": "EX051", "name": "Plank",
+      "description": "Static hold that trains the core to resist movement.",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": ["ABS", "SHOULDERS"],
+      "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Rest on your forearms and toes with elbows under your shoulders.", "Keep a straight line from head to heels and brace your stomach.", "Hold for the planned time while breathing steadily."],
+      "commonMistakes": ["Hips sagging.", "Hips piked high.", "Holding the breath."],
+      "safetyNotes": ["Drop to your knees if your lower back starts to ache."],
+      "alternatives": ["EX052", "EX053", "EX057"]
+    },
+    {
+      "id": "EX052", "name": "Side plank",
+      "description": "Plank on one side for the obliques and hips.",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": ["SHOULDERS", "GLUTES"],
+      "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Lie on your side with your elbow under your shoulder and legs stacked.", "Lift your hips until your body forms a straight line.", "Hold, then switch sides."],
+      "commonMistakes": ["Hips dropping towards the floor.", "Rolling forward or back."],
+      "safetyNotes": ["Bend your bottom knee to make it easier."],
+      "alternatives": ["EX051", "EX056"]
+    },
+    {
+      "id": "EX053", "name": "Dead bug",
+      "description": "Slow core exercise that teaches you to keep the lower back steady.",
+      "primaryMuscles": ["ABS", "CORE"], "secondaryMuscles": [],
+      "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Lie on your back with arms pointing up and knees bent at 90 degrees over your hips.", "Slowly lower one arm and the opposite leg towards the floor while keeping your lower back down.", "Return and switch sides."],
+      "commonMistakes": ["Lower back arching off the floor.", "Moving too fast."],
+      "safetyNotes": ["Reduce the range if your back lifts."],
+      "alternatives": ["EX057", "EX051"]
+    },
+    {
+      "id": "EX054", "name": "Mountain climber",
+      "description": "Fast alternating knee drives from a push-up position.",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": ["SHOULDERS", "QUADRICEPS"],
+      "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Start in a high plank with hands under your shoulders.", "Drive one knee towards your chest, then switch legs quickly.", "Keep your hips level throughout."],
+      "commonMistakes": ["Hips bouncing up and down.", "Hands drifting forward."],
+      "safetyNotes": ["Slow the pace if your form breaks down."],
+      "alternatives": ["EX060", "EX061", "EX051"]
+    },
+    {
+      "id": "EX055", "name": "Russian twist",
+      "description": "Seated rotation holding a medicine ball.",
+      "primaryMuscles": ["ABS", "CORE"], "secondaryMuscles": [],
+      "movementPattern": "ROTATION", "difficulty": "INTERMEDIATE", "equipment": ["medicine_ball"],
+      "instructions": ["Sit with knees bent and lean back slightly, holding the ball at your chest.", "Rotate your torso to bring the ball beside one hip.", "Rotate to the other side."],
+      "commonMistakes": ["Only moving the arms.", "Rounding the back."],
+      "safetyNotes": ["Keep the rotation controlled; skip it if twisting aggravates your back."],
+      "alternatives": ["EX056", "EX052"]
+    },
+    {
+      "id": "EX056", "name": "Band Pallof press",
+      "description": "Press a band out in front of you while resisting the twist.",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": ["ABS", "SHOULDERS"],
+      "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": ["resistance_bands"],
+      "instructions": ["Anchor a band at chest height and stand side-on to it, holding the band at your chest.", "Press your hands straight out without letting your torso turn.", "Bring them back to your chest; switch sides after the set."],
+      "commonMistakes": ["Letting the band pull you round.", "Standing too close to the anchor."],
+      "safetyNotes": ["Make sure the anchor is secure."],
+      "alternatives": ["EX052", "EX055"]
+    },
+    {
+      "id": "EX057", "name": "Bird dog",
+      "description": "Opposite arm and leg reach on all fours for core and back stability.",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": ["BACK", "GLUTES"],
+      "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Start on hands and knees with a flat back.", "Reach one arm forward and the opposite leg back until both are level with your body.", "Pause, return, and switch sides."],
+      "commonMistakes": ["Hips rotating open.", "Arching the back."],
+      "safetyNotes": ["Move slowly and keep your hips square."],
+      "alternatives": ["EX053", "EX026"]
+    },
+    {
+      "id": "EX058", "name": "Farmer's carry",
+      "description": "Walk holding heavy weights to build grip, posture and core strength.",
+      "primaryMuscles": ["FOREARMS", "CORE"], "secondaryMuscles": ["SHOULDERS", "BACK"],
+      "movementPattern": "CARRY", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
+      "instructions": ["Pick up a heavy dumbbell in each hand.", "Stand tall with shoulders back and walk with short, steady steps.", "Set the weights down with a flat back at the end."],
+      "commonMistakes": ["Leaning to one side.", "Shrugging the shoulders."],
+      "safetyNotes": ["Pick up and put down the weights with a hinge, not a rounded back."],
+      "alternatives": ["EX028", "EX051"]
+    },
+    {
+      "id": "EX059", "name": "Medicine ball slam",
+      "description": "Explosive overhead slam for power and conditioning.",
+      "primaryMuscles": ["FULL_BODY"], "secondaryMuscles": ["CORE", "SHOULDERS"],
+      "movementPattern": "HINGE", "difficulty": "BEGINNER", "equipment": ["medicine_ball"],
+      "instructions": ["Hold the ball overhead with arms extended.", "Slam it into the floor in front of you, hinging at the hips.", "Catch or pick up the ball and repeat."],
+      "commonMistakes": ["Rounding the back when picking up the ball.", "Using a ball that bounces back into your face."],
+      "safetyNotes": ["Use a dead-bounce slam ball and keep your face away from the rebound."],
+      "alternatives": ["EX047", "EX061"]
+    },
+    {
+      "id": "EX060", "name": "Jumping jack",
+      "description": "Simple full-body warm-up and cardio move.",
+      "primaryMuscles": ["FULL_BODY"], "secondaryMuscles": ["CALVES", "SHOULDERS"],
+      "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Stand with feet together and arms at your sides.", "Jump your feet out while raising your arms overhead.", "Jump back to the start and repeat at a steady rhythm."],
+      "commonMistakes": ["Landing heavily on the heels.", "Locking the knees."],
+      "safetyNotes": ["Step side to side instead of jumping for a lower-impact version."],
+      "alternatives": ["EX062", "EX054"]
+    },
+    {
+      "id": "EX061", "name": "Burpee",
+      "description": "Squat, plank and jump combined for intense conditioning.",
+      "primaryMuscles": ["FULL_BODY"], "secondaryMuscles": ["CHEST", "QUADRICEPS", "CORE"],
+      "movementPattern": "CARDIO", "difficulty": "INTERMEDIATE", "equipment": [],
+      "instructions": ["From standing, squat down and place your hands on the floor.", "Jump or step your feet back into a plank.", "Jump or step your feet back in, then stand and jump with arms overhead."],
+      "commonMistakes": ["Letting the hips sag in the plank.", "Landing with stiff knees."],
+      "safetyNotes": ["Step instead of jumping to reduce impact."],
+      "alternatives": ["EX054", "EX060"]
+    },
+    {
+      "id": "EX062", "name": "Jump rope",
+      "description": "Skipping for cardio, coordination and calf endurance.",
+      "primaryMuscles": ["CALVES"], "secondaryMuscles": ["SHOULDERS", "FOREARMS"],
+      "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["skipping_rope"],
+      "instructions": ["Hold the handles at hip height with the rope behind you.", "Turn the rope with your wrists and jump just high enough to clear it.", "Land softly on the balls of your feet."],
+      "commonMistakes": ["Jumping too high.", "Swinging the rope with the whole arm."],
+      "safetyNotes": ["Use a shock-absorbing surface where possible."],
+      "alternatives": ["EX060", "EX048"]
+    },
+    {
+      "id": "EX063", "name": "Treadmill run",
+      "description": "Steady running or brisk walking on a treadmill.",
+      "primaryMuscles": ["QUADRICEPS", "CALVES"], "secondaryMuscles": ["HAMSTRINGS", "GLUTES"],
+      "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["treadmill"],
+      "instructions": ["Clip on the safety key and start the belt at walking pace.", "Increase speed gradually to a pace you can sustain.", "Cool down at walking pace before stopping."],
+      "commonMistakes": ["Holding on to the rails while running.", "Starting too fast."],
+      "safetyNotes": ["Always attach the safety key so the belt stops if you slip."],
+      "alternatives": ["EX064", "EX065", "EX062"]
+    },
+    {
+      "id": "EX064", "name": "Stationary bike",
+      "description": "Low-impact cycling for cardio.",
+      "primaryMuscles": ["QUADRICEPS"], "secondaryMuscles": ["GLUTES", "CALVES", "HAMSTRINGS"],
+      "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["exercise_bike"],
+      "instructions": ["Set the seat so your knee is slightly bent at the bottom of the pedal stroke.", "Pedal at a steady cadence with moderate resistance.", "Adjust resistance to reach your target effort."],
+      "commonMistakes": ["Seat set too low.", "Rocking the hips side to side."],
+      "safetyNotes": ["Check the seat and handlebars are locked before starting."],
+      "alternatives": ["EX063", "EX065"]
+    },
+    {
+      "id": "EX065", "name": "Rowing machine",
+      "description": "Full-body, low-impact cardio on a rower.",
+      "primaryMuscles": ["BACK", "QUADRICEPS"], "secondaryMuscles": ["HAMSTRINGS", "GLUTES", "BICEPS"],
+      "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["rowing_machine"],
+      "instructions": ["Strap your feet in and grip the handle with straight arms.", "Push with your legs first, then lean back slightly, then pull the handle to your lower ribs.", "Reverse the order to return: arms, body, then legs."],
+      "commonMistakes": ["Pulling with the arms before the legs have pushed.", "Rounding the back at the catch."],
+      "safetyNotes": ["Keep your back straight and build intensity gradually."],
+      "alternatives": ["EX064", "EX063"]
+    },
+    {
+      "id": "EX066", "name": "Battle rope waves",
+      "description": "Alternating rope waves for upper-body conditioning.",
+      "primaryMuscles": ["SHOULDERS", "CORE"], "secondaryMuscles": ["FOREARMS", "BICEPS"],
+      "movementPattern": "CARDIO", "difficulty": "INTERMEDIATE", "equipment": ["battle_ropes"],
+      "instructions": ["Hold one rope end in each hand in a half-squat stance.", "Raise and lower your arms quickly, alternating, to create waves.", "Keep the waves going for the planned time."],
+      "commonMistakes": ["Standing upright with locked knees.", "Moving only the hands, not the arms."],
+      "safetyNotes": ["Make sure the rope is anchored securely."],
+      "alternatives": ["EX061", "EX059"]
+    },
+    {
+      "id": "EX067", "name": "Cat-cow",
+      "description": "Gentle spinal mobility on hands and knees.",
+      "primaryMuscles": ["BACK"], "secondaryMuscles": ["CORE"],
+      "movementPattern": "MOBILITY", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Start on hands and knees.", "Breathe in as you let your stomach drop and lift your chest.", "Breathe out as you round your back towards the ceiling. Move slowly between the two."],
+      "commonMistakes": ["Rushing through the movement.", "Moving only the neck."],
+      "safetyNotes": ["Move within a comfortable range."],
+      "alternatives": ["EX068", "EX057"]
+    },
+    {
+      "id": "EX068", "name": "World's greatest stretch",
+      "description": "Lunge-based stretch that opens the hips, hamstrings and upper back.",
+      "primaryMuscles": ["FULL_BODY"], "secondaryMuscles": ["GLUTES", "HAMSTRINGS", "BACK"],
+      "movementPattern": "MOBILITY", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Step into a deep lunge and place both hands inside your front foot.", "Rotate and reach the inside arm towards the ceiling.", "Return the hand, then straighten the front leg to stretch the hamstring. Switch sides."],
+      "commonMistakes": ["Rushing the rotation.", "Letting the back knee collapse inward."],
+      "safetyNotes": ["Put the back knee down if balance is difficult."],
+      "alternatives": ["EX069", "EX067"]
+    },
+    {
+      "id": "EX069", "name": "Kneeling hip flexor stretch",
+      "description": "Stretch for the front of the hip, helpful after long periods of sitting.",
+      "primaryMuscles": ["QUADRICEPS"], "secondaryMuscles": ["GLUTES"],
+      "movementPattern": "MOBILITY", "difficulty": "BEGINNER", "equipment": [],
+      "instructions": ["Kneel on one knee with the other foot flat in front of you.", "Squeeze the glute of the kneeling leg and shift your hips gently forward.", "Hold for 20 to 40 seconds, then switch sides."],
+      "commonMistakes": ["Arching the lower back instead of tucking the pelvis.", "Leaning too far forward."],
+      "safetyNotes": ["Use a cushion under the kneeling knee."],
+      "alternatives": ["EX068"]
+    },
+    {
+      "id": "EX070", "name": "Band shoulder pass-through",
+      "description": "Shoulder mobility drill using a resistance band.",
+      "primaryMuscles": ["SHOULDERS"], "secondaryMuscles": ["CHEST", "BACK"],
+      "movementPattern": "MOBILITY", "difficulty": "BEGINNER", "equipment": ["resistance_bands"],
+      "instructions": ["Hold a band with a wide grip in front of your hips.", "With straight arms, raise the band over your head and behind you as far as is comfortable.", "Bring it back to the front. Narrow your grip gradually over time."],
+      "commonMistakes": ["Grip too narrow, forcing the shoulders.", "Bending the elbows to get through."],
+      "safetyNotes": ["Never force the range; widen your grip if you feel pinching."],
+      "alternatives": ["EX016"]
+    }
+  ]
+}

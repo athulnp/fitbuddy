@@ -31,10 +31,21 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
   - No UI test yet for the Locations / Edit profile screens (their logic is covered by unit and DAO tests).
   - Profile has no body weight; it will be tracked as a measurement in M8.
 
-## Milestone 3 — Exercise library
-- [ ] Versioned JSON seed, idempotent import
-- [ ] Search + filters (muscle, equipment, location, difficulty), under 200 ms
-- [ ] Exercise detail, vector illustrations
+## Milestone 3 — Exercise library (verified 2026-12-17)
+- [x] 70 exercises in versioned `assets/exercises.json`, imported on first use, idempotent (upsert by stable ID)
+- [x] Database v2 via `AutoMigration(1, 2)`; migration test keeps v1 user data
+- [x] Search (case, punctuation and word-order tolerant) and filters: main muscle, equipment, difficulty, "can be done at" a saved location
+- [x] Search under 200 ms: in-memory, JVM test filters 5,000 exercises within budget
+- [x] Exercise detail: front/back muscle map (Compose Canvas, no images), movement, difficulty, equipment, where it can be done, steps, mistakes, safety, alternatives
+- [x] Library opens from Workouts and from Home; video placeholder names M7
+- [x] New dependency: kotlinx-serialization-json 1.9.0 (release APK +0.06 MB); room-testing for tests only
+- [x] Unit tests: 52/52 pass (domain 19, app 33), including validation of the real seed file
+- [x] Instrumented tests on API 37 emulator: 24/24 pass (adds seed/migration 3, library UI 5)
+- [x] Manual release-build walkthrough with screenshots (list, filters, search, detail)
+- Known gaps:
+  - Exercise content is written for this app and reviewed for safety in wording, but has not been checked by a qualified coach.
+  - Search matches names only (not muscles or synonyms like "pullup").
+  - Library filters reset if Android kills the app while it is in the background.
 
 ## Milestone 4 — Workout planner
 ## Milestone 5 — Workout generator
@@ -48,5 +59,6 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 |---|---|---|---|---|---|
 | 2026-12-16 | M1 | 13.5 MB | 1.2 MB | ~1.06 s (5 runs: 836–1076 ms, `am start -W`) | API 37 emulator on dev PC, not a reference device |
 | 2026-12-16 | M2 | — | 1.52 MB | ~0.84 s (10 runs: 762–972 ms, after onboarding) | same emulator, 8 min after cold boot |
+| 2026-12-17 | M3 | 14.7 MB | 1.58 MB | ~0.38 s (10 runs: 263–542 ms); first launch after install 7.8 s | same emulator, long-running session |
 
 Emulator start times are indicative only. Real targets need a physical mid-range phone and Macrobenchmark (M9).

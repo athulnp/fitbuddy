@@ -5,11 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.fitbuddy.FitBuddyApplication
 import com.fitbuddy.core.database.CatalogSeeder
+import com.fitbuddy.core.database.ExerciseSeeder
 import com.fitbuddy.core.database.FitBuddyDatabase
 import com.fitbuddy.core.datastore.UserPreferencesDataStore
+import com.fitbuddy.data.repository.RoomExerciseRepository
 import com.fitbuddy.data.repository.RoomLocationRepository
 import com.fitbuddy.data.repository.RoomSetupRepository
 import com.fitbuddy.data.repository.RoomUserProfileRepository
+import com.fitbuddy.data.seed.ExerciseSeed
+import com.fitbuddy.domain.repository.ExerciseRepository
 import com.fitbuddy.domain.repository.LocationRepository
 import com.fitbuddy.domain.repository.SetupRepository
 import com.fitbuddy.domain.repository.UserPreferencesRepository
@@ -36,6 +40,14 @@ class AppContainer(context: Context) {
 
     val locationRepository: LocationRepository by lazy {
         RoomLocationRepository(database.locationDao(), database.catalogDao(), catalogSeeder)
+    }
+
+    private val exerciseSeeder by lazy {
+        ExerciseSeeder(database) { appContext.assets.open(ExerciseSeed.ASSET).bufferedReader().use { it.readText() } }
+    }
+
+    val exerciseRepository: ExerciseRepository by lazy {
+        RoomExerciseRepository(database.exerciseDao(), exerciseSeeder)
     }
 
     val setupRepository: SetupRepository by lazy {

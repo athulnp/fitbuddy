@@ -1,14 +1,17 @@
 package com.fitbuddy.core.database
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.fitbuddy.core.database.dao.CatalogDao
+import com.fitbuddy.core.database.dao.ExerciseDao
 import com.fitbuddy.core.database.dao.LocationDao
 import com.fitbuddy.core.database.dao.UserProfileDao
 import com.fitbuddy.core.database.entity.EquipmentEntity
+import com.fitbuddy.core.database.entity.ExerciseEntity
 import com.fitbuddy.core.database.entity.FitnessGoalEntity
 import com.fitbuddy.core.database.entity.SeedMetadataEntity
 import com.fitbuddy.core.database.entity.UserEquipmentEntity
@@ -17,8 +20,8 @@ import com.fitbuddy.core.database.entity.UserProfileEntity
 import com.fitbuddy.core.database.entity.WorkoutLocationEntity
 
 /**
- * Local source of truth. The schema stays at version 1 until the first build is
- * shared with friends; from then on every change ships with a tested Migration.
+ * Local source of truth. Every schema change bumps the version and ships with a
+ * migration (an AutoMigration when Room can derive it) and a migration test.
  */
 @Database(
     entities = [
@@ -29,15 +32,18 @@ import com.fitbuddy.core.database.entity.WorkoutLocationEntity
         WorkoutLocationEntity::class,
         UserEquipmentEntity::class,
         SeedMetadataEntity::class,
+        ExerciseEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class FitBuddyDatabase : RoomDatabase() {
     abstract fun userProfileDao(): UserProfileDao
     abstract fun catalogDao(): CatalogDao
     abstract fun locationDao(): LocationDao
+    abstract fun exerciseDao(): ExerciseDao
 
     companion object {
         const val NAME = "fitbuddy.db"

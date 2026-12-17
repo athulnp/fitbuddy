@@ -1,5 +1,6 @@
 package com.fitbuddy.core.designsystem.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -108,6 +109,32 @@ fun MilestonePlaceholder(
         Text(
             text = stringResource(R.string.coming_in_milestone, milestone),
             style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/** Card that opens a working feature. */
+@Composable
+fun ActionCard(
+    title: String,
+    description: String,
+    actionLabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FitBuddyCard(modifier.clickable(onClickLabel = actionLabel, onClick = onClick)) {
+        SectionTitle(title)
+        Spacer(Modifier.height(Spacing.xs))
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Spacing.md))
+        Text(
+            text = actionLabel,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
     }

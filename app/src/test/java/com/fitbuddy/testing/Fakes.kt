@@ -2,11 +2,13 @@ package com.fitbuddy.testing
 
 import com.fitbuddy.domain.catalog.EquipmentCatalog
 import com.fitbuddy.domain.model.Equipment
+import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.NewLocation
 import com.fitbuddy.domain.model.UserPreferences
 import com.fitbuddy.domain.model.UserProfile
 import com.fitbuddy.domain.model.WeightUnit
 import com.fitbuddy.domain.model.WorkoutLocation
+import com.fitbuddy.domain.repository.ExerciseRepository
 import com.fitbuddy.domain.repository.LocationRepository
 import com.fitbuddy.domain.repository.SetupRepository
 import com.fitbuddy.domain.repository.UserPreferencesRepository
@@ -74,4 +76,9 @@ class FakeSetupRepository : SetupRepository {
         savedProfile = profile
         savedLocations = locations
     }
+}
+
+class FakeExerciseRepository(initial: List<Exercise> = emptyList()) : ExerciseRepository {
+    val exercises = MutableStateFlow(initial)
+    override fun observeExercises(): Flow<List<Exercise>> = exercises
 }

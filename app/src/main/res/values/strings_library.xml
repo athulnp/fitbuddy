@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Exercise library</string>
+    <string name="library_open">Open library</string>
+    <string name="library_search">Search exercises</string>
+    <string name="library_clear_search">Clear</string>
+    <string name="library_filters">Filters</string>
+    <string name="library_filters_count">Filters (%1$d)</string>
+    <string name="library_hide_filters">Hide filters</string>
+    <string name="library_clear_filters">Clear filters</string>
+    <string name="library_filter_location">Can be done at</string>
+    <string name="library_filter_muscle">Main muscle</string>
+    <string name="library_filter_equipment">Uses equipment</string>
+    <string name="library_filter_difficulty">Difficulty</string>
+    <plurals name="library_result_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="library_empty_title">No exercises match</string>
+    <string name="library_empty_description">Try a different search or remove some filters.</string>
+    <string name="library_no_equipment">No equipment</string>
+    <string name="library_loading">Loading exercises…</string>
+
+    <string name="exercise_title">Exercise</string>
+    <string name="exercise_not_found">This exercise is not available.</string>
+    <string name="exercise_primary">Main muscles</string>
+    <string name="exercise_secondary">Also works</string>
+    <string name="exercise_front">Front</string>
+    <string name="exercise_back">Back</string>
+    <string name="exercise_muscle_map_description">Muscle diagram. Main muscles: %1$s. Also works: %2$s.</string>
+    <string name="exercise_none">none</string>
+    <string name="exercise_movement">Movement</string>
+    <string name="exercise_difficulty">Difficulty</string>
+    <string name="exercise_equipment">Equipment</string>
+    <string name="exercise_available_at">Can be done at</string>
+    <string name="exercise_available_nowhere">None of your locations have the equipment for this yet.</string>
+    <string name="exercise_how_to">How to do it</string>
+    <string name="exercise_mistakes">Common mistakes</string>
+    <string name="exercise_safety">Safety</string>
+    <string name="exercise_safety_disclaimer">General guidance, not medical advice. Stop if you feel sharp pain, dizziness or chest discomfort.</string>
+    <string name="exercise_video_title">Video demonstration</string>
+    <string name="exercise_video_description">Optional short videos will be downloadable when you choose, not bundled with the app.</string>
+    <string name="exercise_alternatives">Alternatives</string>
+</resources>
