@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.fitbuddy.R
 import com.fitbuddy.core.designsystem.component.labelRes
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.MuscleGroup
 import com.fitbuddy.domain.model.WeightConversion
 import com.fitbuddy.domain.model.WeightUnit
@@ -39,13 +40,18 @@ fun restText(seconds: Int): String = when {
 fun repsText(targets: ExerciseTargets): String =
     if (targets.repsMin == targets.repsMax) "${targets.repsMin}" else "${targets.repsMin}–${targets.repsMax}"
 
+/** Reps as "8–12", seconds as "20–40 s". */
+@Composable
+fun amountText(targets: ExerciseTargets): String =
+    if (targets.measure == Measure.SECONDS) stringResource(R.string.targets_seconds_range, repsText(targets)) else repsText(targets)
+
 @Composable
 fun targetsText(targets: ExerciseTargets, unit: WeightUnit): String {
     val weight = targets.targetWeightKg
     return if (weight == null) {
-        stringResource(R.string.targets_summary, targets.sets, repsText(targets), restText(targets.restSeconds))
+        stringResource(R.string.targets_summary, targets.sets, amountText(targets), restText(targets.restSeconds))
     } else {
-        stringResource(R.string.targets_summary_weight, targets.sets, repsText(targets), weightText(weight, unit), restText(targets.restSeconds))
+        stringResource(R.string.targets_summary_weight, targets.sets, amountText(targets), weightText(weight, unit), restText(targets.restSeconds))
     }
 }
 

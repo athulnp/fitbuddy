@@ -4,6 +4,7 @@ import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.ExerciseTargets
 import com.fitbuddy.domain.model.ExperienceLevel
 import com.fitbuddy.domain.model.FitnessGoal
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.MovementPattern
 
 /**
@@ -17,6 +18,7 @@ internal object GoalTargets {
         ExerciseTargets(sets, repsMin, repsMax, targetWeightKg = null, restSeconds = restSeconds)
 
     private val mobility = targets(2, 8, 10, 30)
+    private val mobilityTimed = targets(2, 20, 40, 30).copy(measure = Measure.SECONDS)
 
     fun main(goal: FitnessGoal, experience: ExperienceLevel): ExerciseTargets {
         val beginner = experience == ExperienceLevel.BEGINNER
@@ -42,10 +44,18 @@ internal object GoalTargets {
     private fun conditioning(experience: ExperienceLevel) =
         targets(if (experience == ExperienceLevel.BEGINNER) 2 else 3, 15, 20, 45)
 
-    fun forSlot(role: SlotRole, exercise: Exercise, goal: FitnessGoal, experience: ExperienceLevel): ExerciseTargets = when {
-        exercise.movementPattern == MovementPattern.MOBILITY -> mobility
-        exercise.movementPattern == MovementPattern.CARDIO -> conditioning(experience)
-        role == SlotRole.MAIN -> main(goal, experience)
-        else -> accessory(goal)
+    /** Holds and cardio machines are timed: the set count and rest follow the goal, the amount is seconds. */
+    private fun timed(base: ExerciseTargets, seconds: IntRange) =
+        base.copy(repsMin = seconds.first, repsMax = seconds.last, measure = Measure.SECONDS)
+
+    fun forSlot(role: SlotRole, exercise: Exercise, goal: FitnessGoal, experience: ExperienceLevel): ExerciseTargets {
+        val isTimed = exercise.measure == Measure.SECONDS
+        return when {
+            exercise.movementPattern == MovementPattern.MOBILITY -> if (isTimed) mobilityTimed else mobility
+            exercise.movementPattern == MovementPattern.CARDIO ->
+                if (isTimed) timed(conditioning(experience), 30..60) else conditioning(experience)
+            role == SlotRole.MAIN -> main(goal, experience).let { if (isTimed) timed(it, 20..40) else it }
+            else -> accessory(goal).let { if (isTimed) timed(it, 20..40) else it }
+        }
     }
 }

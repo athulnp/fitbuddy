@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,12 +49,14 @@ import com.fitbuddy.core.designsystem.component.labelRes
 import com.fitbuddy.core.designsystem.theme.Spacing
 import com.fitbuddy.core.designsystem.theme.TouchTarget
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.SplitType
 import com.fitbuddy.domain.model.WeightConversion
 import com.fitbuddy.domain.model.WeightUnit
 import com.fitbuddy.domain.planner.TargetError
 import com.fitbuddy.domain.planner.WorkoutRules
 import com.fitbuddy.feature.library.ExerciseLibraryScreen
+import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------- Plan editor
 
@@ -194,8 +197,10 @@ fun WorkoutDayScreen(
     onAddExercise: (locationId: Long?) -> Unit,
     onOpenDay: (Long) -> Unit,
     onOpenExercise: (String) -> Unit,
+    onStartWorkout: (sessionId: Long) -> Unit,
 ) {
     val container = appContainer()
+    val scope = rememberCoroutineScope()
     val viewModel: WorkoutDayViewModel = viewModel(
         key = "day_$dayId",
         factory = WorkoutDayViewModel.factory(
@@ -217,6 +222,12 @@ fun WorkoutDayScreen(
             onBack = onBack,
             actions = {
                 if (state.day != null) {
+                    // Opens the running workout instead if one is in progress.
+                    TextButton(
+                        onClick = { scope.launch { onStartWorkout(container.workoutSessionRepository.startFromDay(dayId)) } },
+                        enabled = state.rows.isNotEmpty(),
+                        modifier = Modifier.testTag("day_start"),
+                    ) { Text(stringResource(R.string.workout_start)) }
                     IconButton(
                         onClick = { viewModel.duplicate({ resources.getString(R.string.plan_copy_name, it) }, onOpenDay) },
                         modifier = Modifier.testTag("day_duplicate"),
@@ -345,7 +356,7 @@ fun WorkoutDayScreen(
 fun ExercisePickerScreen(dayId: Long, locationId: Long?, onDone: () -> Unit) {
     val viewModel: ExercisePickerViewModel = viewModel(
         key = "picker_$dayId",
-        factory = ExercisePickerViewModel.factory(dayId, appContainer().workoutPlanRepository),
+        factory = ExercisePickerViewModel.factory(dayId, appContainer().workoutPlanRepository, appContainer().exerciseRepository),
     )
     ExerciseLibraryScreen(
         onBack = onDone,
@@ -382,8 +393,10 @@ private fun TargetsDialog(
         repsMax = repsMax.toIntOrNull() ?: 0,
         targetWeightKg = if (weight.isBlank()) null else weightValue?.let { WeightConversion.toKg(it, unit) } ?: -1.0,
         restSeconds = rest,
+        measure = initial.measure,
     )
     val errors = WorkoutRules.validate(targets)
+    val timed = initial.measure == Measure.SECONDS
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -407,11 +420,11 @@ private fun TargetsDialog(
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        NumberField(repsMin, { repsMin = it.filter(Char::isDigit).take(3) }, stringResource(R.string.targets_reps_min), "reps_min", Modifier.weight(1f))
-                        NumberField(repsMax, { repsMax = it.filter(Char::isDigit).take(3) }, stringResource(R.string.targets_reps_max), "reps_max", Modifier.weight(1f))
+                        NumberField(repsMin, { repsMin = it.filter(Char::isDigit).take(3) }, stringResource(if (timed) R.string.targets_seconds_min else R.string.targets_reps_min), "reps_min", Modifier.weight(1f))
+                        NumberField(repsMax, { repsMax = it.filter(Char::isDigit).take(3) }, stringResource(if (timed) R.string.targets_seconds_max else R.string.targets_reps_max), "reps_max", Modifier.weight(1f))
                     }
                     if (TargetError.REPS in errors || TargetError.REP_RANGE in errors) {
-                        ErrorText(stringResource(R.string.targets_error_reps))
+                        ErrorText(stringResource(if (timed) R.string.targets_error_seconds else R.string.targets_error_reps))
                     }
                 }
                 item {

@@ -25,13 +25,17 @@ data class PlannedExercise(
     val targets: ExerciseTargets,
 )
 
-/** Weight is stored in kg; null means "no target weight" (bodyweight or not decided). */
+/**
+ * Weight is stored in kg; null means "no target weight" (bodyweight or not decided).
+ * With [Measure.SECONDS], [repsMin] and [repsMax] are seconds per set.
+ */
 data class ExerciseTargets(
     val sets: Int,
     val repsMin: Int,
     val repsMax: Int,
     val targetWeightKg: Double?,
     val restSeconds: Int,
+    val measure: Measure = Measure.REPS,
 )
 
 /** A complete plan that is not saved yet, such as a generated one. */

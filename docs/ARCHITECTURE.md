@@ -39,8 +39,8 @@ Onboarding (M2, shown once; gated by DataStore flag)
 
 Bottom navigation (5 tabs, one back stack each, state saved and restored)
 ├─ Home
-│   ├─ Quick Start → Active Workout (M6)
-│   ├─ Today's workout → Active Workout
+│   ├─ Resume workout, or Start today's workout (from the weekly schedule) → Active Workout (M6)
+│   ├─ Quick workout (empty, add exercises as you go) → Active Workout
 │   └─ Exercise library shortcut → Exercise Library
 ├─ Workouts
 │   ├─ Workout plans → Plan editor (M4) → Workout day → Exercise picker / sets-reps-rest dialog
@@ -59,7 +59,8 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
     ├─ Backup / restore, import shared workout (M9)
     └─ Media cache management (M7), About
 
-Active Workout (full screen, no bottom bar) → Workout Summary
+Active Workout (full screen, no bottom bar; also started from a workout day) → Workout Summary
+  └─ Add / replace exercise → library picker
 ```
 
 Rule: starting a workout takes at most two taps from Home. Active Workout is a top-level destination outside the tabs, so an in-progress session restores straight to it on relaunch.
@@ -130,6 +131,17 @@ Added in M5 (no schema change): `WorkoutGenerator` in `:domain/generator`, plus 
 - Recovery: large muscles trained in the last 2 days decide which template starts the week. The input exists and is tested, but session history only arrives in M6, so the app passes an empty list for now. Generated weeks are checked with `ScheduleValidation`; mobility and cardio work does not count against recovery.
 - Output is structured (`GenerationNote`, `GenerationWarning`), worded and translated in the app. Too few usable exercises (under 4, or an empty day) returns `TooFewExercises` instead of a broken plan; muscles that no available exercise can train are listed with a suggestion to add equipment.
 - Generation runs on `Dispatchers.Default`. A JVM test generates a 6-day plan from 2,000 exercises in under 200 ms.
+
+Added in M6 (schema version 5, `AutoMigration(4, 5)`): `workout_session`, `workout_session_exercise`, `workout_set`, plus a `measure` column (`REPS` or `SECONDS`, default `REPS`) on `exercise` and `workout_exercise`. Exercise seed version 3 marks the ten timed exercises (planks, wall sit, farmer's carry, cardio machines, jump rope, battle ropes, hip flexor stretch).
+- Session state machine in `:domain/session` (`SessionStateMachine`): no row = not started, then `IN_PROGRESS` ⇄ `PAUSED` → `COMPLETED` or `CANCELLED`. While paused, sets can be corrected but not recorded. The repository applies these transitions inside a transaction, so the rules live in one tested place.
+- At most one active session. Starting from a day or a quick start returns the running session instead of creating a second one.
+- Snapshots: plan and day names, exercise names, measure and targets are copied in at start. The day and location links are `SET NULL`; a test edits and deletes the plan mid-workout and the session is unchanged.
+- Every set is written in its own transaction the moment it is completed, together with the rest deadline. Correcting a set keeps its original completion time and does not restart the rest. After the last set any running rest is cleared.
+- Times are stored, never counted in memory: `started_at`, `paused_at`, `paused_millis`, `rest_ends_at`. `SessionClock` derives elapsed time (minus pauses) and rest remaining (frozen while paused; on resume the deadline moves by the pause). The screen only re-reads the clock every 500 ms while visible.
+- Replacing an exercise that already has completed sets splits it: completed sets stay with the original exercise, remaining sets move to the replacement, and `planned_exercise_id` keeps what the plan asked for. Switching between reps and seconds resets the amounts.
+- Restore: on a cold start the app checks for an active session (off the main thread, after the first frame) and opens it. After process death with saved state the restored back stack already contains it.
+- Rest reminder: `AlarmManager.setAndAllowWhileIdle` (inexact, no exact-alarm permission) posts "Rest is over" only if the app is in the background and notifications are allowed. `POST_NOTIFICATIONS` is requested in context, the first time a rest starts. The screen stays on during a workout and gives a haptic tick when rest ends.
+- Summary counts only what was done: weight lifted is reps × weight for sets with a weight entered; bodyweight and timed sets are reported separately and never estimated. No calories.
 
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.

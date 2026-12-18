@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "exercises": [
     {
       "id": "EX001", "name": "Push-up",
@@ -482,7 +482,7 @@
       "alternatives": ["EX062"]
     },
     {
-      "id": "EX049", "name": "Wall sit",
+      "id": "EX049", "measure": "SECONDS", "name": "Wall sit",
       "description": "Hold a seated position against a wall to build leg endurance.",
       "primaryMuscles": ["QUADRICEPS"], "secondaryMuscles": ["GLUTES"],
       "movementPattern": "SQUAT", "difficulty": "BEGINNER", "equipment": [],
@@ -502,7 +502,7 @@
       "alternatives": ["EX043", "EX045"]
     },
     {
-      "id": "EX051", "name": "Plank",
+      "id": "EX051", "measure": "SECONDS", "name": "Plank",
       "description": "Static hold that trains the core to resist movement.",
       "primaryMuscles": ["CORE"], "secondaryMuscles": ["ABS", "SHOULDERS"],
       "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": [],
@@ -512,7 +512,7 @@
       "alternatives": ["EX052", "EX053", "EX057"]
     },
     {
-      "id": "EX052", "name": "Side plank",
+      "id": "EX052", "measure": "SECONDS", "name": "Side plank",
       "description": "Plank on one side for the obliques and hips.",
       "primaryMuscles": ["CORE"], "secondaryMuscles": ["SHOULDERS", "GLUTES"],
       "movementPattern": "ANTI_ROTATION", "difficulty": "BEGINNER", "equipment": [],
@@ -572,7 +572,7 @@
       "alternatives": ["EX053", "EX026"]
     },
     {
-      "id": "EX058", "name": "Farmer's carry",
+      "id": "EX058", "measure": "SECONDS", "name": "Farmer's carry",
       "description": "Walk holding heavy weights to build grip, posture and core strength.",
       "primaryMuscles": ["FOREARMS", "CORE"], "secondaryMuscles": ["SHOULDERS", "BACK"],
       "movementPattern": "CARRY", "difficulty": "BEGINNER", "equipment": ["dumbbells"],
@@ -612,7 +612,7 @@
       "alternatives": ["EX054", "EX060"]
     },
     {
-      "id": "EX062", "name": "Jump rope",
+      "id": "EX062", "measure": "SECONDS", "name": "Jump rope",
       "description": "Skipping for cardio, coordination and calf endurance.",
       "primaryMuscles": ["CALVES"], "secondaryMuscles": ["SHOULDERS", "FOREARMS"],
       "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["skipping_rope"],
@@ -622,7 +622,7 @@
       "alternatives": ["EX060", "EX048"]
     },
     {
-      "id": "EX063", "name": "Treadmill run",
+      "id": "EX063", "measure": "SECONDS", "name": "Treadmill run",
       "description": "Steady running or brisk walking on a treadmill.",
       "primaryMuscles": ["QUADRICEPS", "CALVES"], "secondaryMuscles": ["HAMSTRINGS", "GLUTES"],
       "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["treadmill"],
@@ -632,7 +632,7 @@
       "alternatives": ["EX064", "EX065", "EX062"]
     },
     {
-      "id": "EX064", "name": "Stationary bike",
+      "id": "EX064", "measure": "SECONDS", "name": "Stationary bike",
       "description": "Low-impact cycling for cardio.",
       "primaryMuscles": ["QUADRICEPS"], "secondaryMuscles": ["GLUTES", "CALVES", "HAMSTRINGS"],
       "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["exercise_bike"],
@@ -642,7 +642,7 @@
       "alternatives": ["EX063", "EX065"]
     },
     {
-      "id": "EX065", "name": "Rowing machine",
+      "id": "EX065", "measure": "SECONDS", "name": "Rowing machine",
       "description": "Full-body, low-impact cardio on a rower.",
       "primaryMuscles": ["BACK", "QUADRICEPS"], "secondaryMuscles": ["HAMSTRINGS", "GLUTES", "BICEPS"],
       "movementPattern": "CARDIO", "difficulty": "BEGINNER", "equipment": ["rowing_machine"],
@@ -652,7 +652,7 @@
       "alternatives": ["EX064", "EX063"]
     },
     {
-      "id": "EX066", "name": "Battle rope waves",
+      "id": "EX066", "measure": "SECONDS", "name": "Battle rope waves",
       "description": "Alternating rope waves for upper-body conditioning.",
       "primaryMuscles": ["SHOULDERS", "CORE"], "secondaryMuscles": ["FOREARMS", "BICEPS"],
       "movementPattern": "CARDIO", "difficulty": "INTERMEDIATE", "equipment": ["battle_ropes"],
@@ -682,7 +682,7 @@
       "alternatives": ["EX069", "EX067"]
     },
     {
-      "id": "EX069", "name": "Kneeling hip flexor stretch",
+      "id": "EX069", "measure": "SECONDS", "name": "Kneeling hip flexor stretch",
       "description": "Stretch for the front of the hip, helpful after long periods of sitting.",
       "primaryMuscles": ["QUADRICEPS"], "secondaryMuscles": ["GLUTES"],
       "movementPattern": "MOBILITY", "difficulty": "BEGINNER", "equipment": [],

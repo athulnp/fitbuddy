@@ -17,4 +17,5 @@ fun ExerciseWithLinks.toDomain() = Exercise(
     commonMistakes = exercise.commonMistakes,
     safetyNotes = exercise.safetyNotes,
     alternativeIds = alternatives.sortedBy { it.position }.map { it.alternativeId },
+    measure = exercise.measure,
 )

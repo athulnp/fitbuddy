@@ -15,7 +15,6 @@
     <string name="greeting_evening">Good evening</string>
 
     <string name="home_today_title">Today\'s workout</string>
-    <string name="home_today_description">Start your planned workout or a quick session, and log every set as you go.</string>
     <string name="home_weekly_title">This week</string>
     <string name="home_weekly_description">Workouts completed, your streak and recent activity.</string>
     <string name="home_library_title">Exercise library</string>

@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.SplitType
 
 @Entity(
@@ -75,6 +76,8 @@ data class WorkoutExerciseEntity(
     @ColumnInfo(name = "reps_max") val repsMax: Int,
     @ColumnInfo(name = "target_weight_kg") val targetWeightKg: Double?,
     @ColumnInfo(name = "rest_seconds") val restSeconds: Int,
+    /** Plans saved before version 5 count reps. */
+    @ColumnInfo(defaultValue = "REPS") val measure: Measure = Measure.REPS,
 )
 
 /** One workout per weekday at most; `day_of_week` is ISO (1 = Monday). */

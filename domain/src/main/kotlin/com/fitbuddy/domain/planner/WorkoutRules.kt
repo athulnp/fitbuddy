@@ -1,6 +1,7 @@
 package com.fitbuddy.domain.planner
 
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.SplitType
 
 enum class TargetError { SETS, REPS, REP_RANGE, WEIGHT, REST }
@@ -13,15 +14,28 @@ object WorkoutRules {
 
     val SETS = 1..10
     val REPS = 1..100
+    val SECONDS = 5..600
     val WEIGHT_KG = 0.0..500.0
     val REST_SECONDS = 0..600
     val REST_OPTIONS = listOf(30, 45, 60, 90, 120, 180, 240)
 
     val defaultTargets = ExerciseTargets(sets = 3, repsMin = 8, repsMax = 12, targetWeightKg = null, restSeconds = 90)
+    val defaultTimedTargets = ExerciseTargets(3, 20, 40, targetWeightKg = null, restSeconds = 60, measure = Measure.SECONDS)
+
+    fun defaultTargetsFor(measure: Measure): ExerciseTargets = when (measure) {
+        Measure.REPS -> defaultTargets
+        Measure.SECONDS -> defaultTimedTargets
+    }
+
+    fun amountRange(measure: Measure): IntRange = when (measure) {
+        Measure.REPS -> REPS
+        Measure.SECONDS -> SECONDS
+    }
 
     fun validate(targets: ExerciseTargets): Set<TargetError> = buildSet {
         if (targets.sets !in SETS) add(TargetError.SETS)
-        if (targets.repsMin !in REPS || targets.repsMax !in REPS) add(TargetError.REPS)
+        val amount = amountRange(targets.measure)
+        if (targets.repsMin !in amount || targets.repsMax !in amount) add(TargetError.REPS)
         if (targets.repsMin > targets.repsMax) add(TargetError.REP_RANGE)
         if (targets.targetWeightKg != null && targets.targetWeightKg !in WEIGHT_KG) add(TargetError.WEIGHT)
         if (targets.restSeconds !in REST_SECONDS) add(TargetError.REST)

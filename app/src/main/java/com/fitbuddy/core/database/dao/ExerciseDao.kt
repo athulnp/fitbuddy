@@ -21,6 +21,9 @@ interface ExerciseDao {
     @Upsert
     suspend fun upsertAll(exercises: List<ExerciseEntity>)
 
+    @Query("SELECT * FROM exercise WHERE id = :id")
+    suspend fun exercise(id: String): ExerciseEntity?
+
     @Query("SELECT COUNT(*) FROM exercise")
     suspend fun count(): Int
 

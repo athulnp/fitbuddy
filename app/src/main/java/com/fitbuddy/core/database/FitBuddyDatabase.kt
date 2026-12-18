@@ -11,6 +11,7 @@ import com.fitbuddy.core.database.dao.ExerciseDao
 import com.fitbuddy.core.database.dao.LocationDao
 import com.fitbuddy.core.database.dao.UserProfileDao
 import com.fitbuddy.core.database.dao.WorkoutPlanDao
+import com.fitbuddy.core.database.dao.WorkoutSessionDao
 import com.fitbuddy.core.database.entity.EquipmentEntity
 import com.fitbuddy.core.database.entity.ExerciseAlternativeEntity
 import com.fitbuddy.core.database.entity.ExerciseEntity
@@ -26,6 +27,9 @@ import com.fitbuddy.core.database.entity.WorkoutExerciseEntity
 import com.fitbuddy.core.database.entity.WorkoutLocationEntity
 import com.fitbuddy.core.database.entity.WorkoutPlanEntity
 import com.fitbuddy.core.database.entity.WorkoutScheduleEntity
+import com.fitbuddy.core.database.entity.WorkoutSessionEntity
+import com.fitbuddy.core.database.entity.WorkoutSessionExerciseEntity
+import com.fitbuddy.core.database.entity.WorkoutSetEntity
 
 /**
  * Local source of truth. Every schema change bumps the version and ships with a
@@ -48,13 +52,17 @@ import com.fitbuddy.core.database.entity.WorkoutScheduleEntity
         WorkoutDayEntity::class,
         WorkoutExerciseEntity::class,
         WorkoutScheduleEntity::class,
+        WorkoutSessionEntity::class,
+        WorkoutSessionExerciseEntity::class,
+        WorkoutSetEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4, spec = Migration3To4::class),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @TypeConverters(Converters::class)
@@ -64,6 +72,7 @@ abstract class FitBuddyDatabase : RoomDatabase() {
     abstract fun locationDao(): LocationDao
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutPlanDao(): WorkoutPlanDao
+    abstract fun workoutSessionDao(): WorkoutSessionDao
 
     companion object {
         const val NAME = "fitbuddy.db"

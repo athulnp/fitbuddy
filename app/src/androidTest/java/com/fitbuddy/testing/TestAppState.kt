@@ -15,6 +15,7 @@ object TestAppState {
         // Cascades remove goal and equipment links.
         db.execSQL("DELETE FROM user_profile")
         db.execSQL("DELETE FROM workout_location")
+        db.execSQL("DELETE FROM workout_session") // Cascades to session exercises and sets.
         db.execSQL("DELETE FROM workout_plan") // Cascades to days, exercises and schedule.
         container.userPreferencesRepository.setOnboardingCompleted(onboardingCompleted)
     }

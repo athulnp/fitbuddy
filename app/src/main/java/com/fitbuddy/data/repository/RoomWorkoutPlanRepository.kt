@@ -95,6 +95,7 @@ class RoomWorkoutPlanRepository(
                             repsMax = exercise.targets.repsMax,
                             targetWeightKg = exercise.targets.targetWeightKg,
                             restSeconds = exercise.targets.restSeconds,
+                            measure = exercise.targets.measure,
                         )
                     },
                 )
@@ -152,6 +153,7 @@ class RoomWorkoutPlanRepository(
                     repsMax = targets.repsMax,
                     targetWeightKg = targets.targetWeightKg,
                     restSeconds = targets.restSeconds,
+                    measure = targets.measure,
                 ),
             )
         }
@@ -182,6 +184,6 @@ class RoomWorkoutPlanRepository(
     private fun WorkoutExerciseEntity.toDomain() = PlannedExercise(
         id = id,
         exerciseId = exerciseId,
-        targets = ExerciseTargets(sets, repsMin, repsMax, targetWeightKg, restSeconds),
+        targets = ExerciseTargets(sets, repsMin, repsMax, targetWeightKg, restSeconds, measure),
     )
 }

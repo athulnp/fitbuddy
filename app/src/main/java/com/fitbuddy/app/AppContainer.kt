@@ -8,11 +8,13 @@ import com.fitbuddy.core.database.CatalogSeeder
 import com.fitbuddy.core.database.ExerciseSeeder
 import com.fitbuddy.core.database.FitBuddyDatabase
 import com.fitbuddy.core.datastore.UserPreferencesDataStore
+import com.fitbuddy.core.notification.AndroidRestAlarm
 import com.fitbuddy.data.repository.RoomExerciseRepository
 import com.fitbuddy.data.repository.RoomLocationRepository
 import com.fitbuddy.data.repository.RoomSetupRepository
 import com.fitbuddy.data.repository.RoomUserProfileRepository
 import com.fitbuddy.data.repository.RoomWorkoutPlanRepository
+import com.fitbuddy.data.repository.RoomWorkoutSessionRepository
 import com.fitbuddy.data.seed.ExerciseSeed
 import com.fitbuddy.domain.repository.ExerciseRepository
 import com.fitbuddy.domain.repository.LocationRepository
@@ -20,6 +22,8 @@ import com.fitbuddy.domain.repository.SetupRepository
 import com.fitbuddy.domain.repository.UserPreferencesRepository
 import com.fitbuddy.domain.repository.UserProfileRepository
 import com.fitbuddy.domain.repository.WorkoutPlanRepository
+import com.fitbuddy.domain.repository.WorkoutSessionRepository
+import com.fitbuddy.feature.workout.RestAlarm
 
 /**
  * Manual dependency injection. Everything is lazy so nothing is created at
@@ -55,6 +59,12 @@ class AppContainer(context: Context) {
     val workoutPlanRepository: WorkoutPlanRepository by lazy {
         RoomWorkoutPlanRepository(database, exerciseSeeder)
     }
+
+    val workoutSessionRepository: WorkoutSessionRepository by lazy {
+        RoomWorkoutSessionRepository(database, exerciseSeeder)
+    }
+
+    val restAlarm: RestAlarm by lazy { AndroidRestAlarm(appContext) }
 
     val setupRepository: SetupRepository by lazy {
         RoomSetupRepository(database, catalogSeeder, userPreferencesRepository)

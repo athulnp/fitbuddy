@@ -60,6 +60,10 @@
     <string name="targets_sets">Sets</string>
     <string name="targets_reps_min">Reps from</string>
     <string name="targets_reps_max">Reps to</string>
+    <string name="targets_seconds_min">Seconds from</string>
+    <string name="targets_seconds_max">Seconds to</string>
+    <string name="targets_seconds_range">%1$s s</string>
+    <string name="targets_error_seconds">Seconds must be 5–600, and \"from\" no more than \"to\".</string>
     <string name="targets_weight">Target weight (%1$s, optional)</string>
     <string name="targets_rest">Rest between sets</string>
     <string name="targets_error_sets">Sets must be 1–10.</string>

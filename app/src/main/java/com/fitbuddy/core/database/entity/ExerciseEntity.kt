@@ -8,6 +8,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.fitbuddy.domain.model.Difficulty
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.MovementPattern
 import com.fitbuddy.domain.model.MuscleGroup
 
@@ -26,6 +27,7 @@ data class ExerciseEntity(
     val instructions: List<String>,
     @ColumnInfo(name = "common_mistakes") val commonMistakes: List<String>,
     @ColumnInfo(name = "safety_notes") val safetyNotes: List<String>,
+    @ColumnInfo(defaultValue = "REPS") val measure: Measure = Measure.REPS,
 )
 
 enum class MuscleRole { PRIMARY, SECONDARY }

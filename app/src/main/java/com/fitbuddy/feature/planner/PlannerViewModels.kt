@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.MuscleGroup
 import com.fitbuddy.domain.model.PlannedExercise
 import com.fitbuddy.domain.model.SplitType
@@ -30,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -299,6 +301,7 @@ class WorkoutDayViewModel(
 class ExercisePickerViewModel(
     private val dayId: Long,
     private val planRepository: WorkoutPlanRepository,
+    private val exerciseRepository: ExerciseRepository,
 ) : ViewModel() {
     private var adding = false
 
@@ -307,14 +310,15 @@ class ExercisePickerViewModel(
         if (adding) return
         adding = true
         viewModelScope.launch {
-            planRepository.addExercise(dayId, exerciseId, WorkoutRules.defaultTargets)
+            val measure = exerciseRepository.observeExercises().first().find { it.id == exerciseId }?.measure ?: Measure.REPS
+            planRepository.addExercise(dayId, exerciseId, WorkoutRules.defaultTargetsFor(measure))
             onAdded()
         }
     }
 
     companion object {
-        fun factory(dayId: Long, planRepository: WorkoutPlanRepository) =
-            viewModelFactory { initializer { ExercisePickerViewModel(dayId, planRepository) } }
+        fun factory(dayId: Long, planRepository: WorkoutPlanRepository, exerciseRepository: ExerciseRepository) =
+            viewModelFactory { initializer { ExercisePickerViewModel(dayId, planRepository, exerciseRepository) } }
     }
 }
 

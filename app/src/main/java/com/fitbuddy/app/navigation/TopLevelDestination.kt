@@ -29,6 +29,20 @@ import kotlinx.serialization.Serializable
 @Serializable data object PlansRoute
 @Serializable data object GeneratorRoute
 
+/**
+ * The active workout and its picker and summary sit outside the tabs, full screen, so
+ * a running workout can be reopened from anywhere and restored straight after a restart.
+ */
+@Serializable data class ActiveWorkoutRoute(val sessionId: Long)
+@Serializable data class SessionSummaryRoute(val sessionId: Long)
+
+/** [replaceSessionExerciseId] and [locationId] use [NONE] when not set. */
+@Serializable data class SessionPickerRoute(val sessionId: Long, val replaceSessionExerciseId: Long = NONE, val locationId: Long = NONE) {
+    companion object {
+        const val NONE = -1L
+    }
+}
+
 /** The Profile tab is a nested graph so the tab stays selected on its drill-down screens. */
 @Serializable data object ProfileGraph
 @Serializable data object ProfileRoute

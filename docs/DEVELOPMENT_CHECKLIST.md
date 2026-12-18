@@ -92,7 +92,27 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
   - Bodyweight-only pull days are thin (the catalogue has no bodyweight biceps or rowing exercise); the plan warns and suggests equipment.
   - Generator form choices reset on process death (same as library filters).
   - Time-based exercises (plank, cardio) still get rep targets.
-## Milestone 6 — Active workout
+## Milestone 6 — Active workout (verified 2026-12-18)
+- [x] Session state machine (not started → in progress ⇄ paused → completed / cancelled) in `:domain`, applied by the repository in transactions
+- [x] Set recording: reps or seconds, optional weight and RPE; each set persisted immediately with its completion time; correct or un-complete a set; add and remove (incomplete only) sets
+- [x] Rest timer from a stored deadline: survives backgrounding and process death, freezes while paused, +30 s and skip; haptic at the end; background "Rest is over" notification via inexact alarm when permitted
+- [x] Exercise substitution: suggested alternatives that fit the location, or any exercise from the library; completed sets stay with the original
+- [x] Skip / un-skip exercise, add exercise mid-workout, notes, previous performance ("Last time: 60 kg × 12, …") with prefilled entries
+- [x] Pause and resume; finish (with confirmation) or discard; workout summary (duration, exercises, sets, reps, timed work, weight lifted, notes)
+- [x] Crash recovery: an active workout reopens on launch; verified on the release build by killing the process with a rest running
+- [x] Start from Home (today's scheduled day, quick workout, resume) and from a workout day; full screen, no bottom bar; screen kept on
+- [x] Timed exercises: `measure` on exercises and targets; planner, generator, duration estimate and validation use seconds for them
+- [x] Database v5 via `AutoMigration(4, 5)` with migration test; exercise seed v3; no new dependencies
+- [x] Unit tests: 97/97 pass (domain 51, app 46; adds session rules 8)
+- [x] Instrumented tests on API 37 emulator: 50/50 pass (adds session repository 8 incl. migration, active workout UI 3)
+- [x] Manual release-build walkthrough with screenshots (entry layout without scrolling, rest + permission prompt, restored after process kill, background notification, paused, summary)
+- Fixed during the milestone: a rest left running after the final set (now cleared); UI tests were blocked by the in-context permission dialog (tests now pre-grant it).
+- Known gaps:
+  - Personal records are not detected yet (M8); the summary says so.
+  - Device restart: the workout and timers are restored on next launch, but a pending rest alarm is lost (alarms do not survive reboot); the rest itself is already over by then.
+  - Plans saved before v5 keep counting reps for timed exercises until their targets are edited or the exercise re-added.
+  - No exercise demonstration media yet (M7); "How to" shows the muscle map, steps and safety notes.
+  - Weight lifted is shown without a thousands separator (for example "1440 kg").
 ## Milestone 7 — Exercise media
 ## Milestone 8 — History and progress
 ## Milestone 9 — Backup and release
@@ -104,6 +124,7 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 | 2026-12-16 | M2 | — | 1.52 MB | ~0.84 s (10 runs: 762–972 ms, after onboarding) | same emulator, 8 min after cold boot |
 | 2026-12-18 | M4 | — | 1.63 MB | ~0.41 s (10 runs: 284–1786 ms, emulator load < 2) | same emulator; readings while the emulator was busy were 0.75–1.09 s |
 | 2026-12-18 | M5 | — | 1.67 MB | ~0.50 s (10 runs: 401–799 ms; load 1.37 before, 2.38 after) | same emulator; startup path unchanged, generator code loads only when its screen opens |
+| 2026-12-18 | M6 | — | 1.76 MB | ~0.55 s (10 runs: 469–601 ms; load 1.96 before, 3.26 after) | same emulator; launch now also checks for an active workout, off the main thread after the first frame |
 | 2026-12-17 | M3 | 14.7 MB | 1.58 MB | ~0.38 s (10 runs: 263–542 ms); first launch after install 7.8 s | same emulator, long-running session |
 
 Emulator start times are indicative only. Real targets need a physical mid-range phone and Macrobenchmark (M9).

@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.fitbuddy.app.navigation.FitBuddyApp
+import com.fitbuddy.core.notification.AppVisibility
 import com.fitbuddy.core.designsystem.theme.FitBuddyTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,5 +23,15 @@ class MainActivity : ComponentActivity() {
                 FitBuddyApp()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppVisibility.isForeground = true
+    }
+
+    override fun onStop() {
+        AppVisibility.isForeground = false
+        super.onStop()
     }
 }

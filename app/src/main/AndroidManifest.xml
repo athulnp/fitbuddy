@@ -4,6 +4,10 @@
     <!-- No INTERNET permission yet: everything in the MVP so far is offline.
          It is added in Milestone 7 for optional, user-requested exercise media. -->
 
+    <!-- Only for the "rest is over" reminder while the app is in the background.
+         Asked for when the first rest timer starts; everything works without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- allowBackup is off because Android auto-backup can copy the Room database
          mid-write; FitBuddy ships its own explicit JSON backup (Milestone 9). -->
     <application
@@ -24,6 +28,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".core.notification.RestEndedReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

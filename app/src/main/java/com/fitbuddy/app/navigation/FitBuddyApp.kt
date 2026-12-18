@@ -14,8 +14,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -46,6 +50,9 @@ import com.fitbuddy.feature.plans.PlansScreen
 import com.fitbuddy.feature.profile.EditProfileScreen
 import com.fitbuddy.feature.profile.ProfileScreen
 import com.fitbuddy.feature.progress.ProgressScreen
+import com.fitbuddy.feature.workout.ActiveWorkoutScreen
+import com.fitbuddy.feature.workout.SessionExercisePickerScreen
+import com.fitbuddy.feature.workout.SessionSummaryScreen
 import com.fitbuddy.feature.workouts.WorkoutsScreen
 import kotlinx.coroutines.flow.map
 
@@ -72,10 +79,28 @@ private fun MainScaffold() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val fullScreen = currentDestination?.let { destination ->
+        destination.hasRoute(ActiveWorkoutRoute::class) ||
+            destination.hasRoute(SessionPickerRoute::class) ||
+            destination.hasRoute(SessionSummaryRoute::class)
+    } == true
+
+    // After a restart, a workout that was in progress opens straight away. Checked once:
+    // after process recreation the back stack, including the workout, is restored anyway.
+    val sessionRepository = appContainer().workoutSessionRepository
+    var restoreChecked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (restoreChecked) return@LaunchedEffect
+        restoreChecked = true
+        sessionRepository.activeSessionId()?.let { id ->
+            navController.navigate(ActiveWorkoutRoute(id)) { launchSingleTop = true }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
+            if (fullScreen) return@Scaffold
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 TopLevelDestination.entries.forEach { destination ->
                     val selected = currentDestination?.hierarchy
@@ -113,6 +138,7 @@ private fun MainScaffold() {
                         navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
                         navController.navigate(ExerciseLibraryRoute) { launchSingleTop = true }
                     },
+                    onOpenWorkout = { navController.navigate(ActiveWorkoutRoute(it)) { launchSingleTop = true } },
                 )
             }
             navigation<WorkoutsGraph>(startDestination = WorkoutsRoute) {
@@ -145,6 +171,7 @@ private fun MainScaffold() {
                         },
                         onOpenDay = { navController.navigate(WorkoutDayRoute(it)) { popUpTo<WorkoutDayRoute> { inclusive = true } } },
                         onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
+                        onStartWorkout = { navController.navigate(ActiveWorkoutRoute(it)) { launchSingleTop = true } },
                     )
                 }
                 composable<ExercisePickerRoute> { entry ->
@@ -184,6 +211,39 @@ private fun MainScaffold() {
                         },
                     )
                 }
+            }
+            composable<ActiveWorkoutRoute> { entry ->
+                val sessionId = entry.toRoute<ActiveWorkoutRoute>().sessionId
+                ActiveWorkoutScreen(
+                    sessionId = sessionId,
+                    // Leaving keeps the workout running; Home offers to resume it.
+                    onBack = { if (!navController.popBackStack()) navController.navigate(HomeRoute) },
+                    onAddExercise = { locationId ->
+                        navController.navigate(SessionPickerRoute(sessionId, locationId = locationId ?: SessionPickerRoute.NONE))
+                    },
+                    onBrowseReplacement = { sessionExerciseId, locationId ->
+                        navController.navigate(SessionPickerRoute(sessionId, sessionExerciseId, locationId ?: SessionPickerRoute.NONE))
+                    },
+                    onFinished = {
+                        navController.navigate(SessionSummaryRoute(sessionId)) { popUpTo<ActiveWorkoutRoute> { inclusive = true } }
+                    },
+                    onDiscarded = { if (!navController.popBackStack()) navController.navigate(HomeRoute) },
+                )
+            }
+            composable<SessionPickerRoute> { entry ->
+                val route = entry.toRoute<SessionPickerRoute>()
+                SessionExercisePickerScreen(
+                    sessionId = route.sessionId,
+                    replaceSessionExerciseId = route.replaceSessionExerciseId.takeIf { it != SessionPickerRoute.NONE },
+                    locationId = route.locationId.takeIf { it != SessionPickerRoute.NONE },
+                    onDone = { navController.popBackStack() },
+                )
+            }
+            composable<SessionSummaryRoute> { entry ->
+                SessionSummaryScreen(
+                    sessionId = entry.toRoute<SessionSummaryRoute>().sessionId,
+                    onDone = { if (!navController.popBackStack()) navController.navigate(HomeRoute) },
+                )
             }
             composable<ProgressRoute> { ProgressScreen() }
             navigation<ProfileGraph>(startDestination = ProfileRoute) {

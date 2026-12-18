@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_quick_title">Quick workout</string>
+    <string name="workout_pause">Pause workout</string>
+    <string name="workout_resume">Resume</string>
+    <string name="workout_finish">Finish</string>
+    <string name="workout_paused">Paused</string>
+    <string name="workout_paused_hint">The workout clock and rest timer are stopped.</string>
+    <string name="workout_progress">Exercise %1$d of %2$d · %3$d of %4$d sets</string>
+    <string name="workout_previous_exercise">Previous exercise</string>
+    <string name="workout_next_exercise">Next exercise</string>
+    <string name="workout_target">Target: %1$s</string>
+    <string name="workout_last_time">Last time: %1$s</string>
+    <string name="workout_last_time_none">First time doing this exercise.</string>
+    <string name="workout_how_to">How to</string>
+    <string name="workout_replace">Replace</string>
+    <string name="workout_skip">Skip</string>
+    <string name="workout_unskip">Do it after all</string>
+    <string name="workout_skipped">Skipped. Its remaining sets are not counted.</string>
+    <string name="workout_set_label">Set %1$d</string>
+    <string name="workout_set_target">Target %1$s</string>
+    <string name="workout_set_remove">Remove set %1$d</string>
+    <string name="workout_add_set">Add set</string>
+    <string name="workout_add_exercise">Add exercise</string>
+    <string name="workout_empty">No exercises yet. Add one to start logging sets.</string>
+    <string name="workout_notes">Notes</string>
+    <string name="workout_notes_hint">How did it feel? Anything to remember next time?</string>
+    <string name="workout_recording">Set %1$d of %2$d</string>
+    <string name="workout_editing">Correcting set %1$d</string>
+    <plurals name="workout_reps_count">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <string name="workout_seconds_count">%1$d s</string>
+    <string name="workout_set_weight">%1$s · %2$s</string>
+    <string name="workout_set_rpe">%1$s · RPE %2$d</string>
+    <string name="workout_last_set">%1$s × %2$s</string>
+    <string name="workout_reps">Reps</string>
+    <string name="workout_seconds">Seconds</string>
+    <string name="workout_weight">Weight (%1$s)</string>
+    <string name="workout_weight_optional">Added weight (%1$s, optional)</string>
+    <string name="workout_less">Less %1$s</string>
+    <string name="workout_more">More %1$s</string>
+    <string name="workout_rpe">Effort (RPE, optional)</string>
+    <string name="workout_complete_set">Complete set</string>
+    <string name="workout_save_set">Save set</string>
+    <string name="workout_mark_not_done">Mark as not done</string>
+    <string name="workout_all_done">All sets done. Add a set, pick another exercise or finish.</string>
+    <string name="workout_rest">Rest</string>
+    <string name="workout_rest_add">+30 s</string>
+    <string name="workout_rest_skip">Skip rest</string>
+    <string name="workout_finish_title">Finish workout?</string>
+    <plurals name="workout_finish_message">
+        <item quantity="one">%d set recorded. Sets not completed are kept as not done.</item>
+        <item quantity="other">%d sets recorded. Sets not completed are kept as not done.</item>
+    </plurals>
+    <string name="workout_finish_confirm">Finish and save</string>
+    <string name="workout_discard">Discard workout</string>
+    <string name="workout_discard_title">Discard this workout?</string>
+    <string name="workout_discard_message">It will not appear in your history. This cannot be undone.</string>
+    <string name="workout_keep_going">Keep going</string>
+    <string name="workout_replace_title">Replace %1$s</string>
+    <string name="workout_replace_alternatives">Suggested alternatives</string>
+    <string name="workout_replace_none">No suggested alternative fits this location.</string>
+    <string name="workout_replace_browse">Choose from the library</string>
+    <string name="workout_replace_note">Sets already done stay with the original exercise.</string>
+    <string name="workout_picker_add">Add exercise</string>
+    <string name="workout_picker_replace">Replace exercise</string>
+    <string name="workout_not_found">This workout no longer exists.</string>
+    <string name="workout_start">Start workout</string>
+
+    <string name="summary_title">Workout complete</string>
+    <string name="summary_duration">Duration</string>
+    <string name="summary_exercises">Exercises</string>
+    <string name="summary_sets">Sets</string>
+    <string name="summary_reps">Reps</string>
+    <string name="summary_time_held">Timed work</string>
+    <string name="summary_volume">Weight lifted</string>
+    <string name="summary_volume_note">Weight lifted adds up reps × weight for sets where a weight was entered. Bodyweight and timed sets are not included.</string>
+    <string name="summary_records">Personal records are tracked from milestone 8.</string>
+    <string name="summary_exercise_sets">%1$s: %2$s</string>
+    <string name="summary_done">Done</string>
+    <string name="summary_not_done">No sets completed</string>
+
+    <string name="home_resume_title">Workout in progress</string>
+    <string name="home_resume_action">Resume workout</string>
+    <string name="home_today_planned">%1$s · %2$s</string>
+    <string name="home_today_none">Nothing scheduled today. Start any plan day from Workouts, or a quick workout.</string>
+    <string name="home_today_rest">Rest day. You can still start a quick workout.</string>
+    <string name="home_start_today">Start today\'s workout</string>
+    <string name="home_quick_start">Quick workout</string>
+
+    <string name="notification_channel_rest">Rest timer</string>
+    <string name="notification_rest_title">Rest is over</string>
+    <string name="notification_rest_text">Time for your next set.</string>
+</resources>

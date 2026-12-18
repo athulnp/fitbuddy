@@ -20,6 +20,7 @@ data class Exercise(
     val commonMistakes: List<String>,
     val safetyNotes: List<String>,
     val alternativeIds: List<String>,
+    val measure: Measure = Measure.REPS,
 ) {
     val isBodyweight: Boolean get() = equipmentIds.isEmpty()
 

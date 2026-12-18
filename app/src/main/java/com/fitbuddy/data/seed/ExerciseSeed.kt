@@ -6,6 +6,7 @@ import com.fitbuddy.core.database.entity.ExerciseEquipmentEntity
 import com.fitbuddy.core.database.entity.ExerciseMuscleEntity
 import com.fitbuddy.core.database.entity.MuscleRole
 import com.fitbuddy.domain.model.Difficulty
+import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.MovementPattern
 import com.fitbuddy.domain.model.MuscleGroup
 import kotlinx.serialization.Serializable
@@ -32,6 +33,7 @@ data class ExerciseSeedItem(
     val commonMistakes: List<String> = emptyList(),
     val safetyNotes: List<String> = emptyList(),
     val alternatives: List<String> = emptyList(),
+    val measure: Measure = Measure.REPS,
 )
 
 object ExerciseSeed {
@@ -41,7 +43,7 @@ object ExerciseSeed {
      * Must match `version` in the asset (a unit test checks). Kept in code so an
      * already-seeded database is recognised without reading the file.
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -57,6 +59,7 @@ fun ExerciseSeedItem.toEntity() = ExerciseEntity(
     instructions = instructions,
     commonMistakes = commonMistakes,
     safetyNotes = safetyNotes,
+    measure = measure,
 )
 
 fun ExerciseSeedItem.muscleLinks(): List<ExerciseMuscleEntity> =

@@ -16,6 +16,9 @@ enum class LocationType { GYM, HOME, OUTDOOR, CUSTOM }
 
 enum class Difficulty { BEGINNER, INTERMEDIATE, ADVANCED }
 
+/** How a set is counted: repetitions, or seconds for holds and cardio. */
+enum class Measure { REPS, SECONDS }
+
 enum class EquipmentCategory { FREE_WEIGHTS, MACHINES, FUNCTIONAL, ACCESSORIES, CARDIO, NO_EQUIPMENT }
 
 enum class ExperienceLevel { BEGINNER, INTERMEDIATE, ADVANCED }
