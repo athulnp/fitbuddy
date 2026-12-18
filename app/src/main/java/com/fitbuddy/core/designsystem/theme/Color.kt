@@ -20,3 +20,9 @@ internal object FitBuddyColors {
     val Error = Color(0xFFF2867B)
     val OnError = Color(0xFF3A0B06)
 }
+
+/**
+ * Data marks in charts. The accent is too light for marks on the dark surface; this
+ * green passes the dataviz checks there (OKLCH lightness 0.48–0.67, contrast >= 3:1).
+ */
+val ChartMark = Color(0xFF3FA35A)

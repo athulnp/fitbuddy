@@ -16,7 +16,6 @@
 
     <string name="home_today_title">Today\'s workout</string>
     <string name="home_weekly_title">This week</string>
-    <string name="home_weekly_description">Workouts completed, your streak and recent activity.</string>
     <string name="home_library_title">Exercise library</string>
     <string name="home_library_description">Search exercises by muscle, equipment and location, all offline.</string>
 
@@ -30,8 +29,6 @@
     <string name="plans_generator_title">Workout generator</string>
 
     <string name="progress_subtitle">History, records and trends.</string>
-    <string name="progress_history_title">Workout history and records</string>
-    <string name="progress_history_description">Past sessions, personal records, body weight and charts.</string>
 
     <string name="profile_fitness_title">Fitness profile</string>
     <string name="profile_fitness_description">Goals, experience, workout locations and equipment.</string>

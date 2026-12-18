@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,9 +33,10 @@ import com.fitbuddy.core.designsystem.component.FitBuddyTopBar
 import com.fitbuddy.core.designsystem.component.SectionTitle
 import com.fitbuddy.core.designsystem.component.labelRes
 import com.fitbuddy.core.designsystem.theme.Spacing
+import com.fitbuddy.core.designsystem.theme.TouchTarget
 
 @Composable
-fun ExerciseDetailScreen(exerciseId: String, onBack: () -> Unit, onOpenExercise: (String) -> Unit) {
+fun ExerciseDetailScreen(exerciseId: String, onBack: () -> Unit, onOpenExercise: (String) -> Unit, onOpenHistory: (String) -> Unit) {
     val container = appContainer()
     val viewModel: ExerciseDetailViewModel = viewModel(
         key = exerciseId,
@@ -75,6 +79,12 @@ fun ExerciseDetailScreen(exerciseId: String, onBack: () -> Unit, onOpenExercise:
             item(key = "demo") {
                 // Shown first: the illustration always works offline; media only loads when asked.
                 ExerciseDemoCard(exercise.id, exercise.name, exercise.movementPattern)
+            }
+            item(key = "history") {
+                OutlinedButton(
+                    onClick = { onOpenHistory(exercise.id) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("exercise_history"),
+                ) { Text(stringResource(R.string.history_open_exercise)) }
             }
             item(key = "muscles") {
                 FitBuddyCard { MuscleMap(exercise.primaryMuscles, exercise.secondaryMuscles) }

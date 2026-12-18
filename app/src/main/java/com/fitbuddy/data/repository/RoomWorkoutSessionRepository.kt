@@ -3,6 +3,7 @@ package com.fitbuddy.data.repository
 import androidx.room.withTransaction
 import com.fitbuddy.core.database.ExerciseSeeder
 import com.fitbuddy.core.database.FitBuddyDatabase
+import com.fitbuddy.core.database.entity.PersonalRecordEntity
 import com.fitbuddy.core.database.entity.WorkoutSessionEntity
 import com.fitbuddy.core.database.entity.WorkoutSessionExerciseEntity
 import com.fitbuddy.core.database.entity.WorkoutSetEntity
@@ -14,6 +15,8 @@ import com.fitbuddy.domain.model.SetStatus
 import com.fitbuddy.domain.model.WorkoutSession
 import com.fitbuddy.domain.model.WorkoutSet
 import com.fitbuddy.domain.planner.WorkoutRules
+import com.fitbuddy.domain.progress.PersonalRecords
+import com.fitbuddy.domain.progress.SetPerformance
 import com.fitbuddy.domain.repository.WorkoutSessionRepository
 import com.fitbuddy.domain.session.SessionAction
 import com.fitbuddy.domain.session.SessionStateMachine
@@ -181,7 +184,11 @@ class RoomWorkoutSessionRepository(
 
     override suspend fun resume(sessionId: Long) = transition(sessionId) { SessionStateMachine.resume(it, clock()) }
 
-    override suspend fun finish(sessionId: Long) = transition(sessionId) { SessionStateMachine.finish(it, clock()) }
+    /** Finishing also records any personal bests beaten, in the same transaction. */
+    override suspend fun finish(sessionId: Long) = database.withTransaction {
+        transition(sessionId) { SessionStateMachine.finish(it, clock()) }
+        recordPersonalBests(sessionId)
+    }
 
     override suspend fun cancel(sessionId: Long) = transition(sessionId) { SessionStateMachine.cancel(it, clock()) }
 
@@ -229,6 +236,30 @@ class RoomWorkoutSessionRepository(
                 restTotalSeconds = updated.restTotalSeconds,
             ),
         )
+    }
+
+    private suspend fun recordPersonalBests(sessionId: Long) {
+        val session = checkNotNull(dao.session(sessionId))
+        val progress = database.progressDao()
+        val records = dao.exercisesOf(sessionId).groupBy { it.exerciseId }.flatMap { (exerciseId, entries) ->
+            val current = entries.flatMap { entry ->
+                dao.setsOf(entry.id).filter { it.status == SetStatus.COMPLETED }
+                    .map { SetPerformance(it.actualReps ?: 0, it.actualWeightKg, entry.measure) }
+            }
+            if (current.isEmpty()) return@flatMap emptyList()
+            val previous = progress.setsBefore(exerciseId, sessionId, session.startedAt).map { it.toPerformance() }
+            PersonalRecords.newRecords(previous, current).map { (type, value) ->
+                PersonalRecordEntity(
+                    exerciseId = exerciseId,
+                    exerciseName = entries.first().exerciseName,
+                    type = type,
+                    value = value,
+                    sessionId = sessionId,
+                    achievedAt = session.endedAt ?: clock(),
+                )
+            }
+        }
+        if (records.isNotEmpty()) progress.insertRecords(records)
     }
 
     private suspend fun requireActive(sessionId: Long, action: SessionAction): WorkoutSessionEntity {

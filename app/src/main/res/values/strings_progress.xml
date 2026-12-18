@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_empty">Finish a workout to see your history, records and trends here.</string>
+    <string name="progress_this_week">This week</string>
+    <plurals name="progress_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="progress_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <string name="progress_week_line">%1$s · %2$s · %3$s</string>
+    <string name="progress_vs_last_week">Last week: %1$s</string>
+    <string name="progress_weight_lifted">%1$s lifted</string>
+    <string name="progress_activity">Workouts per week</string>
+    <string name="progress_activity_summary">%1$s in the last 8 weeks. Tap a bar for that week.</string>
+    <string name="progress_week_of">Week of %1$s</string>
+    <string name="progress_calendar">Calendar</string>
+    <string name="progress_previous_month">Previous month</string>
+    <string name="progress_next_month">Next month</string>
+    <string name="progress_month_summary">%1$s · %2$s · %3$s</string>
+    <string name="progress_day_workouts">%1$s, %2$s</string>
+    <string name="progress_day_none">No workout on %1$s.</string>
+    <string name="progress_records">Personal records</string>
+    <string name="progress_records_none">Records appear when you beat your best in an exercise you have done before.</string>
+    <string name="progress_body_weight">Body weight</string>
+    <string name="progress_body_weight_none">No entries yet.</string>
+    <string name="progress_body_weight_summary">Latest %1$s on %2$s. Tap a point for its value.</string>
+    <string name="progress_measurements">Measurements</string>
+    <string name="progress_add_entry">Add entry</string>
+    <string name="progress_recent">Recent workouts</string>
+    <string name="progress_all_history">All workouts</string>
+    <string name="progress_untitled_workout">Quick workout</string>
+    <string name="progress_session_line">%1$s · %2$s · %3$s</string>
+
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+
+    <string name="record_heaviest">Heaviest weight</string>
+    <string name="record_volume">Best set (weight × reps)</string>
+    <string name="record_reps">Most reps</string>
+    <string name="record_hold">Longest hold</string>
+    <string name="record_line">%1$s: %2$s</string>
+    <string name="record_new">New record</string>
+
+    <string name="history_title">All workouts</string>
+    <string name="history_session_title">Workout</string>
+    <string name="history_exercise_title">Your history</string>
+    <string name="history_exercise_none">You have not done this exercise in a finished workout yet.</string>
+    <string name="history_chart_weight">Heaviest weight per workout</string>
+    <string name="history_chart_reps">Most reps per workout</string>
+    <string name="history_chart_seconds">Longest set per workout</string>
+    <string name="history_chart_summary">%1$d workouts, from %2$s to %3$s. Tap a point for its value.</string>
+    <string name="history_change_up">Up %1$s since last time</string>
+    <string name="history_change_down">Down %1$s since last time</string>
+    <string name="history_change_same">Same as last time</string>
+    <string name="history_sessions">Workouts</string>
+    <string name="history_open_exercise">Your history with this exercise</string>
+
+    <string name="measurement_body_weight">Body weight</string>
+    <string name="measurement_body_fat">Body fat</string>
+    <string name="measurement_waist">Waist</string>
+    <string name="measurement_chest">Chest</string>
+    <string name="measurement_hips">Hips</string>
+    <string name="measurement_arm">Upper arm</string>
+    <string name="measurement_thigh">Thigh</string>
+    <string name="measurement_unit_cm">cm</string>
+    <string name="measurement_unit_percent">%</string>
+    <string name="measurement_value">%1$s %2$s</string>
+    <string name="measurement_add_title">Add %1$s</string>
+    <string name="measurement_add_label">Value (%1$s)</string>
+    <string name="measurement_add_hint">Recorded for today.</string>
+    <string name="measurement_invalid">That value is outside the usual range.</string>
+    <string name="measurement_delete">Delete entry from %1$s</string>
+    <string name="measurement_none">No entries for this measurement yet.</string>
+    <string name="measurement_chart_summary">%1$d entries, latest %2$s. Tap a point for its value.</string>
+    <string name="measurement_note">For your own tracking only; FitBuddy does not interpret these values.</string>
+
+    <string name="summary_records_title">Personal records</string>
+    <string name="summary_records_none">No new records this time. Records count once you have history in an exercise.</string>
+    <string name="home_week_none">No workouts yet this week.</string>
+</resources>

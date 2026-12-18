@@ -50,8 +50,12 @@ import com.fitbuddy.feature.plans.PlansScreen
 import com.fitbuddy.feature.profile.EditProfileScreen
 import com.fitbuddy.feature.profile.MediaSettingsScreen
 import com.fitbuddy.feature.profile.ProfileScreen
+import com.fitbuddy.feature.progress.ExerciseHistoryScreen
+import com.fitbuddy.feature.progress.HistoryListScreen
+import com.fitbuddy.feature.progress.MeasurementsScreen
 import com.fitbuddy.feature.progress.ProgressScreen
 import com.fitbuddy.feature.workout.ActiveWorkoutScreen
+import com.fitbuddy.feature.workout.HistorySessionScreen
 import com.fitbuddy.feature.workout.SessionExercisePickerScreen
 import com.fitbuddy.feature.workout.SessionSummaryScreen
 import com.fitbuddy.feature.workouts.WorkoutsScreen
@@ -140,6 +144,7 @@ private fun MainScaffold() {
                         navController.navigate(ExerciseLibraryRoute) { launchSingleTop = true }
                     },
                     onOpenWorkout = { navController.navigate(ActiveWorkoutRoute(it)) { launchSingleTop = true } },
+                    onOpenProgress = { navController.navigateToTopLevel(TopLevelDestination.PROGRESS) },
                 )
             }
             navigation<WorkoutsGraph>(startDestination = WorkoutsRoute) {
@@ -194,6 +199,7 @@ private fun MainScaffold() {
                         exerciseId = entry.toRoute<ExerciseDetailRoute>().exerciseId,
                         onBack = { navController.popBackStack() },
                         onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
+                        onOpenHistory = { navController.navigate(ExerciseHistoryRoute(it)) },
                     )
                 }
             }
@@ -246,7 +252,34 @@ private fun MainScaffold() {
                     onDone = { if (!navController.popBackStack()) navController.navigate(HomeRoute) },
                 )
             }
-            composable<ProgressRoute> { ProgressScreen() }
+            navigation<ProgressGraph>(startDestination = ProgressRoute) {
+                composable<ProgressRoute> {
+                    ProgressScreen(
+                        onOpenHistory = { navController.navigate(HistoryRoute) },
+                        onOpenSession = { navController.navigate(HistorySessionRoute(it)) },
+                        onOpenExercise = { navController.navigate(ExerciseHistoryRoute(it)) },
+                        onOpenMeasurements = { navController.navigate(MeasurementsRoute) },
+                    )
+                }
+                composable<HistoryRoute> {
+                    HistoryListScreen(onBack = { navController.popBackStack() }, onOpenSession = { navController.navigate(HistorySessionRoute(it)) })
+                }
+                composable<HistorySessionRoute> { entry ->
+                    HistorySessionScreen(
+                        sessionId = entry.toRoute<HistorySessionRoute>().sessionId,
+                        onBack = { navController.popBackStack() },
+                        onOpenExercise = { navController.navigate(ExerciseHistoryRoute(it)) },
+                    )
+                }
+                composable<ExerciseHistoryRoute> { entry ->
+                    ExerciseHistoryScreen(
+                        exerciseId = entry.toRoute<ExerciseHistoryRoute>().exerciseId,
+                        onBack = { navController.popBackStack() },
+                        onOpenSession = { navController.navigate(HistorySessionRoute(it)) },
+                    )
+                }
+                composable<MeasurementsRoute> { MeasurementsScreen(onBack = { navController.popBackStack() }) }
+            }
             navigation<ProfileGraph>(startDestination = ProfileRoute) {
                 composable<ProfileRoute> {
                     ProfileScreen(

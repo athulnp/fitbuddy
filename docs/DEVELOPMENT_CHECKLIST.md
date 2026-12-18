@@ -141,7 +141,24 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 - [x] Release APK 2.32 → 2.35 MB
 - Known gaps: schematic side-view figures, not coach-reviewed; one animation per exercise with no left/right or tempo options; front-view exercises (lateral raise, pull-apart, jumping jack, Russian twist) use a simplified front figure.
 
-## Milestone 8 — History and progress
+## Milestone 8 — History and progress (verified 2026-12-18)
+- [x] Workout history: all finished workouts by month, workout detail (date, duration, sets with weight × reps, notes, records), cancelled workouts excluded
+- [x] Exercise performance: per-exercise chart, change since last time, every past workout, its records; reachable from records, workout detail and the exercise page
+- [x] Personal records: heaviest weight, best set, most reps, longest hold; detected when a workout is finished (first time = baseline); shown on the workout summary, the Progress tab and exercise history
+- [x] Body measurements: body weight and six optional measurements, validated ranges, chart, add and delete
+- [x] Charts: weekly workouts bar chart, body weight and measurement line charts, exercise progress line chart; single series, tap to read, validated mark colour
+- [x] Calendar: month grid with workout days, previous/next month, tap a day for its workouts; month summary
+- [x] Weekly summary (this week vs last week) on the Progress tab and Home
+- [x] Database v6 via `AutoMigration(5, 6)` with migration test; no new dependencies
+- [x] Unit tests: 124/124 pass (domain 64, app 60; adds progress rules 7, progress ViewModels 3)
+- [x] Instrumented tests on API 37 emulator: 63/63 pass (adds progress repository 5 incl. migration, progress UI 2)
+- [x] Manual release-build walkthrough with screenshots: two workouts (second heavier) set two records on the summary; Progress tab week, chart, calendar, records, body weight
+- Fixed during the milestone: short workouts read "0 min" (now rounded up); a single chart point sat at the left edge with stacked identical labels (now centred, one label)
+- Known gaps:
+  - Measurements are recorded for today only (no back-dating) and lengths are in cm regardless of the weight unit.
+  - Records are not recalculated if past data changes (finished workouts cannot be edited today, so this cannot happen yet).
+  - Charts show the last 30 measurements; there is no zoom or date-range filter.
+  - Workouts finished before this update have no stored records (none exist outside tests).
 ## Milestone 9 — Backup and release
 
 ## Measurements log
@@ -153,6 +170,7 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 | 2026-12-18 | M5 | — | 1.67 MB | ~0.50 s (10 runs: 401–799 ms; load 1.37 before, 2.38 after) | same emulator; startup path unchanged, generator code loads only when its screen opens |
 | 2026-12-18 | M6 | — | 1.76 MB | ~0.55 s (10 runs: 469–601 ms; load 1.96 before, 3.26 after) | same emulator; launch now also checks for an active workout, off the main thread after the first frame |
 | 2026-12-18 | M7 | — | 2.32 MB | ~0.65 s (9 runs: 548–890 ms; first launch after install 2.5 s excluded; 1-min load 1.84 but 5-min 5.9) | same emulator, fresh install so it opens on the onboarding screen; emulator was still busy from the test run, so not directly comparable with M6 |
+| 2026-12-18 | M8 | — | 2.40 MB | ~0.62 s (10 runs: 449–1446 ms; load 1.14 before, 3.96 after) | same emulator, opens on Home with two workouts of history; Home now also reads this week from history after the first frame |
 | 2026-12-17 | M3 | 14.7 MB | 1.58 MB | ~0.38 s (10 runs: 263–542 ms); first launch after install 7.8 s | same emulator, long-running session |
 
 Emulator start times are indicative only. Real targets need a physical mid-range phone and Macrobenchmark (M9).

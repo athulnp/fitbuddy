@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModel
@@ -27,16 +28,18 @@ import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ActionCard
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
-import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
 import com.fitbuddy.core.designsystem.component.SectionTitle
 import com.fitbuddy.core.designsystem.theme.FitBuddyTheme
 import com.fitbuddy.core.designsystem.theme.Spacing
 import com.fitbuddy.core.designsystem.theme.TouchTarget
+import com.fitbuddy.domain.progress.PeriodSummary
+import com.fitbuddy.domain.progress.ProgressMath
+import com.fitbuddy.domain.repository.HistoryRepository
 import com.fitbuddy.domain.repository.UserProfileRepository
 import com.fitbuddy.domain.repository.WorkoutPlanRepository
 import com.fitbuddy.domain.repository.WorkoutSessionRepository
-import java.time.DayOfWeek
-import java.time.LocalDate
+import com.fitbuddy.feature.progress.Clock
+import com.fitbuddy.feature.progress.durationText
 import java.time.LocalTime
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +63,8 @@ data class TodayWorkout(val dayId: Long, val planName: String, val dayName: Stri
 
 data class HomeUiState(
     val name: String? = null,
+    val thisWeek: PeriodSummary = PeriodSummary.EMPTY,
+    val lastWeekWorkouts: Int = 0,
     val activeSessionId: Long? = null,
     val today: TodayWorkout? = null,
     val hasSchedule: Boolean = false,
@@ -69,20 +74,31 @@ class HomeViewModel(
     profileRepository: UserProfileRepository,
     planRepository: WorkoutPlanRepository,
     private val sessionRepository: WorkoutSessionRepository,
-    today: () -> DayOfWeek = { LocalDate.now().dayOfWeek },
+    historyRepository: HistoryRepository,
+    private val clock: Clock = Clock(),
 ) : ViewModel() {
+
+    private val plansAndSchedule = combine(planRepository.observePlans(), planRepository.observeSchedule(), ::Pair)
 
     val uiState: StateFlow<HomeUiState> = combine(
         profileRepository.observeProfile(),
-        planRepository.observePlans(),
-        planRepository.observeSchedule(),
+        plansAndSchedule,
         sessionRepository.observeActiveSession(),
-    ) { profile, plans, schedule, active ->
-        val todayDayId = schedule[today()]
+        historyRepository.observeCompletedSessions(),
+    ) { profile, (plans, schedule), active, sessions ->
+        val date = clock.today()
+        val todayDayId = schedule[date.dayOfWeek]
         val today = todayDayId?.let { id ->
             plans.firstNotNullOfOrNull { plan -> plan.days.find { it.id == id }?.let { TodayWorkout(id, plan.name, it.name) } }
         }
-        HomeUiState(profile?.displayName, active?.id, today, hasSchedule = schedule.isNotEmpty())
+        HomeUiState(
+            name = profile?.displayName,
+            thisWeek = ProgressMath.week(sessions, date, clock.zone()),
+            lastWeekWorkouts = ProgressMath.week(sessions, date, clock.zone(), weeksAgo = 1).workouts,
+            activeSessionId = active?.id,
+            today = today,
+            hasSchedule = schedule.isNotEmpty(),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     private var starting = false
@@ -110,15 +126,18 @@ class HomeViewModel(
             profileRepository: UserProfileRepository,
             planRepository: WorkoutPlanRepository,
             sessionRepository: WorkoutSessionRepository,
-        ) = viewModelFactory { initializer { HomeViewModel(profileRepository, planRepository, sessionRepository) } }
+            historyRepository: HistoryRepository,
+        ) = viewModelFactory { initializer { HomeViewModel(profileRepository, planRepository, sessionRepository, historyRepository) } }
     }
 }
 
 @Composable
-fun HomeScreen(onOpenLibrary: () -> Unit, onOpenWorkout: (Long) -> Unit) {
+fun HomeScreen(onOpenLibrary: () -> Unit, onOpenWorkout: (Long) -> Unit, onOpenProgress: () -> Unit) {
     val container = appContainer()
     val viewModel: HomeViewModel = viewModel(
-        factory = HomeViewModel.factory(container.userProfileRepository, container.workoutPlanRepository, container.workoutSessionRepository),
+        factory = HomeViewModel.factory(
+            container.userProfileRepository, container.workoutPlanRepository, container.workoutSessionRepository, container.historyRepository,
+        ),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeContent(
@@ -127,6 +146,7 @@ fun HomeScreen(onOpenLibrary: () -> Unit, onOpenWorkout: (Long) -> Unit) {
         onResume = { state.activeSessionId?.let(onOpenWorkout) },
         onStartToday = { viewModel.startToday(onOpenWorkout) },
         onQuickStart = { viewModel.quickStart(onOpenWorkout) },
+        onOpenProgress = onOpenProgress,
     )
 }
 
@@ -137,6 +157,7 @@ private fun HomeContent(
     onResume: () -> Unit,
     onStartToday: () -> Unit,
     onQuickStart: () -> Unit,
+    onOpenProgress: () -> Unit,
 ) {
     val greeting = stringResource(remember { greetingFor(LocalTime.now()) }.textRes)
     FitBuddyScreen(
@@ -181,10 +202,25 @@ private fun HomeContent(
             }
         }
         item(key = "weekly") {
-            MilestonePlaceholder(
+            val week = state.thisWeek
+            ActionCard(
                 title = stringResource(R.string.home_weekly_title),
-                description = stringResource(R.string.home_weekly_description),
-                milestone = 8,
+                description = if (week.workouts == 0) {
+                    stringResource(R.string.home_week_none)
+                } else {
+                    stringResource(
+                        R.string.progress_week_line,
+                        pluralStringResource(R.plurals.progress_workouts, week.workouts, week.workouts),
+                        pluralStringResource(R.plurals.progress_sets, week.sets, week.sets),
+                        durationText(week.durationMillis),
+                    )
+                } + "\n" + stringResource(
+                    R.string.progress_vs_last_week,
+                    pluralStringResource(R.plurals.progress_workouts, state.lastWeekWorkouts, state.lastWeekWorkouts),
+                ),
+                actionLabel = stringResource(R.string.nav_progress),
+                onClick = onOpenProgress,
+                modifier = Modifier.testTag("home_week"),
             )
         }
         item(key = "library") {
@@ -209,6 +245,7 @@ private fun HomeScreenPreview() {
             onResume = {},
             onStartToday = {},
             onQuickStart = {},
+            onOpenProgress = {},
         )
     }
 }

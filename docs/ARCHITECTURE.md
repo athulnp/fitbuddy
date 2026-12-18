@@ -49,9 +49,11 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
 │   ├─ Weekly schedule with advice (M4)
 │   └─ Workout Generator (M5): form → preview with reasons → Save → Plan editor (Workouts tab)
 ├─ Progress (M8)
-│   ├─ Calendar → Session detail
-│   ├─ Exercise history → charts
-│   └─ Personal records, body measurements
+│   ├─ This week vs last week, workouts per week (8-week bar chart)
+│   ├─ Calendar → workouts on a day → Workout detail → Exercise history
+│   ├─ Personal records → Exercise history (chart, change since last time, every workout)
+│   ├─ Body weight chart → Measurements (all types, add, delete)
+│   └─ Recent workouts → All workouts
 └─ Profile
     ├─ Fitness profile, goals, experience (M2)
     ├─ Locations → Equipment per location (M2)
@@ -153,6 +155,14 @@ Added in M7 (no schema change; media never goes into Room):
 - Animated WebP: `ImageDecoder` on API 28+ (decoded on IO, frames capped at 720 px) behind `AnimatedImageLoader`; API 26–27 shows the vector. It plays only while the screen is resumed, with pause and replay, and is never used in lists.
 - Video: ExoPlayer created only when the user plays a downloaded clip, muted and looping, paused when the app leaves the foreground, released when the composable leaves. Decoder fallback is on. Container parse errors mean a damaged file (delete it); other playback errors mean this device cannot decode it (keep it, explain, fall back).
 - Android 17 local network protection blocks apps (not the shell) from private-range hosts such as the emulator's `10.0.2.2` without a local-network permission. A real CDN is public, so this only affects development: use `adb reverse tcp:8765 tcp:8765` with `-Pfitbuddy.mediaBaseUrl=http://127.0.0.1:8765`.
+
+Added in M8 (schema version 6, `AutoMigration(5, 6)`): `personal_record`, `progress_measurement`.
+- History reads the session tables directly; summaries (sets, exercises, weight lifted, duration) are SQL aggregates over completed sessions only. Cancelled workouts never appear. Names come from the snapshots written when a workout started, so renaming or removing a plan or exercise does not change history.
+- Personal records (`:domain/progress/PersonalRecords`): heaviest weight, best single set (reps × weight), most reps without weight, longest hold for timed exercises. When a workout is finished, its sets are compared with all earlier finished workouts of the same exercise in the same transaction, and beaten bests are stored with an exercise-name snapshot. The first time an exercise is done only sets the baseline.
+- Exercise history picks its chart from the data: heaviest weight per workout when weights were used, otherwise most reps or longest set; "change since last time" compares the last two workouts.
+- Weeks start on Monday and dates use the device time zone (a late-evening workout belongs to that local day).
+- Measurements: body weight (kg, shown in the user's unit), body fat (%), waist, chest, hips, upper arm, thigh (cm), each with a plausible range. Values are for the user's own tracking; nothing interprets them.
+- Charts (`Charts.kt`) are single-series Canvas drawings: 2 dp line, 8 dp markers with a surface ring, rounded bar ends, three recessive grid lines labelled on one axis, tap to read a value. Marks use `ChartMark` (#3FA35A), checked with the dataviz validator against the dark surface; text stays in text colours. Every chart sits beside a list of the same values.
 
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.

@@ -77,8 +77,6 @@
     <string name="summary_time_held">Timed work</string>
     <string name="summary_volume">Weight lifted</string>
     <string name="summary_volume_note">Weight lifted adds up reps × weight for sets where a weight was entered. Bodyweight and timed sets are not included.</string>
-    <string name="summary_records">Personal records are tracked from milestone 8.</string>
-    <string name="summary_exercise_sets">%1$s: %2$s</string>
     <string name="summary_done">Done</string>
     <string name="summary_not_done">No sets completed</string>
 

@@ -9,6 +9,7 @@ import androidx.room.TypeConverters
 import com.fitbuddy.core.database.dao.CatalogDao
 import com.fitbuddy.core.database.dao.ExerciseDao
 import com.fitbuddy.core.database.dao.LocationDao
+import com.fitbuddy.core.database.dao.ProgressDao
 import com.fitbuddy.core.database.dao.UserProfileDao
 import com.fitbuddy.core.database.dao.WorkoutPlanDao
 import com.fitbuddy.core.database.dao.WorkoutSessionDao
@@ -18,6 +19,8 @@ import com.fitbuddy.core.database.entity.ExerciseEntity
 import com.fitbuddy.core.database.entity.ExerciseEquipmentEntity
 import com.fitbuddy.core.database.entity.ExerciseMuscleEntity
 import com.fitbuddy.core.database.entity.FitnessGoalEntity
+import com.fitbuddy.core.database.entity.MeasurementEntity
+import com.fitbuddy.core.database.entity.PersonalRecordEntity
 import com.fitbuddy.core.database.entity.SeedMetadataEntity
 import com.fitbuddy.core.database.entity.UserEquipmentEntity
 import com.fitbuddy.core.database.entity.UserFitnessGoalEntity
@@ -55,14 +58,17 @@ import com.fitbuddy.core.database.entity.WorkoutSetEntity
         WorkoutSessionEntity::class,
         WorkoutSessionExerciseEntity::class,
         WorkoutSetEntity::class,
+        PersonalRecordEntity::class,
+        MeasurementEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4, spec = Migration3To4::class),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
     ],
 )
 @TypeConverters(Converters::class)
@@ -73,6 +79,7 @@ abstract class FitBuddyDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutPlanDao(): WorkoutPlanDao
     abstract fun workoutSessionDao(): WorkoutSessionDao
+    abstract fun progressDao(): ProgressDao
 
     companion object {
         const val NAME = "fitbuddy.db"

@@ -15,14 +15,18 @@ import com.fitbuddy.core.media.HttpMediaDownloader
 import com.fitbuddy.core.media.PlatformAnimatedImageLoader
 import com.fitbuddy.core.notification.AndroidRestAlarm
 import com.fitbuddy.data.repository.RoomExerciseRepository
+import com.fitbuddy.data.repository.RoomHistoryRepository
 import com.fitbuddy.data.repository.RoomLocationRepository
+import com.fitbuddy.data.repository.RoomMeasurementRepository
 import com.fitbuddy.data.repository.RoomSetupRepository
 import com.fitbuddy.data.repository.RoomUserProfileRepository
 import com.fitbuddy.data.repository.RoomWorkoutPlanRepository
 import com.fitbuddy.data.repository.RoomWorkoutSessionRepository
 import com.fitbuddy.data.seed.ExerciseSeed
 import com.fitbuddy.domain.repository.ExerciseRepository
+import com.fitbuddy.domain.repository.HistoryRepository
 import com.fitbuddy.domain.repository.LocationRepository
+import com.fitbuddy.domain.repository.MeasurementRepository
 import com.fitbuddy.domain.repository.SetupRepository
 import com.fitbuddy.domain.repository.UserPreferencesRepository
 import com.fitbuddy.domain.repository.UserProfileRepository
@@ -70,6 +74,10 @@ class AppContainer(context: Context) {
     val workoutSessionRepository: WorkoutSessionRepository by lazy {
         RoomWorkoutSessionRepository(database, exerciseSeeder)
     }
+
+    val historyRepository: HistoryRepository by lazy { RoomHistoryRepository(database.progressDao()) }
+
+    val measurementRepository: MeasurementRepository by lazy { RoomMeasurementRepository(database.progressDao()) }
 
     val restAlarm: RestAlarm by lazy { AndroidRestAlarm(appContext) }
 
