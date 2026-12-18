@@ -143,6 +143,16 @@ Added in M6 (schema version 5, `AutoMigration(4, 5)`): `workout_session`, `worko
 - Rest reminder: `AlarmManager.setAndAllowWhileIdle` (inexact, no exact-alarm permission) posts "Rest is over" only if the app is in the background and notifications are allowed. `POST_NOTIFICATIONS` is requested in context, the first time a rest starts. The screen stays on during a workout and gives a haptic tick when rest ends.
 - Summary counts only what was done: weight lifted is reps × weight for sets with a weight entered; bodyweight and timed sets are reported separately and never estimated. No calories.
 
+Added in M7 (no schema change; media never goes into Room):
+- Bundled illustrations: 10 VectorDrawables, one stick figure per movement pattern (`ill_*.xml`, about 1 KB each), reused by all 70 exercises as list thumbnails, the detail picture and the offline fallback. The muscle map (Canvas) stays alongside.
+- Media host: `BuildConfig.MEDIA_BASE_URL` from the Gradle property `fitbuddy.mediaBaseUrl`; empty by default, so the shipped app is fully offline and shows "illustrations only". Manifest paths are relative to it, so changing provider is a config change. Release builds allow HTTPS only (explicit `cleartextTrafficPermitted="false"`, which also covers API 26–27); debug builds additionally allow `localhost`, `127.0.0.1` and `10.0.2.2` for tests and development.
+- Versioned manifest at `<base>/manifest.json`: per exercise and media type a path, MIME type, size, version, SHA-256 and optional duration. `MediaRules.sanitize` drops unsafe paths (`..`, absolute, other hosts), wrong MIME types, oversized entries (3 MB animation, 8 MB video caps), bad checksums and duplicates, item by item. The last good manifest is kept on disk and stays in use if a refresh fails.
+- `ExerciseMediaManager`: the network is used only from `refreshManifest` and `download`, both triggered by a tap. Downloads stream into a `.part` file while hashing, are rejected if size or SHA-256 differ (file deleted, "damaged" shown), then moved into place. Animations live in the cache directory (50 MB), videos in files (100 MB, they are the user's downloads); each is LRU-evicted by last use. Cancelling a download deletes the partial file. The settings screen shows usage, removes single videos and clears everything.
+- Fallback order (spec 8.6): cached animation if the device can decode it, otherwise the vector; video only after the user taps it; instructions always shown.
+- Animated WebP: `ImageDecoder` on API 28+ (decoded on IO, frames capped at 720 px) behind `AnimatedImageLoader`; API 26–27 shows the vector. It plays only while the screen is resumed, with pause and replay, and is never used in lists.
+- Video: ExoPlayer created only when the user plays a downloaded clip, muted and looping, paused when the app leaves the foreground, released when the composable leaves. Decoder fallback is on. Container parse errors mean a damaged file (delete it); other playback errors mean this device cannot decode it (keep it, explain, fall back).
+- Android 17 local network protection blocks apps (not the shell) from private-range hosts such as the emulator's `10.0.2.2` without a local-network permission. A real CDN is public, so this only affects development: use `adb reverse tcp:8765 tcp:8765` with `-Pfitbuddy.mediaBaseUrl=http://127.0.0.1:8765`.
+
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.
 - Indexes on every foreign key, plus `WorkoutSession(startedAt)`, `WorkoutSet(completedAt)`, `PersonalRecord(exerciseId, type)`, and unique `(exerciseId, muscleGroup)` / `(locationId, equipmentId)` pairs.
@@ -182,10 +192,11 @@ Size
 | datastore-preferences | Small key-value preferences |
 | kotlinx-serialization-json 1.9.0 (M3) | Parses the bundled exercise seed; reused for backups in M9. The core library was already present via Navigation, so the JSON layer adds roughly 100–200 KB before R8 shrinking. |
 | room-testing (M3, tests only) | `MigrationTestHelper` for schema migration tests |
-
-M4 added no dependencies.
+| media3-exoplayer 1.11.1 (M7) | Optional exercise videos; the spec names Media3 ExoPlayer. Only the player core: no `media3-ui` (the controls are Compose) and no `media3-datasource-okhttp`. Release APK grew from 1.76 MB to 2.32 MB in M7, almost all of it this library. |
 | kotlinx-coroutines-core (`:domain`) | `Flow` in repository contracts |
 | junit, coroutines-test, androidx test, compose ui-test | Tests only, not shipped |
+
+M4, M5 and M6 added no dependencies. Networking for media uses the platform `HttpURLConnection`, not OkHttp or Retrofit.
 
 Versions are pinned in `gradle/libs.versions.toml`: Gradle 9.9.3, AGP 9.5.3 (built-in Kotlin, so no `kotlin-android` plugin), Kotlin 2.4.21, KSP 2.3.14, Compose BOM 2026.11.01, Room 2.8.5, compileSdk 37.1 (Compose 1.13 requires it), targetSdk 37, minSdk 26. All are stable releases at least two weeks old when chosen (2026-12-16). Android Studio's bundled JDK is Java 25, which Gradle 8.x cannot run, so Gradle 9 is required. Take upgrades one milestone at a time and rebuild after each.
 

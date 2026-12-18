@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_title">Demonstration</string>
+    <string name="demo_not_configured">This build includes illustrations only. Animations and videos appear once a media source is set up.</string>
+    <string name="demo_checking">Checking for demonstrations…</string>
+    <string name="demo_load">Load demonstration</string>
+    <string name="demo_retry">Try again</string>
+    <string name="demo_none">No animation or video for this exercise yet. The steps below explain it.</string>
+    <string name="demo_animation_unsupported">Animations need Android 9 or newer, so the illustration is shown.</string>
+    <string name="demo_download_animation">Download animation (%1$s)</string>
+    <string name="demo_download_video">Download and play video (%1$s)</string>
+    <string name="demo_play_video">Play video (%1$s, downloaded)</string>
+    <string name="demo_video_unplayable">This video cannot play on this device. The illustration and steps still explain the exercise.</string>
+    <string name="demo_remove_video">Remove downloaded video</string>
+    <string name="demo_pause">Pause</string>
+    <string name="demo_play">Play</string>
+    <string name="demo_replay">Replay</string>
+    <string name="demo_error_network">Could not download. Check your connection; the illustration and steps work offline.</string>
+    <string name="demo_error_not_found">This media is no longer available.</string>
+    <string name="demo_error_corrupt">The file was damaged and has been removed. Try again.</string>
+    <string name="size_kb">%1$d KB</string>
+    <string name="size_mb">%1$s MB</string>
+
+    <string name="media_title">Exercise media</string>
+    <string name="media_description">Downloaded animations and videos, and how much space they use.</string>
+    <string name="media_manage">Manage</string>
+    <string name="media_source">Media source</string>
+    <string name="media_source_none">Not set up in this build. Exercises use the bundled illustrations.</string>
+    <string name="media_list_version">Media list version %1$d · %2$d items</string>
+    <string name="media_list_missing">Media list not downloaded yet.</string>
+    <string name="media_refresh">Check for new media</string>
+    <string name="media_animations">Animations: %1$s of %2$s</string>
+    <string name="media_videos">Videos: %1$s of %2$s</string>
+    <string name="media_limits_note">When a limit is reached, the files used least recently are removed first.</string>
+    <string name="media_downloaded_videos">Downloaded videos</string>
+    <string name="media_no_videos">No videos downloaded.</string>
+    <string name="media_remove">Remove</string>
+    <string name="media_remove_named">Remove %1$s</string>
+    <string name="media_clear">Clear all downloaded media</string>
+    <string name="media_clear_title">Clear all downloaded media?</string>
+    <string name="media_clear_message">Animations and videos can be downloaded again later. Illustrations and instructions stay available.</string>
+</resources>

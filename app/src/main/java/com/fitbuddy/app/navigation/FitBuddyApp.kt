@@ -48,6 +48,7 @@ import com.fitbuddy.feature.planner.PlanEditorScreen
 import com.fitbuddy.feature.planner.WorkoutDayScreen
 import com.fitbuddy.feature.plans.PlansScreen
 import com.fitbuddy.feature.profile.EditProfileScreen
+import com.fitbuddy.feature.profile.MediaSettingsScreen
 import com.fitbuddy.feature.profile.ProfileScreen
 import com.fitbuddy.feature.progress.ProgressScreen
 import com.fitbuddy.feature.workout.ActiveWorkoutScreen
@@ -251,6 +252,7 @@ private fun MainScaffold() {
                     ProfileScreen(
                         onEditProfile = { navController.navigate(EditProfileRoute) },
                         onManageLocations = { navController.navigate(LocationsRoute) },
+                        onManageMedia = { navController.navigate(MediaSettingsRoute) },
                     )
                 }
                 composable<EditProfileRoute> {
@@ -261,6 +263,9 @@ private fun MainScaffold() {
                         onBack = { navController.popBackStack() },
                         onOpenLocation = { navController.navigate(LocationEquipmentRoute(it)) },
                     )
+                }
+                composable<MediaSettingsRoute> {
+                    MediaSettingsScreen(onBack = { navController.popBackStack() })
                 }
                 composable<LocationEquipmentRoute> { entry ->
                     LocationEquipmentScreen(

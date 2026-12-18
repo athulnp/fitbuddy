@@ -49,6 +49,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object EditProfileRoute
 @Serializable data object LocationsRoute
 @Serializable data class LocationEquipmentRoute(val locationId: Long)
+@Serializable data object MediaSettingsRoute
 
 enum class TopLevelDestination(
     val route: Any,

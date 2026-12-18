@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Movement pattern illustration (hinge); tinted by the caller. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="80dp"
+    android:viewportWidth="120"
+    android:viewportHeight="80">
+    <path
+        android:pathData="M8,76 H112"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M27,30 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M41,33 L74,38 L72,75 M44,35 L46,58 M38,58 H56"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

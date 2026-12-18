@@ -113,7 +113,25 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
   - Plans saved before v5 keep counting reps for timed exercises until their targets are edited or the exercise re-added.
   - No exercise demonstration media yet (M7); "How to" shows the muscle map, steps and safety notes.
   - Weight lifted is shown without a thousands separator (for example "1440 kg").
-## Milestone 7 — Exercise media
+## Milestone 7 — Exercise media (verified 2026-12-18)
+- [x] Static VectorDrawable illustrations: one per movement pattern, reused by all 70 exercises; list thumbnails, detail picture, "How to" in the workout, offline fallback
+- [x] Animated WebP renderer behind `AnimatedImageLoader` (native `ImageDecoder`, API 28+, decoded off the main thread, size-capped); plays only while the screen is active; pause and replay; vector on API 26–27
+- [x] CDN media manifest: configurable base URL (none in this build), relative paths, versioned, MIME, size, SHA-256, duration; invalid entries dropped
+- [x] On-demand downloads only (detail screen and settings taps), with progress, cancel, retry and clear error messages
+- [x] Local media cache: SHA-256 verification, corrupted files removed, separate LRU limits (animations 50 MB, videos 100 MB), clear all, remove individual videos; nothing in Room
+- [x] Media fallback hierarchy per spec 8.6; core features never depend on the network
+- [x] Optional Media3 video playback: explicit tap, muted loop, pause/replay, paused in background, released on leave; damaged-file vs device-decoder errors handled differently
+- [x] INTERNET permission (media only); HTTPS-only release network config; debug allows localhost for tests
+- [x] Dependency added: media3-exoplayer 1.11.1 (spec-required). Release APK 1.76 → 2.32 MB
+- [x] Unit tests: 110/110 pass (domain 57, app 53; adds media rules 6, media manager 7)
+- [x] Instrumented tests on API 37 emulator: 56/56 pass (adds media flow 5 with a local HTTP server, real H.264 clip playback 1)
+- [x] Manual check with a local media server and generated sample media: thumbnails, vector fallback, on-demand manifest + animation download, animation playing (frames differ), offline error, settings screen
+- Fixed during the milestone: a device decoder failure was reported as a damaged file and deleted (now kept and explained); limits shown as 52.4/104.9 MB because of binary vs decimal units (now 50/100 MB); two older planner UI tests raced a navigation and a dialog on a busy emulator (now wait for them)
+- Known gaps:
+  - No real media source or content: the shipped build has no base URL, so users see illustrations only. Producing and hosting clips (and choosing a provider) is a separate task.
+  - On this emulator image the built-in "goldfish" H.264 decoder fails, so in-app video shows "cannot play on this device"; the same clip decodes with the platform software decoder in a test. Needs a check on a physical phone.
+  - Illustrations are per movement pattern, not per exercise (a biceps curl shows the generic pulling figure).
+  - Downloads are not resumed after interruption; they restart.
 ## Milestone 8 — History and progress
 ## Milestone 9 — Backup and release
 
@@ -125,6 +143,7 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 | 2026-12-18 | M4 | — | 1.63 MB | ~0.41 s (10 runs: 284–1786 ms, emulator load < 2) | same emulator; readings while the emulator was busy were 0.75–1.09 s |
 | 2026-12-18 | M5 | — | 1.67 MB | ~0.50 s (10 runs: 401–799 ms; load 1.37 before, 2.38 after) | same emulator; startup path unchanged, generator code loads only when its screen opens |
 | 2026-12-18 | M6 | — | 1.76 MB | ~0.55 s (10 runs: 469–601 ms; load 1.96 before, 3.26 after) | same emulator; launch now also checks for an active workout, off the main thread after the first frame |
+| 2026-12-18 | M7 | — | 2.32 MB | ~0.65 s (9 runs: 548–890 ms; first launch after install 2.5 s excluded; 1-min load 1.84 but 5-min 5.9) | same emulator, fresh install so it opens on the onboarding screen; emulator was still busy from the test run, so not directly comparable with M6 |
 | 2026-12-17 | M3 | 14.7 MB | 1.58 MB | ~0.38 s (10 runs: 263–542 ms); first launch after install 7.8 s | same emulator, long-running session |
 
 Emulator start times are indicative only. Real targets need a physical mid-range phone and Macrobenchmark (M9).

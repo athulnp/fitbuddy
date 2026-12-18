@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No INTERNET permission yet: everything in the MVP so far is offline.
-         It is added in Milestone 7 for optional, user-requested exercise media. -->
+    <!-- Only for optional exercise media, fetched when the user asks for it.
+         Everything else works offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Only for the "rest is over" reminder while the app is in the background.
          Asked for when the first rest timer starts; everything works without it. -->
@@ -16,6 +17,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.FitBuddy">
 

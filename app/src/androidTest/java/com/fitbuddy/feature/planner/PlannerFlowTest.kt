@@ -95,6 +95,7 @@ class PlannerFlowTest {
         createPushPullLegsPlan()
         composeRule.onNodeWithTag("plan_duplicate").performClick()
         composeRule.waitUntil(5_000) { plans().size == 2 }
+        waitFor(hasTestTag("plan_name"))
         composeRule.onNodeWithTag("plan_name").assertIsDisplayed()
 
         composeRule.onNodeWithTag("plan_delete").performClick()
@@ -108,7 +109,9 @@ class PlannerFlowTest {
     fun scheduleADayOnThePlansTab() {
         createPushPullLegsPlan()
         composeRule.onNodeWithTag("nav_plans").performClick()
+        waitFor(hasTestTag("schedule_MONDAY"))
         composeRule.onNodeWithTag("schedule_MONDAY").performClick()
+        waitFor(hasTestTag("pick_Pull"))
         composeRule.onNodeWithTag("pick_Pull").performClick()
 
         waitFor(hasText("Strength · Pull"))

@@ -27,7 +27,6 @@ import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
 import com.fitbuddy.core.designsystem.component.FitBuddyTopBar
-import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
 import com.fitbuddy.core.designsystem.component.SectionTitle
 import com.fitbuddy.core.designsystem.component.labelRes
 import com.fitbuddy.core.designsystem.theme.Spacing
@@ -73,6 +72,10 @@ fun ExerciseDetailScreen(exerciseId: String, onBack: () -> Unit, onOpenExercise:
                     )
                 }
             }
+            item(key = "demo") {
+                // Shown first: the illustration always works offline; media only loads when asked.
+                ExerciseDemoCard(exercise.id, exercise.movementPattern)
+            }
             item(key = "muscles") {
                 FitBuddyCard { MuscleMap(exercise.primaryMuscles, exercise.secondaryMuscles) }
             }
@@ -103,13 +106,6 @@ fun ExerciseDetailScreen(exerciseId: String, onBack: () -> Unit, onOpenExercise:
                     stringResource(R.string.exercise_safety),
                     exercise.safetyNotes + stringResource(R.string.exercise_safety_disclaimer),
                     numbered = false,
-                )
-            }
-            item(key = "video") {
-                MilestonePlaceholder(
-                    title = stringResource(R.string.exercise_video_title),
-                    description = stringResource(R.string.exercise_video_description),
-                    milestone = 7,
                 )
             }
             if (state.alternatives.isNotEmpty()) {

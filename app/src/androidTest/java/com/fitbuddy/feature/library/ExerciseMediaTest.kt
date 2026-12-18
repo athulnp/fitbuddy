@@ -1,0 +1,167 @@
+package com.fitbuddy.feature.library
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.os.Build
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fitbuddy.app.navigation.FitBuddyApp
+import com.fitbuddy.core.designsystem.theme.FitBuddyTheme
+import com.fitbuddy.core.media.HttpMediaDownloader
+import com.fitbuddy.core.media.HttpStatusException
+import com.fitbuddy.core.media.ManifestState
+import com.fitbuddy.core.media.TooLargeException
+import com.fitbuddy.testing.TestAppState
+import com.fitbuddy.testing.TestHttpServer
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ExerciseMediaTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val server = TestHttpServer()
+    private val media get() = TestAppState.container.mediaManager
+
+    /** A real (static) WebP made on the device; the platform decoder handles it like an animation file. */
+    private val webp: ByteArray = ByteArrayOutputStream().also { out ->
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.GREEN) }
+        @Suppress("DEPRECATION")
+        val format = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+        bitmap.compress(format, 80, out)
+    }.toByteArray()
+
+    /** Not a playable MP4: checksum matches, but the player rejects it, which must fall back cleanly. */
+    private val brokenVideo = ByteArray(2_000) { (it % 251).toByte() }
+
+    @Before
+    fun setUp() {
+        TestAppState.reset(onboardingCompleted = true)
+        server.files["/manifest.json"] = """
+            {"version": 1, "exercises": [{"exerciseId": "EX034", "media": [
+              {"type": "ANIMATED_WEBP", "path": "ex/squat.webp", "mimeType": "image/webp", "sizeBytes": ${webp.size}, "version": 1, "sha256": "${TestHttpServer.sha256(webp)}"},
+              {"type": "VIDEO", "path": "ex/squat.mp4", "mimeType": "video/mp4", "sizeBytes": ${brokenVideo.size}, "version": 1, "sha256": "${TestHttpServer.sha256(brokenVideo)}"}
+            ]}]}
+        """.trimIndent().toByteArray()
+        server.files["/ex/squat.webp"] = webp
+        server.files["/ex/squat.mp4"] = brokenVideo
+        TestAppState.container.mediaBaseUrlOverride = server.baseUrl
+        runBlocking {
+            media.clearAll()
+            assertTrue(media.refreshManifest() is ManifestState.Loaded)
+        }
+    }
+
+    @After
+    fun tearDown() {
+        TestAppState.container.mediaBaseUrlOverride = null
+        runBlocking { media.clearAll() }
+        server.close()
+    }
+
+    private fun waitFor(matcher: SemanticsMatcher) = composeRule.waitUntil(timeoutMillis = 10_000) {
+        composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun openSquat() {
+        composeRule.setContent { FitBuddyTheme { FitBuddyApp() } }
+        composeRule.onNodeWithTag("nav_workouts").performClick()
+        composeRule.onNodeWithTag("workouts_library").performClick()
+        waitFor(hasTestTag("library_search"))
+        composeRule.onNodeWithTag("library_search").performTextInput("bodyweight squat")
+        waitFor(hasTestTag("exercise_EX034"))
+        composeRule.onNodeWithTag("exercise_EX034").performClick()
+        waitFor(hasTestTag("demo_card"))
+    }
+
+    @Test
+    fun downloaderStreamsFilesAndReportsMissingAndOversizedOnes() = runBlocking {
+        val downloader = HttpMediaDownloader()
+        val out = ByteArrayOutputStream()
+        downloader.download("${server.baseUrl}/ex/squat.webp", out, maxBytes = 1_000_000) {}
+        assertEquals(webp.toList(), out.toByteArray().toList())
+        try {
+            downloader.download("${server.baseUrl}/missing.webp", ByteArrayOutputStream(), 1_000_000) {}
+            fail("expected 404")
+        } catch (expected: HttpStatusException) {
+            assertEquals(404, expected.code)
+        }
+        try {
+            downloader.download("${server.baseUrl}/ex/squat.mp4", ByteArrayOutputStream(), maxBytes = 100) {}
+            fail("expected size limit")
+        } catch (expected: TooLargeException) {
+        }
+    }
+
+    @Test
+    fun animationDownloadsOnRequestAndADamagedVideoFallsBackToTheIllustration() {
+        openSquat()
+        composeRule.onNodeWithTag("demo_vector").assertIsDisplayed()
+        // Nothing is fetched until the user asks.
+        assertEquals(listOf("/manifest.json"), server.requests.toList())
+
+        composeRule.onNodeWithTag("demo_animation_download").performClick()
+        waitFor(hasTestTag("demo_animation"))
+        assertTrue("/ex/squat.webp" in server.requests)
+
+        composeRule.onNodeWithTag("exercise_content").performScrollToNode(hasTestTag("demo_video"))
+        composeRule.onNodeWithTag("demo_video").performClick()
+        waitFor(hasTestTag("demo_video_error"))
+        // Still the demonstration shown (it may be scrolled just above the viewport).
+        composeRule.onNodeWithTag("demo_animation").assertExists()
+        val usage = runBlocking { media.usage() }
+        assertEquals("the damaged video is deleted", 0L, usage.videoBytes)
+    }
+
+    @Test
+    fun offlineDownloadsFailWithoutLosingTheIllustration() {
+        server.close()
+        openSquat()
+        composeRule.onNodeWithTag("demo_animation_download").performClick()
+        waitFor(hasTestTag("demo_animation_download_error"))
+        composeRule.onNodeWithTag("demo_vector").assertIsDisplayed()
+        composeRule.onNodeWithTag("demo_animation_download_retry").assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutAMediaSourceOnlyTheIllustrationIsOffered() {
+        TestAppState.container.mediaBaseUrlOverride = null
+        runBlocking { assertEquals(ManifestState.NotConfigured, media.refreshManifest()) }
+        openSquat()
+        composeRule.onNodeWithTag("demo_not_configured").assertIsDisplayed()
+        composeRule.onNodeWithTag("demo_vector").assertIsDisplayed()
+    }
+
+    @Test
+    fun mediaSettingsShowUsageAndClearEverything() {
+        runBlocking {
+            val item = (media.manifest.value as ManifestState.Loaded).manifest.items.first()
+            media.download(item)
+        }
+        composeRule.setContent { FitBuddyTheme { FitBuddyApp() } }
+        composeRule.onNodeWithTag("nav_profile").performClick()
+        composeRule.onNodeWithTag("screen_profile").performScrollToNode(hasTestTag("profile_media"))
+        composeRule.onNodeWithTag("profile_media").performClick()
+        waitFor(hasTestTag("media_usage"))
+        composeRule.onNodeWithTag("media_clear").performClick()
+        composeRule.onNodeWithTag("media_clear_confirm").performClick()
+        composeRule.waitUntil(10_000) { runBlocking { media.usage().imageBytes } == 0L }
+    }
+}

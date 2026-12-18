@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fitbuddy.BuildConfig
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
+import com.fitbuddy.core.designsystem.component.ActionCard
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
 import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
@@ -39,7 +40,7 @@ import com.fitbuddy.domain.model.WeightUnit
 import com.fitbuddy.domain.model.WorkoutLocation
 
 @Composable
-fun ProfileScreen(onEditProfile: () -> Unit, onManageLocations: () -> Unit) {
+fun ProfileScreen(onEditProfile: () -> Unit, onManageLocations: () -> Unit, onManageMedia: () -> Unit) {
     val container = appContainer()
     val viewModel: ProfileViewModel = viewModel(
         factory = ProfileViewModel.factory(
@@ -54,6 +55,7 @@ fun ProfileScreen(onEditProfile: () -> Unit, onManageLocations: () -> Unit) {
         onWeightUnitSelected = viewModel::onWeightUnitSelected,
         onEditProfile = onEditProfile,
         onManageLocations = onManageLocations,
+        onManageMedia = onManageMedia,
     )
 }
 
@@ -63,6 +65,7 @@ fun ProfileContent(
     onWeightUnitSelected: (WeightUnit) -> Unit,
     onEditProfile: () -> Unit,
     onManageLocations: () -> Unit,
+    onManageMedia: () -> Unit = {},
 ) {
     FitBuddyScreen(
         title = stringResource(R.string.nav_profile),
@@ -76,6 +79,15 @@ fun ProfileContent(
         }
         item(key = "units") {
             UnitsCard(selected = uiState.weightUnit, onSelected = onWeightUnitSelected)
+        }
+        item(key = "media") {
+            ActionCard(
+                title = stringResource(R.string.media_title),
+                description = stringResource(R.string.media_description),
+                actionLabel = stringResource(R.string.media_manage),
+                onClick = onManageMedia,
+                modifier = Modifier.testTag("profile_media"),
+            )
         }
         item(key = "backup") {
             MilestonePlaceholder(

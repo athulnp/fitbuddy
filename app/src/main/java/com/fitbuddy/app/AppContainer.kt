@@ -3,11 +3,16 @@ package com.fitbuddy.app
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import com.fitbuddy.BuildConfig
 import com.fitbuddy.FitBuddyApplication
 import com.fitbuddy.core.database.CatalogSeeder
 import com.fitbuddy.core.database.ExerciseSeeder
 import com.fitbuddy.core.database.FitBuddyDatabase
 import com.fitbuddy.core.datastore.UserPreferencesDataStore
+import com.fitbuddy.core.media.AnimatedImageLoader
+import com.fitbuddy.core.media.ExerciseMediaManager
+import com.fitbuddy.core.media.HttpMediaDownloader
+import com.fitbuddy.core.media.PlatformAnimatedImageLoader
 import com.fitbuddy.core.notification.AndroidRestAlarm
 import com.fitbuddy.data.repository.RoomExerciseRepository
 import com.fitbuddy.data.repository.RoomLocationRepository
@@ -65,6 +70,24 @@ class AppContainer(context: Context) {
     }
 
     val restAlarm: RestAlarm by lazy { AndroidRestAlarm(appContext) }
+
+    /**
+     * Instrumented tests point this at a local server; the app itself only uses the
+     * build-time `MEDIA_BASE_URL`. Read on every request, so it can change at any time.
+     */
+    @Volatile
+    var mediaBaseUrlOverride: String? = null
+
+    val mediaManager: ExerciseMediaManager by lazy {
+        ExerciseMediaManager(
+            filesDir = appContext.filesDir,
+            cacheDir = appContext.cacheDir,
+            baseUrl = { mediaBaseUrlOverride ?: BuildConfig.MEDIA_BASE_URL },
+            downloader = HttpMediaDownloader(),
+        )
+    }
+
+    val animatedImageLoader: AnimatedImageLoader by lazy { PlatformAnimatedImageLoader() }
 
     val setupRepository: SetupRepository by lazy {
         RoomSetupRepository(database, catalogSeeder, userPreferencesRepository)

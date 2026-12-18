@@ -39,7 +39,5 @@
     <string name="exercise_mistakes">Common mistakes</string>
     <string name="exercise_safety">Safety</string>
     <string name="exercise_safety_disclaimer">General guidance, not medical advice. Stop if you feel sharp pain, dizziness or chest discomfort.</string>
-    <string name="exercise_video_title">Video demonstration</string>
-    <string name="exercise_video_description">Optional short videos will be downloadable when you choose, not bundled with the app.</string>
     <string name="exercise_alternatives">Alternatives</string>
 </resources>

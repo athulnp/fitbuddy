@@ -79,6 +79,7 @@ import com.fitbuddy.domain.model.WorkoutSession
 import com.fitbuddy.domain.model.WorkoutSet
 import com.fitbuddy.domain.session.SessionClock
 import com.fitbuddy.domain.session.SessionMath
+import com.fitbuddy.feature.library.ExerciseIllustration
 import com.fitbuddy.feature.library.MuscleMap
 import com.fitbuddy.feature.planner.muscleList
 import com.fitbuddy.feature.planner.targetsText
@@ -784,6 +785,7 @@ private fun HowToDialog(name: String, exercise: com.fitbuddy.domain.model.Exerci
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 if (exercise != null) {
+                    item { ExerciseIllustration(exercise.movementPattern, Modifier.fillMaxWidth().height(120.dp)) }
                     item { MuscleMap(exercise.primaryMuscles, exercise.secondaryMuscles, Modifier.fillMaxWidth().height(160.dp)) }
                     items(exercise.instructions.withIndex().toList(), key = { "step_${it.index}" }) { (index, step) ->
                         Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)

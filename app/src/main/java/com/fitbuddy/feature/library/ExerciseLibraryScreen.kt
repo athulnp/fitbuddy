@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fitbuddy.R
@@ -183,19 +185,26 @@ private fun FilterTitle(text: String) {
 @Composable
 private fun ExerciseRow(exercise: Exercise, equipmentNames: Map<String, String>, onClick: () -> Unit) {
     FitBuddyCard(Modifier.clickable(onClick = onClick).testTag("exercise_${exercise.id}")) {
-        Text(exercise.name, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            text = (exercise.primaryMuscles.sorted().map { stringResource(it.labelRes()) } +
-                stringResource(exercise.difficulty.labelRes())).joinToString(" · "),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = equipmentText(exercise, equipmentNames),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Static vector only: lists never load or animate remote media.
+            ExerciseIllustration(exercise.movementPattern, Modifier.width(72.dp).height(48.dp))
+            Spacer(Modifier.width(Spacing.md))
+            Column(Modifier.weight(1f)) {
+                Text(exercise.name, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(Spacing.xs))
+                Text(
+                    text = (exercise.primaryMuscles.sorted().map { stringResource(it.labelRes()) } +
+                        stringResource(exercise.difficulty.labelRes())).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = equipmentText(exercise, equipmentNames),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

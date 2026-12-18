@@ -22,6 +22,12 @@ android {
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Where optional exercise media is hosted (any static storage or CDN). Empty means
+        // the app ships without remote media and shows its bundled illustrations only.
+        // Set with -Pfitbuddy.mediaBaseUrl=https://... or in gradle.properties.
+        val mediaBaseUrl = providers.gradleProperty("fitbuddy.mediaBaseUrl").orElse("").get()
+        buildConfigField("String", "MEDIA_BASE_URL", "\"$mediaBaseUrl\"")
     }
 
     androidResources {
@@ -85,6 +91,9 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // Parses the bundled exercise seed (and backups in M9).
     implementation(libs.kotlinx.serialization.json)
+
+    // Optional exercise videos (spec: Media3 ExoPlayer). Only the player core; the UI is Compose.
+    implementation(libs.androidx.media3.exoplayer)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
