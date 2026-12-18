@@ -23,7 +23,7 @@ sealed interface ScheduleWarning {
  */
 object ScheduleValidation {
 
-    private val largeMuscles = setOf(
+    internal val largeMuscles = setOf(
         MuscleGroup.CHEST, MuscleGroup.BACK, MuscleGroup.SHOULDERS, MuscleGroup.BICEPS, MuscleGroup.TRICEPS,
         MuscleGroup.QUADRICEPS, MuscleGroup.HAMSTRINGS, MuscleGroup.GLUTES,
     )

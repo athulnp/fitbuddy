@@ -92,6 +92,9 @@ abstract class WorkoutPlanDao {
     @Query("DELETE FROM workout_schedule WHERE day_of_week = :dayOfWeek")
     abstract suspend fun clearSchedule(dayOfWeek: Int)
 
+    @Query("DELETE FROM workout_schedule")
+    abstract suspend fun clearWholeSchedule()
+
     /** Copies a day and its exercises into [planId] at [position]. */
     @Transaction
     open suspend fun copyDay(source: WorkoutDayEntity, planId: Long, name: String, position: Int): Long {

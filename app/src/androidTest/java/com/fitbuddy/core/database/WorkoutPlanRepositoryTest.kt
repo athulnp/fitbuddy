@@ -9,8 +9,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.fitbuddy.data.repository.RoomLocationRepository
 import com.fitbuddy.data.repository.RoomWorkoutPlanRepository
 import com.fitbuddy.data.seed.ExerciseSeed
+import com.fitbuddy.domain.model.DayDraft
+import com.fitbuddy.domain.model.ExerciseDraft
 import com.fitbuddy.domain.model.LocationType
 import com.fitbuddy.domain.model.NewLocation
+import com.fitbuddy.domain.model.PlanDraft
 import com.fitbuddy.domain.model.SplitType
 import com.fitbuddy.domain.planner.WorkoutRules
 import java.time.DayOfWeek
@@ -112,6 +115,33 @@ class WorkoutPlanRepositoryTest {
 
         locations.deleteLocation(locationId)
         assertNull(plan(id).locationId)
+    }
+
+    @Test
+    fun savingADraftStoresEverythingInOrderAndReplacesTheScheduleOnlyWhenAsked() = runTest {
+        val existing = repository.createPlan("Old", SplitType.FULL_BODY, null)
+        repository.setScheduledDay(DayOfWeek.SUNDAY, plan(existing).days.single().id)
+
+        val draft = PlanDraft(
+            name = "Generated",
+            splitType = SplitType.UPPER_LOWER,
+            locationId = null,
+            days = listOf(
+                DayDraft("Upper", listOf(ExerciseDraft("EX004", WorkoutRules.defaultTargets), ExerciseDraft("EX018", WorkoutRules.defaultTargets))),
+                DayDraft("Lower", listOf(ExerciseDraft("EX034", WorkoutRules.defaultTargets.copy(sets = 2)))),
+            ),
+        )
+        val kept = repository.savePlan(draft, schedule = null)
+        assertEquals(setOf(DayOfWeek.SUNDAY), repository.observeSchedule().first().keys)
+
+        val id = repository.savePlan(draft, schedule = mapOf(DayOfWeek.MONDAY to 0, DayOfWeek.THURSDAY to 1))
+        val saved = plan(id)
+        assertEquals(listOf("Upper", "Lower"), saved.days.map { it.name })
+        assertEquals(listOf("EX004", "EX018"), saved.days.first().exercises.map { it.exerciseId })
+        assertEquals(2, saved.days.last().exercises.single().targets.sets)
+        assertEquals(mapOf(DayOfWeek.MONDAY to saved.days[0].id, DayOfWeek.THURSDAY to saved.days[1].id), repository.observeSchedule().first())
+        assertEquals(3, repository.observePlans().first().size)
+        assertNotEquals(kept, id)
     }
 
     @Test

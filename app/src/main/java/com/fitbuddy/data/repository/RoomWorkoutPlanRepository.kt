@@ -8,6 +8,7 @@ import com.fitbuddy.core.database.entity.WorkoutExerciseEntity
 import com.fitbuddy.core.database.entity.WorkoutPlanEntity
 import com.fitbuddy.core.database.entity.WorkoutScheduleEntity
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.PlanDraft
 import com.fitbuddy.domain.model.PlannedExercise
 import com.fitbuddy.domain.model.SplitType
 import com.fitbuddy.domain.model.WorkoutDay
@@ -65,6 +66,47 @@ class RoomWorkoutPlanRepository(
             }
             planId
         }
+
+    override suspend fun savePlan(draft: PlanDraft, schedule: Map<DayOfWeek, Int>?): Long {
+        require(draft.days.all { day -> day.exercises.all { WorkoutRules.validate(it.targets).isEmpty() } }) { "Invalid targets" }
+        require(schedule.orEmpty().values.all { it in draft.days.indices }) { "Schedule points at a missing day" }
+        exerciseSeeder.ensureSeeded() // The foreign keys need the catalogue rows.
+        return database.withTransaction {
+            val now = clock()
+            val planId = dao.insertPlan(
+                WorkoutPlanEntity(
+                    name = draft.name.trim(),
+                    splitType = draft.splitType,
+                    locationId = draft.locationId,
+                    createdAt = now,
+                    updatedAt = now,
+                ),
+            )
+            val dayIds = draft.days.mapIndexed { dayPosition, day ->
+                val dayId = dao.insertDay(WorkoutDayEntity(planId = planId, name = day.name.trim(), position = dayPosition))
+                dao.insertExercises(
+                    day.exercises.mapIndexed { position, exercise ->
+                        WorkoutExerciseEntity(
+                            dayId = dayId,
+                            exerciseId = exercise.exerciseId,
+                            position = position,
+                            sets = exercise.targets.sets,
+                            repsMin = exercise.targets.repsMin,
+                            repsMax = exercise.targets.repsMax,
+                            targetWeightKg = exercise.targets.targetWeightKg,
+                            restSeconds = exercise.targets.restSeconds,
+                        )
+                    },
+                )
+                dayId
+            }
+            if (schedule != null) {
+                dao.clearWholeSchedule()
+                schedule.forEach { (weekday, dayIndex) -> dao.upsertSchedule(WorkoutScheduleEntity(weekday.value, dayIds[dayIndex])) }
+            }
+            planId
+        }
+    }
 
     override suspend fun updatePlan(id: Long, name: String, splitType: SplitType, locationId: Long?) =
         dao.updatePlan(id, name.trim(), splitType.name, locationId, clock())

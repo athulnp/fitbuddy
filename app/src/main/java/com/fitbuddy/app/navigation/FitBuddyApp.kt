@@ -34,6 +34,7 @@ import androidx.navigation.toRoute
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.feature.equipment.LocationEquipmentScreen
 import com.fitbuddy.feature.equipment.LocationsScreen
+import com.fitbuddy.feature.generator.GeneratorScreen
 import com.fitbuddy.feature.home.HomeScreen
 import com.fitbuddy.feature.library.ExerciseDetailScreen
 import com.fitbuddy.feature.library.ExerciseLibraryScreen
@@ -168,7 +169,22 @@ private fun MainScaffold() {
                     )
                 }
             }
-            composable<PlansRoute> { PlansScreen() }
+            navigation<PlansGraph>(startDestination = PlansRoute) {
+                composable<PlansRoute> {
+                    PlansScreen(onOpenGenerator = { navController.navigate(GeneratorRoute) })
+                }
+                composable<GeneratorRoute> {
+                    GeneratorScreen(
+                        onBack = { navController.popBackStack() },
+                        // The saved plan opens in the planner; Plans goes back to the schedule.
+                        onSaved = { planId ->
+                            navController.popBackStack()
+                            navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
+                            navController.navigate(PlanEditorRoute(planId)) { launchSingleTop = true }
+                        },
+                    )
+                }
+            }
             composable<ProgressRoute> { ProgressScreen() }
             navigation<ProfileGraph>(startDestination = ProfileRoute) {
                 composable<ProfileRoute> {

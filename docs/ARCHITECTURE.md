@@ -47,7 +47,7 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
 │   └─ Exercise Library (M3) → Exercise Detail (muscle map, steps, mistakes, safety, alternatives)
 ├─ Plans
 │   ├─ Weekly schedule with advice (M4)
-│   └─ Workout Generator (M5) → Generated plan (editable) → Workout Builder
+│   └─ Workout Generator (M5): form → preview with reasons → Save → Plan editor (Workouts tab)
 ├─ Progress (M8)
 │   ├─ Calendar → Session detail
 │   ├─ Exercise history → charts
@@ -120,7 +120,16 @@ Added in M4 (schema version 3, `AutoMigration(2, 3)`): `workout_plan`, `workout_
 Changed after M4 (schema version 4, `AutoMigration(3, 4)` with `Migration3To4`): `exercise_muscle`, `exercise_equipment`, `exercise_alternative`; the four list columns on `exercise` are dropped. This brings the M3 work in line with the spec's explicit many-to-many tables.
 - The dropped columns held catalogue data only, so the migration does not copy them. `ExerciseSeed.VERSION` went from 1 to 2 with this change, and the seeder refills the join tables before the library or planner reads any exercise. Plans keep their `exercise_id` references because exercise rows are rebuilt with the same IDs.
 - The join tables are owned by the seed: a re-seed deletes and re-inserts all their rows in the same transaction as the exercise upsert. The equipment catalogue is seeded first because `exercise_equipment` has a foreign key to `equipment`.
-- Reads use one `@Transaction` query with three `@Relation`s; alternatives are returned in `position` order. `muscle` and `equipment_id` are indexed for the generator's lookups in M5.
+- Reads use one `@Transaction` query with three `@Relation`s; alternatives are returned in `position` order. `muscle` and `equipment_id` are indexed for future queries; the M5 generator works in memory on the loaded catalogue, as search does.
+
+Added in M5 (no schema change): `WorkoutGenerator` in `:domain/generator`, plus `WorkoutPlanRepository.savePlan(draft, schedule)`, which writes a whole plan (and optionally replaces the weekly schedule) in one transaction.
+- Deterministic and rules-based, no randomness or network. The same input, catalogue and history give the same plan (a test shuffles the catalogue to prove it). "Try another variation" increments an explicit `variation` counter that rotates among the top three candidates per slot.
+- Sequence: clamp inputs → equipment filter (location, or bodyweight only) → drop avoided movement patterns, excluded exercises and unsuitable difficulty → structure from sessions per week (1 Full body; 2 A/B; 3 A/B for beginners, otherwise PPL; 4 Upper/Lower; 5–6 PPL) → day templates of prioritised slots (muscle + movement pattern, with fallbacks) → goal slots (cardio finisher for fat loss and endurance, mobility warm-up and finisher for mobility) and focus-muscle slots → pick → goal targets → trim to the session time → spread over the week.
+- Ranking per slot: stay inside the day's muscle region (so a lower-body day does not also load the back trained the day before), suitable difficulty, loaded exercises for strength and muscle goals, variety across the plan, then ID.
+- Conservative rules live in `GeneratorRules`: beginners get at most 4 sessions and 3 sets, everyone keeps a rest day (6 sessions max), no target weight is ever set, every rest value is a planner rest option. Trimming removes accessories first, then finishers and warm-ups, then sets, never going below 2 exercises or 2 sets.
+- Recovery: large muscles trained in the last 2 days decide which template starts the week. The input exists and is tested, but session history only arrives in M6, so the app passes an empty list for now. Generated weeks are checked with `ScheduleValidation`; mobility and cardio work does not count against recovery.
+- Output is structured (`GenerationNote`, `GenerationWarning`), worded and translated in the app. Too few usable exercises (under 4, or an empty day) returns `TooFewExercises` instead of a broken plan; muscles that no available exercise can train are listed with a suggestion to add equipment.
+- Generation runs on `Dispatchers.Default`. A JVM test generates a 6-day plan from 2,000 exercises in under 200 ms.
 
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.

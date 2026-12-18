@@ -33,3 +33,21 @@ data class ExerciseTargets(
     val targetWeightKg: Double?,
     val restSeconds: Int,
 )
+
+/** A complete plan that is not saved yet, such as a generated one. */
+data class PlanDraft(
+    val name: String,
+    val splitType: SplitType,
+    val locationId: Long?,
+    val days: List<DayDraft>,
+)
+
+data class DayDraft(
+    val name: String,
+    val exercises: List<ExerciseDraft>,
+)
+
+data class ExerciseDraft(
+    val exerciseId: String,
+    val targets: ExerciseTargets,
+)

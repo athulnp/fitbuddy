@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="generator_title">Generate a plan</string>
+    <string name="generator_card_description">Build an editable plan from your goal, equipment and available time. Nothing is saved until you choose to.</string>
+    <string name="generator_open">Start</string>
+    <string name="generator_intro">Answers start from your profile. Changing them here does not change your profile.</string>
+    <string name="generator_goal">Goal</string>
+    <string name="generator_experience">Experience</string>
+    <string name="generator_location">Location</string>
+    <string name="generator_bodyweight_only">Bodyweight only</string>
+    <string name="generator_sessions_title">Sessions per week</string>
+    <plurals name="generator_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="generator_sessions_less">Fewer sessions</string>
+    <string name="generator_sessions_more">More sessions</string>
+    <string name="generator_minutes">Time per session</string>
+    <string name="generator_minutes_value">%1$d min</string>
+    <string name="generator_avoid">Movements to avoid</string>
+    <string name="generator_avoid_hint">For limitations or anything you prefer to skip.</string>
+    <string name="generator_focus">Focus muscles (optional)</string>
+    <string name="generator_generate">Generate plan</string>
+    <string name="generator_regenerate">Try another variation</string>
+    <string name="generator_working">Building your plan…</string>
+    <string name="generator_save">Save plan</string>
+    <string name="generator_saving">Saving…</string>
+    <string name="generator_plan_name">%1$s plan</string>
+    <string name="generator_why">Why this plan</string>
+    <string name="generator_safety">FitBuddy is a planning tool, not medical advice. Stop any exercise that causes pain.</string>
+    <string name="generator_warnings">Check before saving</string>
+    <string name="generator_schedule">Suggested week</string>
+    <string name="generator_apply_schedule">Use this as my weekly schedule</string>
+    <string name="generator_apply_schedule_replace">Use this as my weekly schedule (replaces the current one)</string>
+    <plurals name="generator_excluded">
+        <item quantity="one">%d exercise excluded</item>
+        <item quantity="other">%d exercises excluded</item>
+    </plurals>
+    <string name="generator_clear_excluded">Include again</string>
+    <string name="generator_exclude">Exclude %1$s</string>
+    <plurals name="generator_day_summary">
+        <item quantity="one">%1$d exercise · about %2$d min</item>
+        <item quantity="other">%1$d exercises · about %2$d min</item>
+    </plurals>
+    <string name="generator_too_few">Only %1$d exercises fit this location and your limits, and at least %2$d are needed. Add equipment to the location, pick another location or avoid fewer movements.</string>
+
+    <plurals name="generator_note_structure">
+        <item quantity="one">%1$s, %2$d session a week.</item>
+        <item quantity="other">%1$s, %2$d sessions a week.</item>
+    </plurals>
+    <string name="generator_note_capped_beginner">You asked for %1$d sessions. %2$d is plenty while you build the habit, and leaves time to recover.</string>
+    <string name="generator_note_capped_rest">You asked for %1$d sessions. %2$d keeps at least one rest day.</string>
+    <string name="generator_note_equipment">%1$d of %2$d exercises fit the equipment for %3$s.</string>
+    <string name="generator_note_avoided">Leaves out: %1$s.</string>
+    <plurals name="generator_note_excluded">
+        <item quantity="one">Leaves out %d exercise you excluded.</item>
+        <item quantity="other">Leaves out %d exercises you excluded.</item>
+    </plurals>
+    <string name="generator_note_beginner">Familiar, beginner-friendly exercises come first.</string>
+    <string name="generator_note_focus">Extra work for %1$s.</string>
+    <string name="generator_note_targets">%1$s: main exercises %2$s; others %3$s.</string>
+    <string name="generator_note_trimmed">Shortened to fit %1$d minutes.</string>
+    <string name="generator_note_recovery">Starts with %1$s because you trained %2$s recently.</string>
+    <string name="generator_note_no_weights">No weights are set. Choose a load you can lift with good form, and change it any time.</string>
+
+    <string name="generator_warning_missing">No exercise for %1$s fits this equipment. Resistance bands or a pull-up bar would fill the gap.</string>
+    <plurals name="generator_warning_short">
+        <item quantity="one">%1$s has only %2$d exercise.</item>
+        <item quantity="other">%1$s has only %2$d exercises.</item>
+    </plurals>
+    <string name="generator_warning_over_time">%1$s takes about %2$d min, more than your %3$d min.</string>
+    <string name="generator_warning_recovering">Your %1$s may still be recovering. Take the first session easy.</string>
+</resources>

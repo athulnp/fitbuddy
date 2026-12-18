@@ -1,6 +1,7 @@
 package com.fitbuddy.domain.repository
 
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.PlanDraft
 import com.fitbuddy.domain.model.SplitType
 import com.fitbuddy.domain.model.WorkoutPlan
 import java.time.DayOfWeek
@@ -13,6 +14,12 @@ interface WorkoutPlanRepository {
 
     /** Creates the plan with the split's default days and returns its id. */
     suspend fun createPlan(name: String, splitType: SplitType, locationId: Long?): Long
+    /**
+     * Saves a complete plan in one transaction and returns its id. When [schedule] is
+     * given (weekday to index in [PlanDraft.days]), it replaces the whole weekly schedule.
+     */
+    suspend fun savePlan(draft: PlanDraft, schedule: Map<DayOfWeek, Int>? = null): Long
+
     suspend fun updatePlan(id: Long, name: String, splitType: SplitType, locationId: Long?)
     suspend fun deletePlan(id: Long)
 

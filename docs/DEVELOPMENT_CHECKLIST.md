@@ -72,7 +72,26 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 - [x] Unit tests: 70/70 pass (adds ExerciseMapper 2)
 - [x] Instrumented tests on API 37 emulator: 36/36 pass
 - [x] Release APK 1.63 MB (unchanged); no new dependencies
-## Milestone 5 — Workout generator
+## Milestone 5 — Workout generator (verified 2026-12-18)
+- [x] Deterministic rules-based engine in `:domain` (`WorkoutGenerator`, `GeneratorRules`, `GoalTargets`, `WorkoutStructures`); no AI, network or randomness
+- [x] Exercise filtering: location equipment (or bodyweight only), avoided movement patterns, excluded exercises, difficulty by experience
+- [x] Structure by weekly frequency; muscle balance through slot templates and day muscle regions; focus muscles; goal-specific finishers and warm-ups
+- [x] Conservative targets per goal and experience; never a target weight; beginners capped at 4 sessions and 3 sets; always a rest day
+- [x] Duration estimate and trimming to the available time; over-time warning when it still cannot fit
+- [x] Recovery checks: generated week validated for back-to-back large muscles; recent-training input reorders the week (input tested, history arrives in M6)
+- [x] Explanations ("Why this plan") and warnings ("Check before saving"), including gaps such as no biceps exercise at a bodyweight location
+- [x] Too few compatible exercises handled with a clear message instead of a broken plan
+- [x] Generator screen on the Plans tab: form pre-filled from the profile, preview, exclude exercise, another variation, optional weekly schedule (on by default only when none exists), Save opens the plan editor
+- [x] `savePlan(draft, schedule)` writes the plan and schedule in one transaction; no schema change, no new dependencies
+- [x] Unit tests: 89/89 pass (domain 43, app 46; adds generator 12, real-catalogue generator 4, generator ViewModel 3)
+- [x] Instrumented tests on API 37 emulator: 39/39 pass (adds savePlan 1, generator UI 2)
+- [x] Manual release-build walkthrough with screenshots (form, reasons and warnings, day preview, suggested week, saved plan, schedule)
+- Fixed during the milestone: the real-catalogue test found Upper/Lower plans loading the back on consecutive days (deadlift on the lower day), and mobility plans counting a full-body stretch as training every muscle. Both fixed and covered by tests.
+- Known gaps:
+  - No session history until M6, so recovery and "training history" inputs are empty in the app.
+  - Bodyweight-only pull days are thin (the catalogue has no bodyweight biceps or rowing exercise); the plan warns and suggests equipment.
+  - Generator form choices reset on process death (same as library filters).
+  - Time-based exercises (plank, cardio) still get rep targets.
 ## Milestone 6 — Active workout
 ## Milestone 7 — Exercise media
 ## Milestone 8 — History and progress
@@ -84,6 +103,7 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 | 2026-12-16 | M1 | 13.5 MB | 1.2 MB | ~1.06 s (5 runs: 836–1076 ms, `am start -W`) | API 37 emulator on dev PC, not a reference device |
 | 2026-12-16 | M2 | — | 1.52 MB | ~0.84 s (10 runs: 762–972 ms, after onboarding) | same emulator, 8 min after cold boot |
 | 2026-12-18 | M4 | — | 1.63 MB | ~0.41 s (10 runs: 284–1786 ms, emulator load < 2) | same emulator; readings while the emulator was busy were 0.75–1.09 s |
+| 2026-12-18 | M5 | — | 1.67 MB | ~0.50 s (10 runs: 401–799 ms; load 1.37 before, 2.38 after) | same emulator; startup path unchanged, generator code loads only when its screen opens |
 | 2026-12-17 | M3 | 14.7 MB | 1.58 MB | ~0.38 s (10 runs: 263–542 ms); first launch after install 7.8 s | same emulator, long-running session |
 
 Emulator start times are indicative only. Real targets need a physical mid-range phone and Macrobenchmark (M9).

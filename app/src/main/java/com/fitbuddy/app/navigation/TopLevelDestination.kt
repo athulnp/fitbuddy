@@ -7,7 +7,6 @@ import kotlinx.serialization.Serializable
 
 // Type-safe routes.
 @Serializable data object HomeRoute
-@Serializable data object PlansRoute
 @Serializable data object ProgressRoute
 
 /** Workouts tab graph: routines (M4) and the exercise library. */
@@ -25,6 +24,11 @@ import kotlinx.serialization.Serializable
     }
 }
 
+/** Plans tab graph: weekly schedule and the workout generator (M5). */
+@Serializable data object PlansGraph
+@Serializable data object PlansRoute
+@Serializable data object GeneratorRoute
+
 /** The Profile tab is a nested graph so the tab stays selected on its drill-down screens. */
 @Serializable data object ProfileGraph
 @Serializable data object ProfileRoute
@@ -39,7 +43,7 @@ enum class TopLevelDestination(
 ) {
     HOME(HomeRoute, R.drawable.ic_nav_home, R.string.nav_home),
     WORKOUTS(WorkoutsGraph, R.drawable.ic_nav_workouts, R.string.nav_workouts),
-    PLANS(PlansRoute, R.drawable.ic_nav_plans, R.string.nav_plans),
+    PLANS(PlansGraph, R.drawable.ic_nav_plans, R.string.nav_plans),
     PROGRESS(ProgressRoute, R.drawable.ic_nav_progress, R.string.nav_progress),
     PROFILE(ProfileGraph, R.drawable.ic_nav_profile, R.string.nav_profile),
 }

@@ -29,7 +29,6 @@
     <string name="plans_schedule_title">Weekly schedule</string>
     <string name="plans_schedule_description">Organise workout days into Full Body, Push/Pull/Legs, Upper/Lower or your own split.</string>
     <string name="plans_generator_title">Workout generator</string>
-    <string name="plans_generator_description">Build an editable plan from your goal, equipment and available time.</string>
 
     <string name="progress_subtitle">History, records and trends.</string>
     <string name="progress_history_title">Workout history and records</string>

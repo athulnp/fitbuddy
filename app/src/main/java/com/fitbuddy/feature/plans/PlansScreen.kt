@@ -32,9 +32,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
+import com.fitbuddy.core.designsystem.component.ActionCard
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
-import com.fitbuddy.core.designsystem.component.MilestonePlaceholder
 import com.fitbuddy.core.designsystem.component.SectionTitle
 import com.fitbuddy.core.designsystem.theme.Spacing
 import com.fitbuddy.core.designsystem.theme.TouchTarget
@@ -48,7 +48,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun PlansScreen() {
+fun PlansScreen(onOpenGenerator: () -> Unit) {
     val container = appContainer()
     val viewModel: ScheduleViewModel = viewModel(
         factory = ScheduleViewModel.factory(container.workoutPlanRepository, container.exerciseRepository, container.userProfileRepository),
@@ -101,10 +101,12 @@ fun PlansScreen() {
             }
         }
         item(key = "generator") {
-            MilestonePlaceholder(
+            ActionCard(
                 title = stringResource(R.string.plans_generator_title),
-                description = stringResource(R.string.plans_generator_description),
-                milestone = 5,
+                description = stringResource(R.string.generator_card_description),
+                actionLabel = stringResource(R.string.generator_open),
+                onClick = onOpenGenerator,
+                modifier = Modifier.testTag("plans_generator"),
             )
         }
     }

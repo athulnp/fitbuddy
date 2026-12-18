@@ -4,6 +4,7 @@ import com.fitbuddy.domain.catalog.EquipmentCatalog
 import com.fitbuddy.domain.model.Equipment
 import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.ExerciseTargets
+import com.fitbuddy.domain.model.PlanDraft
 import com.fitbuddy.domain.model.PlannedExercise
 import com.fitbuddy.domain.model.SplitType
 import com.fitbuddy.domain.model.WorkoutDay
@@ -102,6 +103,16 @@ class FakeWorkoutPlanRepository : WorkoutPlanRepository {
         val id = nextId++
         val days = WorkoutRules.defaultDayNames(splitType).map { WorkoutDay(nextId++, id, it, emptyList()) }
         plans.update { listOf(WorkoutPlan(id, name, splitType, locationId, days)) + it }
+        return id
+    }
+
+    override suspend fun savePlan(draft: PlanDraft, schedule: Map<DayOfWeek, Int>?): Long {
+        val id = nextId++
+        val days = draft.days.map { day ->
+            WorkoutDay(nextId++, id, day.name, day.exercises.map { PlannedExercise(nextId++, it.exerciseId, it.targets) })
+        }
+        plans.update { listOf(WorkoutPlan(id, draft.name, draft.splitType, draft.locationId, days)) + it }
+        if (schedule != null) this.schedule.value = schedule.mapValues { (_, index) -> days[index].id }
         return id
     }
 
