@@ -132,6 +132,15 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
   - On this emulator image the built-in "goldfish" H.264 decoder fails, so in-app video shows "cannot play on this device"; the same clip decodes with the platform software decoder in a test. Needs a check on a physical phone.
   - Illustrations are per movement pattern, not per exercise (a biceps curl shows the generic pulling figure).
   - Downloads are not resumed after interruption; they restart.
+## Follow-up — Built-in exercise animations (verified 2026-12-18)
+- [x] Looping stick-figure animation for all 70 exercises, with equipment props, drawn as vectors (no images, no network); generator script and contact-sheet preview in `tools/animations/`
+- [x] Shown on the exercise page (pause, replay, "simplified animation" note) and in the workout "How to" dialog; plays only while visible; still frame when system animations are off
+- [x] The "media source" note no longer appears when a built-in animation exists; downloaded media still takes priority
+- [x] Every sheet reviewed by eye; fixed poses for flat and incline bench, pike push-up, pull-ups, dips, one-arm row, superman, split squat, overhead reach and floor contact
+- [x] Unit tests: 114/114 pass (domain 57, app 57; adds animation asset checks 4, extra fallback cases in an existing test); instrumented 56/56 with animations disabled for tests
+- [x] Release APK 2.32 → 2.35 MB
+- Known gaps: schematic side-view figures, not coach-reviewed; one animation per exercise with no left/right or tempo options; front-view exercises (lateral raise, pull-apart, jumping jack, Russian twist) use a simplified front figure.
+
 ## Milestone 8 — History and progress
 ## Milestone 9 — Backup and release
 

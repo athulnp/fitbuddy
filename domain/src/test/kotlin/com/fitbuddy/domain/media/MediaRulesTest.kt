@@ -71,6 +71,9 @@ class MediaRulesTest {
         assertEquals(DemoSource.ANIMATED_WEBP, MediaFallback.primary(animationCached = true, canPlayAnimation = true))
         assertEquals(DemoSource.VECTOR, MediaFallback.primary(animationCached = true, canPlayAnimation = false))
         assertEquals(DemoSource.VECTOR, MediaFallback.primary(animationCached = false, canPlayAnimation = true))
+        assertEquals(DemoSource.BUNDLED_ANIMATION, MediaFallback.primary(animationCached = false, canPlayAnimation = true, hasBundledAnimation = true))
+        assertEquals(DemoSource.ANIMATED_WEBP, MediaFallback.primary(animationCached = true, canPlayAnimation = true, hasBundledAnimation = true))
+        assertEquals(DemoSource.BUNDLED_ANIMATION, MediaFallback.primary(animationCached = true, canPlayAnimation = false, hasBundledAnimation = true))
         assertTrue(DemoSource.entries.none { it.name == "VIDEO" })
     }
 }

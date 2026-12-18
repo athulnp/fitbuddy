@@ -59,6 +59,12 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        // Device animations off during instrumented tests. The looping exercise animations
+        // would otherwise keep Compose busy forever; with animations off they show a still frame.
+        animationsDisabled = true
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

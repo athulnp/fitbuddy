@@ -28,6 +28,8 @@ import com.fitbuddy.domain.repository.UserPreferencesRepository
 import com.fitbuddy.domain.repository.UserProfileRepository
 import com.fitbuddy.domain.repository.WorkoutPlanRepository
 import com.fitbuddy.domain.repository.WorkoutSessionRepository
+import com.fitbuddy.feature.library.ExerciseAnimationRepository
+import com.fitbuddy.feature.library.ExerciseAnimations
 import com.fitbuddy.feature.workout.RestAlarm
 
 /**
@@ -88,6 +90,10 @@ class AppContainer(context: Context) {
     }
 
     val animatedImageLoader: AnimatedImageLoader by lazy { PlatformAnimatedImageLoader() }
+
+    val exerciseAnimations: ExerciseAnimationRepository by lazy {
+        ExerciseAnimationRepository { appContext.assets.open(ExerciseAnimations.ASSET).bufferedReader().use { it.readText() } }
+    }
 
     val setupRepository: SetupRepository by lazy {
         RoomSetupRepository(database, catalogSeeder, userPreferencesRepository)

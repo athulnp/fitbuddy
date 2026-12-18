@@ -41,6 +41,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -79,6 +80,8 @@ import com.fitbuddy.domain.model.WorkoutSession
 import com.fitbuddy.domain.model.WorkoutSet
 import com.fitbuddy.domain.session.SessionClock
 import com.fitbuddy.domain.session.SessionMath
+import com.fitbuddy.feature.library.ExerciseAnimation
+import com.fitbuddy.feature.library.ExerciseAnimationView
 import com.fitbuddy.feature.library.ExerciseIllustration
 import com.fitbuddy.feature.library.MuscleMap
 import com.fitbuddy.feature.planner.muscleList
@@ -779,13 +782,30 @@ private fun ReplaceDialog(
 
 @Composable
 private fun HowToDialog(name: String, exercise: com.fitbuddy.domain.model.Exercise?, onDismiss: () -> Unit) {
+    val repository = appContainer().exerciseAnimations
+    val animations by produceState(emptyMap<String, ExerciseAnimation>(), exercise?.id) {
+        val id = exercise?.id ?: return@produceState
+        repository.animation(id)?.let { value = mapOf(id to it) }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(name) },
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 if (exercise != null) {
-                    item { ExerciseIllustration(exercise.movementPattern, Modifier.fillMaxWidth().height(120.dp)) }
+                    item {
+                        val animation = animations[exercise.id]
+                        if (animation != null) {
+                            ExerciseAnimationView(
+                                animation = animation,
+                                playing = true,
+                                contentDescription = stringResource(R.string.demo_animation_description, name),
+                                modifier = Modifier.fillMaxWidth().height(160.dp).testTag("how_to_animation"),
+                            )
+                        } else {
+                            ExerciseIllustration(exercise.movementPattern, Modifier.fillMaxWidth().height(120.dp))
+                        }
+                    }
                     item { MuscleMap(exercise.primaryMuscles, exercise.secondaryMuscles, Modifier.fillMaxWidth().height(160.dp)) }
                     items(exercise.instructions.withIndex().toList(), key = { "step_${it.index}" }) { (index, step) ->
                         Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)

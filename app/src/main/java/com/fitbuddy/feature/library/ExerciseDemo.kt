@@ -23,7 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -184,13 +186,14 @@ class ExerciseDemoViewModel(
 }
 
 @Composable
-fun ExerciseDemoCard(exerciseId: String, pattern: MovementPattern) {
+fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: MovementPattern) {
     val container = appContainer()
     val viewModel: ExerciseDemoViewModel = viewModel(
         key = "demo_$exerciseId",
         factory = ExerciseDemoViewModel.factory(exerciseId, container.mediaManager, container.animatedImageLoader),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val bundled by produceState<ExerciseAnimation?>(null, exerciseId) { value = container.exerciseAnimations.animation(exerciseId) }
     val animationFile = (state.animationState as? DownloadState.Ready)?.file
     val videoFile = (state.videoState as? DownloadState.Ready)?.file
 
@@ -198,23 +201,28 @@ fun ExerciseDemoCard(exerciseId: String, pattern: MovementPattern) {
         SectionTitle(stringResource(R.string.demo_title))
         Spacer(Modifier.height(Spacing.sm))
         val animation = state.animation
+        val bundledAnimation = bundled
+        val primary = MediaFallback.primary(animationFile != null, state.animationSupported, bundledAnimation != null)
         if (state.videoRequested && videoFile != null && state.video != null) {
             VideoDemo(videoFile, onError = { corrupt -> if (corrupt) viewModel.onCorrupt(state.video!!) else viewModel.onVideoUnplayable() })
-        } else if (state.primary == DemoSource.ANIMATED_WEBP && animationFile != null && animation != null) {
+        } else if (primary == DemoSource.ANIMATED_WEBP && animationFile != null && animation != null) {
             AnimatedDemo(animationFile, container.animatedImageLoader, onCorrupt = { viewModel.onCorrupt(animation) })
+        } else if (primary == DemoSource.BUNDLED_ANIMATION && bundledAnimation != null) {
+            BundledDemo(bundledAnimation, exerciseName)
         } else {
             ExerciseIllustration(pattern, Modifier.fillMaxWidth().height(160.dp).testTag("demo_vector"))
         }
         Spacer(Modifier.height(Spacing.sm))
-        DemoActions(state, viewModel)
+        DemoActions(state, viewModel, hasBundled = bundledAnimation != null)
     }
 }
 
 @Composable
-private fun DemoActions(state: DemoUiState, viewModel: ExerciseDemoViewModel) {
+private fun DemoActions(state: DemoUiState, viewModel: ExerciseDemoViewModel, hasBundled: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         when (val manifest = state.manifest) {
-            ManifestState.NotConfigured -> Note(stringResource(R.string.demo_not_configured), "demo_not_configured")
+            // With a built-in animation there is nothing missing to explain.
+            ManifestState.NotConfigured -> if (!hasBundled) Note(stringResource(R.string.demo_not_configured), "demo_not_configured")
             ManifestState.Loading -> Note(stringResource(R.string.demo_checking), "demo_checking")
             ManifestState.NotLoaded -> ActionButton(stringResource(R.string.demo_load), "demo_load", viewModel::loadDemonstration)
             is ManifestState.Failed -> {
@@ -317,9 +325,41 @@ internal fun sizeText(bytes: Long): String = when {
     else -> stringResource(R.string.size_kb, ((bytes + 999) / 1_000).toInt())
 }
 
+/** Built-in animation: plays only while the screen is in the foreground, with pause and replay. */
+@Composable
+private fun BundledDemo(animation: ExerciseAnimation, exerciseName: String) {
+    var playing by rememberSaveable { mutableStateOf(true) }
+    var restarts by remember { mutableIntStateOf(0) }
+    val resumed = rememberIsResumed()
+    ExerciseAnimationView(
+        animation = animation,
+        playing = playing && resumed,
+        contentDescription = stringResource(R.string.demo_animation_description, exerciseName),
+        restartKey = restarts,
+        modifier = Modifier.fillMaxWidth().height(220.dp).testTag("demo_bundled"),
+    )
+    Text(
+        stringResource(R.string.demo_bundled_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        TextButton(onClick = { playing = !playing }, modifier = Modifier.testTag("demo_bundled_toggle")) {
+            Text(stringResource(if (playing) R.string.demo_pause else R.string.demo_play))
+        }
+        TextButton(
+            onClick = {
+                restarts++
+                playing = true
+            },
+            modifier = Modifier.testTag("demo_bundled_replay"),
+        ) { Text(stringResource(R.string.demo_replay)) }
+    }
+}
+
 /** True while the screen is in the foreground; animations and video run only then. */
 @Composable
-private fun rememberIsResumed(): Boolean {
+internal fun rememberIsResumed(): Boolean {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var resumed by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
     DisposableEffect(lifecycle) {

@@ -74,7 +74,7 @@ fun ExerciseDetailScreen(exerciseId: String, onBack: () -> Unit, onOpenExercise:
             }
             item(key = "demo") {
                 // Shown first: the illustration always works offline; media only loads when asked.
-                ExerciseDemoCard(exercise.id, exercise.movementPattern)
+                ExerciseDemoCard(exercise.id, exercise.name, exercise.movementPattern)
             }
             item(key = "muscles") {
                 FitBuddyCard { MuscleMap(exercise.primaryMuscles, exercise.secondaryMuscles) }

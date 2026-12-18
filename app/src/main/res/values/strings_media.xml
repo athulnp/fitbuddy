@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="demo_title">Demonstration</string>
+    <string name="demo_bundled_note">Simplified animation of the movement. Follow the steps below for full technique.</string>
+    <string name="demo_animation_description">Animation of %1$s</string>
     <string name="demo_not_configured">This build includes illustrations only. Animations and videos appear once a media source is set up.</string>
     <string name="demo_checking">Checking for demonstrations…</string>
     <string name="demo_load">Load demonstration</string>

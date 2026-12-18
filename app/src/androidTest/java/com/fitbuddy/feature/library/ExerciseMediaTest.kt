@@ -111,10 +111,10 @@ class ExerciseMediaTest {
     }
 
     @Test
-    fun animationDownloadsOnRequestAndADamagedVideoFallsBackToTheIllustration() {
+    fun animationDownloadsOnRequestAndADamagedVideoFallsBack() {
         openSquat()
-        composeRule.onNodeWithTag("demo_vector").assertIsDisplayed()
-        // Nothing is fetched until the user asks.
+        // The built-in animation shows straight away; nothing is fetched until the user asks.
+        composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
         assertEquals(listOf("/manifest.json"), server.requests.toList())
 
         composeRule.onNodeWithTag("demo_animation_download").performClick()
@@ -131,22 +131,23 @@ class ExerciseMediaTest {
     }
 
     @Test
-    fun offlineDownloadsFailWithoutLosingTheIllustration() {
+    fun offlineDownloadsFailWithoutLosingTheBuiltInAnimation() {
         server.close()
         openSquat()
         composeRule.onNodeWithTag("demo_animation_download").performClick()
         waitFor(hasTestTag("demo_animation_download_error"))
-        composeRule.onNodeWithTag("demo_vector").assertIsDisplayed()
+        composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
         composeRule.onNodeWithTag("demo_animation_download_retry").assertIsDisplayed()
     }
 
     @Test
-    fun withoutAMediaSourceOnlyTheIllustrationIsOffered() {
+    fun withoutAMediaSourceTheBuiltInAnimationIsShown() {
         TestAppState.container.mediaBaseUrlOverride = null
         runBlocking { assertEquals(ManifestState.NotConfigured, media.refreshManifest()) }
         openSquat()
-        composeRule.onNodeWithTag("demo_not_configured").assertIsDisplayed()
-        composeRule.onNodeWithTag("demo_vector").assertIsDisplayed()
+        // Every exercise has a built-in animation, so there is no "not set up" note to show.
+        composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodes(hasTestTag("demo_not_configured")).fetchSemanticsNodes().size)
     }
 
     @Test
