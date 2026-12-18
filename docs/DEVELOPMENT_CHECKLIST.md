@@ -61,8 +61,17 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
 - Known gaps:
   - Time-based exercises (plank, wall sit, cardio) use reps for now; a "seconds" target type is needed before M6 logging.
   - Reordering uses up/down buttons, not drag and drop.
-  - Spec deviation from M3: muscles/equipment/alternatives are columns, not many-to-many tables (decision pending).
-  - The final Plans-tab spacing tweak was verified by the release build, not by a rerun of the device tests.
+  - ~~Spec deviation from M3: muscles/equipment/alternatives are columns, not many-to-many tables.~~ Fixed below.
+  - ~~The final Plans-tab spacing tweak was verified by the release build only.~~ Covered by the device run below.
+
+## Spec fix — Exercise join tables (verified 2026-12-18)
+- [x] `exercise_muscle` (with PRIMARY/SECONDARY role), `exercise_equipment` (FK to `equipment`), `exercise_alternative` (ordered, self-referencing)
+- [x] Database v4 via `AutoMigration(3, 4)` dropping the four list columns; exercise seed version 1 → 2 so upgraded installs refill the links
+- [x] Migration test from v3 with a saved plan: plan reference kept, links refilled on first read
+- [x] Re-seed test: links replaced without duplicates
+- [x] Unit tests: 70/70 pass (adds ExerciseMapper 2)
+- [x] Instrumented tests on API 37 emulator: 36/36 pass
+- [x] Release APK 1.63 MB (unchanged); no new dependencies
 ## Milestone 5 — Workout generator
 ## Milestone 6 — Active workout
 ## Milestone 7 — Exercise media

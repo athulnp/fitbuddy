@@ -12,7 +12,10 @@ import com.fitbuddy.core.database.dao.LocationDao
 import com.fitbuddy.core.database.dao.UserProfileDao
 import com.fitbuddy.core.database.dao.WorkoutPlanDao
 import com.fitbuddy.core.database.entity.EquipmentEntity
+import com.fitbuddy.core.database.entity.ExerciseAlternativeEntity
 import com.fitbuddy.core.database.entity.ExerciseEntity
+import com.fitbuddy.core.database.entity.ExerciseEquipmentEntity
+import com.fitbuddy.core.database.entity.ExerciseMuscleEntity
 import com.fitbuddy.core.database.entity.FitnessGoalEntity
 import com.fitbuddy.core.database.entity.SeedMetadataEntity
 import com.fitbuddy.core.database.entity.UserEquipmentEntity
@@ -38,14 +41,21 @@ import com.fitbuddy.core.database.entity.WorkoutScheduleEntity
         UserEquipmentEntity::class,
         SeedMetadataEntity::class,
         ExerciseEntity::class,
+        ExerciseMuscleEntity::class,
+        ExerciseEquipmentEntity::class,
+        ExerciseAlternativeEntity::class,
         WorkoutPlanEntity::class,
         WorkoutDayEntity::class,
         WorkoutExerciseEntity::class,
         WorkoutScheduleEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4, spec = Migration3To4::class),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class FitBuddyDatabase : RoomDatabase() {

@@ -29,11 +29,9 @@ class ConvertersTest {
     }
 
     @Test
-    fun `text lists keep commas and order, id sets drop blanks`() {
+    fun `text lists keep commas and order`() {
         val steps = listOf("Stand tall, feet apart.", "Lower, then press.")
         assertEquals(steps, converters.stringToTextList(converters.textListToString(steps)))
         assertEquals(emptyList<String>(), converters.stringToTextList(converters.textListToString(emptyList())))
-        assertEquals(setOf("bench", "dumbbells"), converters.stringToIds(converters.idsToString(setOf("dumbbells", "bench"))))
-        assertEquals(emptySet<String>(), converters.stringToIds(""))
     }
 }

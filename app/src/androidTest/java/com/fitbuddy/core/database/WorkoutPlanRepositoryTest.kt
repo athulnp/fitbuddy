@@ -30,7 +30,7 @@ class WorkoutPlanRepositoryTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val database = Room.inMemoryDatabaseBuilder(context, FitBuddyDatabase::class.java).build()
-    private val exerciseSeeder = ExerciseSeeder(database) {
+    private val exerciseSeeder = ExerciseSeeder(database, CatalogSeeder(database)) {
         context.assets.open(ExerciseSeed.ASSET).bufferedReader().use { it.readText() }
     }
     private val repository = RoomWorkoutPlanRepository(database, exerciseSeeder)

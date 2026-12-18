@@ -74,8 +74,10 @@ UserProfile (1 row)
  └─< WorkoutLocation (GYM/HOME/OUTDOOR/CUSTOM)
         └─< UserEquipment >── Equipment                    per-location availability
 
-Exercise (primary/secondary muscles, required equipment IDs, steps,
-          mistakes, safety notes, alternative IDs: stored as columns, see M3 notes)
+Exercise (movement pattern, difficulty, steps, mistakes, safety notes)
+ ├─< ExerciseMuscle (muscle, role PRIMARY | SECONDARY)               many-to-many with muscle groups
+ ├─< ExerciseEquipment >── Equipment                               many-to-many
+ └─< ExerciseAlternative (position) >── Exercise                    self many-to-many, ordered
 
 WorkoutPlan (name, split type, location? ON DELETE SET NULL)
  └─< WorkoutDay (name, position)                                  CASCADE
@@ -102,7 +104,7 @@ Implemented so far (M2): `user_profile`, `fitness_goal`, `user_fitness_goal`, `e
 
 Added in M3 (schema version 2, `AutoMigration(1, 2)`): `exercise`.
 - The catalogue lives in `assets/exercises.json` (versioned, 70 exercises) and is imported by `ExerciseSeeder` the first time the library opens, and again only when `ExerciseSeed.VERSION` increases. Rows are upserted by stable ID (`EX001`) and never deleted, so plans and history keep valid references.
-- Muscles, equipment and text lists are columns, not join tables. The catalogue is small and always loaded whole, so join tables would add queries without speeding anything up. Integrity is enforced by `ExerciseSeedTest`, which checks every equipment ID and alternative ID against the real asset.
+- Muscles, equipment and alternatives were list columns in v2; v4 moved them to join tables (see below). Ordered text (steps, mistakes, safety notes) belongs to one exercise and stays in columns. `ExerciseSeedTest` still checks every equipment ID and alternative ID against the real asset, so a bad edit fails the build before the foreign keys would reject it on a device.
 - Search and filters run in memory (`ExerciseSearch` in `:domain`) on `Dispatchers.Default`. A JVM test filters 5,000 exercises inside the 200 ms budget; the real catalogue has 70.
 - "Can be done at" means every required piece of equipment is available at that location (bodyweight always is).
 - Exercise illustrations are a front/back muscle map drawn with Compose `Canvas` from one shared shape table, so they cost no image files.
@@ -114,7 +116,11 @@ Added in M4 (schema version 3, `AutoMigration(2, 3)`): `workout_plan`, `workout_
 - Duplicating a plan deep-copies its days and exercises; the copy is independent. Schedule entries are not copied.
 - The schedule maps each weekday to at most one workout day; deleting the day clears that weekday. `ScheduleValidation` (`:domain`) gives advice only: more days than the profile allows, no rest day, and large muscles trained on consecutive days (Sunday wraps to Monday).
 - `WorkoutDuration` estimates session length as 3 s per rep plus planned rest between sets plus 60 s between exercises. M5's generator will reuse it.
-- **Deviation from the spec, open for decision:** the spec asks for explicit many-to-many tables (ExerciseMuscle, ExerciseEquipment, ExerciseAlternative). M3 stores these as columns on `exercise` instead. Converting them is a version 4 migration plus a seed version bump; see the M4 summary.
+
+Changed after M4 (schema version 4, `AutoMigration(3, 4)` with `Migration3To4`): `exercise_muscle`, `exercise_equipment`, `exercise_alternative`; the four list columns on `exercise` are dropped. This brings the M3 work in line with the spec's explicit many-to-many tables.
+- The dropped columns held catalogue data only, so the migration does not copy them. `ExerciseSeed.VERSION` went from 1 to 2 with this change, and the seeder refills the join tables before the library or planner reads any exercise. Plans keep their `exercise_id` references because exercise rows are rebuilt with the same IDs.
+- The join tables are owned by the seed: a re-seed deletes and re-inserts all their rows in the same transaction as the exercise upsert. The equipment catalogue is seeded first because `exercise_equipment` has a foreign key to `equipment`.
+- Reads use one `@Transaction` query with three `@Relation`s; alternatives are returned in `position` order. `muscle` and `equipment_id` are indexed for the generator's lookups in M5.
 
 Key rules:
 - **History is immutable in meaning.** Sessions copy the names and targets they need (snapshots). Editing or deleting a plan never cascades into sessions; plan references are `SET NULL`.

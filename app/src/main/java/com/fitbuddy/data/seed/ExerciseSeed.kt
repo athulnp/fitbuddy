@@ -1,6 +1,10 @@
 package com.fitbuddy.data.seed
 
+import com.fitbuddy.core.database.entity.ExerciseAlternativeEntity
 import com.fitbuddy.core.database.entity.ExerciseEntity
+import com.fitbuddy.core.database.entity.ExerciseEquipmentEntity
+import com.fitbuddy.core.database.entity.ExerciseMuscleEntity
+import com.fitbuddy.core.database.entity.MuscleRole
 import com.fitbuddy.domain.model.Difficulty
 import com.fitbuddy.domain.model.MovementPattern
 import com.fitbuddy.domain.model.MuscleGroup
@@ -37,7 +41,7 @@ object ExerciseSeed {
      * Must match `version` in the asset (a unit test checks). Kept in code so an
      * already-seeded database is recognised without reading the file.
      */
-    const val VERSION = 1
+    const val VERSION = 2
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -48,13 +52,19 @@ fun ExerciseSeedItem.toEntity() = ExerciseEntity(
     id = id,
     name = name,
     description = description,
-    primaryMuscles = primaryMuscles,
-    secondaryMuscles = secondaryMuscles,
     movementPattern = movementPattern,
     difficulty = difficulty,
-    equipmentIds = equipment,
     instructions = instructions,
     commonMistakes = commonMistakes,
     safetyNotes = safetyNotes,
-    alternativeIds = alternatives,
 )
+
+fun ExerciseSeedItem.muscleLinks(): List<ExerciseMuscleEntity> =
+    primaryMuscles.map { ExerciseMuscleEntity(id, it, MuscleRole.PRIMARY) } +
+        secondaryMuscles.map { ExerciseMuscleEntity(id, it, MuscleRole.SECONDARY) }
+
+fun ExerciseSeedItem.equipmentLinks(): List<ExerciseEquipmentEntity> =
+    equipment.map { ExerciseEquipmentEntity(id, it) }
+
+fun ExerciseSeedItem.alternativeLinks(): List<ExerciseAlternativeEntity> =
+    alternatives.mapIndexed { index, alternativeId -> ExerciseAlternativeEntity(id, alternativeId, position = index) }

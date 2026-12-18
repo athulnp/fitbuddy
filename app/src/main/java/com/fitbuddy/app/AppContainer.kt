@@ -45,7 +45,7 @@ class AppContainer(context: Context) {
     }
 
     private val exerciseSeeder by lazy {
-        ExerciseSeeder(database) { appContext.assets.open(ExerciseSeed.ASSET).bufferedReader().use { it.readText() } }
+        ExerciseSeeder(database, catalogSeeder) { appContext.assets.open(ExerciseSeed.ASSET).bufferedReader().use { it.readText() } }
     }
 
     val exerciseRepository: ExerciseRepository by lazy {
