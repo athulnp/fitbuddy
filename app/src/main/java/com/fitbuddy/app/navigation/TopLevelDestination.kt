@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class ExerciseDetailRoute(val exerciseId: String)
 @Serializable data class PlanEditorRoute(val planId: Long)
 @Serializable data class WorkoutDayRoute(val dayId: Long)
+@Serializable data class ImportWorkoutRoute(val uri: String)
 
 /** [locationId] pre-selects the library's location filter; [NO_LOCATION] means none. */
 @Serializable data class ExercisePickerRoute(val dayId: Long, val locationId: Long = NO_LOCATION) {
@@ -57,6 +58,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object LocationsRoute
 @Serializable data class LocationEquipmentRoute(val locationId: Long)
 @Serializable data object MediaSettingsRoute
+@Serializable data object BackupRoute
 
 enum class TopLevelDestination(
     val route: Any,

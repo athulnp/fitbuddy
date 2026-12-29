@@ -36,6 +36,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.fitbuddy.app.appContainer
+import com.fitbuddy.feature.backup.BackupScreen
 import com.fitbuddy.feature.equipment.LocationEquipmentScreen
 import com.fitbuddy.feature.equipment.LocationsScreen
 import com.fitbuddy.feature.generator.GeneratorScreen
@@ -58,6 +59,7 @@ import com.fitbuddy.feature.workout.ActiveWorkoutScreen
 import com.fitbuddy.feature.workout.HistorySessionScreen
 import com.fitbuddy.feature.workout.SessionExercisePickerScreen
 import com.fitbuddy.feature.workout.SessionSummaryScreen
+import com.fitbuddy.feature.share.ImportWorkoutScreen
 import com.fitbuddy.feature.workouts.WorkoutsScreen
 import kotlinx.coroutines.flow.map
 
@@ -100,6 +102,15 @@ private fun MainScaffold() {
         sessionRepository.activeSessionId()?.let { id ->
             navController.navigate(ActiveWorkoutRoute(id)) { launchSingleTop = true }
         }
+    }
+
+    // A shared workout opened from another app shows its import preview.
+    val incomingSharedWorkout = appContainer().incomingSharedWorkout
+    val incoming by incomingSharedWorkout.collectAsStateWithLifecycle()
+    LaunchedEffect(incoming) {
+        val uri = incoming ?: return@LaunchedEffect
+        incomingSharedWorkout.value = null
+        navController.navigate(ImportWorkoutRoute(uri.toString())) { launchSingleTop = true }
     }
 
     Scaffold(
@@ -152,6 +163,7 @@ private fun MainScaffold() {
                     WorkoutsScreen(
                         onOpenLibrary = { navController.navigate(ExerciseLibraryRoute) },
                         onOpenPlan = { navController.navigate(PlanEditorRoute(it)) },
+                        onImport = { navController.navigate(ImportWorkoutRoute(it)) },
                     )
                 }
                 composable<PlanEditorRoute> { entry ->
@@ -161,6 +173,15 @@ private fun MainScaffold() {
                         onOpenDay = { navController.navigate(WorkoutDayRoute(it)) },
                         // A duplicate replaces the original on the back stack, so Back returns to the list.
                         onOpenPlan = { navController.navigate(PlanEditorRoute(it)) { popUpTo<WorkoutsRoute>() } },
+                    )
+                }
+                composable<ImportWorkoutRoute> { entry ->
+                    ImportWorkoutScreen(
+                        uri = entry.toRoute<ImportWorkoutRoute>().uri,
+                        onBack = { navController.popBackStack() },
+                        onSaved = { planId ->
+                            navController.navigate(PlanEditorRoute(planId)) { popUpTo<ImportWorkoutRoute> { inclusive = true } }
+                        },
                     )
                 }
                 composable<WorkoutDayRoute> { entry ->
@@ -286,6 +307,7 @@ private fun MainScaffold() {
                         onEditProfile = { navController.navigate(EditProfileRoute) },
                         onManageLocations = { navController.navigate(LocationsRoute) },
                         onManageMedia = { navController.navigate(MediaSettingsRoute) },
+                        onOpenBackup = { navController.navigate(BackupRoute) },
                     )
                 }
                 composable<EditProfileRoute> {
@@ -296,6 +318,9 @@ private fun MainScaffold() {
                         onBack = { navController.popBackStack() },
                         onOpenLocation = { navController.navigate(LocationEquipmentRoute(it)) },
                     )
+                }
+                composable<BackupRoute> {
+                    BackupScreen(onBack = { navController.popBackStack() })
                 }
                 composable<MediaSettingsRoute> {
                     MediaSettingsScreen(onBack = { navController.popBackStack() })

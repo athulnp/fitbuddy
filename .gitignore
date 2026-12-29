@@ -12,3 +12,6 @@ build/
 *.aab
 *.jks
 *.keystore
+
+# Release signing (docs/RELEASE.md)
+keystore.properties

@@ -3,6 +3,16 @@
     <string name="demo_title">Demonstration</string>
     <string name="demo_bundled_note">Simplified animation of the movement. Follow the steps below for full technique.</string>
     <string name="demo_animation_description">Animation of %1$s</string>
+    <string name="demo_clip_description">Video of a person doing %1$s</string>
+    <string name="demo_drawing_description">Drawings of the positions of %1$s</string>
+    <string name="demo_clip_credit">Video: Goulart, wger.de · CC BY-SA 4.0</string>
+    <string name="demo_drawing_credit">Drawings: Everkinetic · CC BY-SA 4.0</string>
+    <string name="credits_open">Exercise credits</string>
+    <string name="credits_title">Exercise credits</string>
+    <string name="credits_everkinetic">Drawings, and the steps of most exercises: Everkinetic, started by Greg Priday.</string>
+    <string name="credits_wger">Video clips: Goulart, from the wger project.</string>
+    <string name="credits_changes">Drawings were resized, aligned and recoloured, videos shortened and muted, and texts edited and corrected. These adapted works are shared under the same licence.</string>
+    <string name="credits_licence">Creative Commons Attribution-ShareAlike 4.0</string>
     <string name="demo_not_configured">This build includes illustrations only. Animations and videos appear once a media source is set up.</string>
     <string name="demo_checking">Checking for demonstrations…</string>
     <string name="demo_load">Load demonstration</string>

@@ -25,13 +25,18 @@ class CatalogSeeder(private val database: FitBuddyDatabase) {
         mutex.withLock {
             if (seeded) return
             val dao = database.catalogDao()
-            if ((dao.seedVersion(KEY) ?: 0) < EquipmentCatalog.VERSION) {
+            val installed = dao.seedVersion(KEY)
+            if ((installed ?: 0) < EquipmentCatalog.VERSION) {
                 database.withTransaction {
                     dao.upsertEquipment(
                         EquipmentCatalog.all.mapIndexed { index, item ->
                             EquipmentEntity(item.id, item.name, item.category, sortOrder = index)
                         },
                     )
+                    if (installed == 1) {
+                        val added = EquipmentCatalog.addedInVersion2
+                        dao.addToFullyEquippedGyms(added, fullCount = EquipmentCatalog.configurable.count { it.id !in added })
+                    }
                     dao.upsertGoals(FitnessGoal.entries.map { FitnessGoalEntity(it.name, it.ordinal) })
                     dao.setSeedVersion(SeedMetadataEntity(KEY, EquipmentCatalog.VERSION))
                 }

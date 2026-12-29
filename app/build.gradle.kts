@@ -1,3 +1,5 @@
+import java.util.Properties
+
 // AGP 9 compiles Kotlin itself (built-in Kotlin), so there is no kotlin-android plugin.
 plugins {
     alias(libs.plugins.android.application)
@@ -5,7 +7,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.baselineprofile)
 }
+
+// The upload key stays out of Git: keystore.properties (gitignored) holds storeFile,
+// storePassword, keyAlias and keyPassword. See docs/RELEASE.md.
+val releaseSigning: Properties? = rootProject.file("keystore.properties")
+    .takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 android {
     namespace = "com.fitbuddy"
@@ -19,7 +28,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0-rc.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -28,6 +37,17 @@ android {
         // Set with -Pfitbuddy.mediaBaseUrl=https://... or in gradle.properties.
         val mediaBaseUrl = providers.gradleProperty("fitbuddy.mediaBaseUrl").orElse("").get()
         buildConfigField("String", "MEDIA_BASE_URL", "\"$mediaBaseUrl\"")
+    }
+
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
     }
 
     androidResources {
@@ -43,9 +63,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Debug key until a release keystore exists, so release builds can be
-            // installed locally for size and startup measurements.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseSigning != null) {
+                signingConfigs.getByName("release")
+            } else {
+                // No upload key on this machine: sign with the debug key so the build can still
+                // be installed for testing. Such a build must never be published.
+                logger.warn("FitBuddy: keystore.properties not found, release build is signed with the DEBUG key.")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
@@ -97,6 +122,11 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // Parses the bundled exercise seed (and backups in M9).
     implementation(libs.kotlinx.serialization.json)
+
+    // Installs the bundled Baseline Profile on devices without Play Store profile delivery
+    // (sideloads, other stores), so startup code is precompiled from the first launch.
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     // Optional exercise videos (spec: Media3 ExoPlayer). Only the player core; the UI is Compose.
     implementation(libs.androidx.media3.exoplayer)

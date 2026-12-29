@@ -19,8 +19,8 @@ class ExerciseSeedTest {
     }
 
     @Test
-    fun `catalogue has between 50 and 100 exercises with unique ids and names`() {
-        assertTrue(seed.exercises.size in 50..100)
+    fun `catalogue has over 300 exercises with unique ids and names`() {
+        assertTrue(seed.exercises.size >= 300)
         assertEquals(ids.size, ids.toSet().size)
         assertEquals(ids.size, seed.exercises.map { it.name.lowercase() }.toSet().size)
         assertTrue(ids.all { Regex("EX\\d{3}").matches(it) })
@@ -40,6 +40,16 @@ class ExerciseSeedTest {
             assertTrue("${exercise.id} has no alternatives", exercise.alternatives.isNotEmpty())
             assertTrue("${exercise.id} lists itself", exercise.id !in exercise.alternatives)
             assertTrue("${exercise.id} has unknown alternatives", ids.containsAll(exercise.alternatives))
+        }
+    }
+
+    @Test
+    fun `instructions are clean text`() {
+        val leftovers = Regex("<[^>]+>|&\\w+;|\\u00a0|  |\\b(note|tip)s?:", RegexOption.IGNORE_CASE)
+        seed.exercises.forEach { exercise ->
+            (exercise.instructions + exercise.commonMistakes + exercise.safetyNotes + exercise.description).forEach { line ->
+                assertTrue("${exercise.id}: $line", !leftovers.containsMatchIn(line) && line == line.trim() && line.last() in ".!?)")
+            }
         }
     }
 

@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fitbuddy.core.database.entity.SeedMetadataEntity
 import com.fitbuddy.core.database.entity.UserEquipmentEntity
 import com.fitbuddy.data.repository.RoomLocationRepository
 import com.fitbuddy.data.repository.RoomSetupRepository
@@ -54,6 +55,21 @@ class LocationAndSetupTest {
         assertEquals(EquipmentCatalog.all.size, database.catalogDao().equipmentCount())
         assertEquals(EquipmentCatalog.VERSION, database.catalogDao().seedVersion("equipment_and_goals"))
         assertEquals(EquipmentCatalog.all.map { it.id }, locations.observeEquipmentCatalog().first().map { it.id })
+    }
+
+    @Test
+    fun updatingAddsNewEquipmentOnlyToGymsThatHadEverything() = runTest {
+        val before = EquipmentCatalog.configurable.map { it.id }.toSet() - EquipmentCatalog.addedInVersion2
+        val full = locations.addLocation(NewLocation(LocationType.GYM, "Full gym", before))
+        val edited = locations.addLocation(NewLocation(LocationType.GYM, "Small gym", before - "smith_machine"))
+        val home = locations.addLocation(NewLocation(LocationType.HOME, "Home", before))
+        database.catalogDao().setSeedVersion(SeedMetadataEntity("equipment_and_goals", 1))
+
+        CatalogSeeder(database).ensureSeeded()
+
+        assertEquals(before + EquipmentCatalog.addedInVersion2, locations.observeLocation(full).first()!!.equipmentIds)
+        assertEquals(before - "smith_machine", locations.observeLocation(edited).first()!!.equipmentIds)
+        assertEquals(before, locations.observeLocation(home).first()!!.equipmentIds)
     }
 
     @Test

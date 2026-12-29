@@ -86,34 +86,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Honest placeholder for a feature that is not built yet: it names the milestone
- * that delivers it instead of leading to an empty screen.
- */
-@Composable
-fun MilestonePlaceholder(
-    title: String,
-    description: String,
-    milestone: Int,
-    modifier: Modifier = Modifier,
-) {
-    FitBuddyCard(modifier) {
-        SectionTitle(title)
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(Spacing.md))
-        Text(
-            text = stringResource(R.string.coming_in_milestone, milestone),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
-
 /** Card that opens a working feature. */
 @Composable
 fun ActionCard(

@@ -14,8 +14,9 @@ class ExerciseAnimationsTest {
     private val catalogue = ExerciseSeed.parse(File("src/main/assets/${ExerciseSeed.ASSET}").readText()).exercises
 
     @Test
-    fun `every catalogue exercise has an animation and nothing else does`() {
-        assertEquals(catalogue.map { it.id }.toSet(), animations.keys)
+    fun `every catalogue exercise can be demonstrated`() {
+        val realistic = BundledDemos.parse(File("src/main/assets/${BundledDemos.INDEX}").readText()).keys
+        assertEquals(catalogue.map { it.id }.toSet(), animations.keys + realistic)
     }
 
     @Test

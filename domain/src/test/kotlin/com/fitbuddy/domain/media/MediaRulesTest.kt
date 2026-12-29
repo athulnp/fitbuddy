@@ -76,4 +76,14 @@ class MediaRulesTest {
         assertEquals(DemoSource.BUNDLED_ANIMATION, MediaFallback.primary(animationCached = true, canPlayAnimation = false, hasBundledAnimation = true))
         assertTrue(DemoSource.entries.none { it.name == "VIDEO" })
     }
+
+    @Test
+    fun `the most realistic bundled demonstration wins`() {
+        fun primary(clip: Boolean, drawing: Boolean, cached: Boolean = false) =
+            MediaFallback.primary(cached, canPlayAnimation = true, hasBundledAnimation = true, hasBundledClip = clip, hasBundledDrawing = drawing)
+        assertEquals(DemoSource.BUNDLED_CLIP, primary(clip = true, drawing = true))
+        assertEquals(DemoSource.BUNDLED_DRAWING, primary(clip = false, drawing = true))
+        assertEquals(DemoSource.BUNDLED_ANIMATION, primary(clip = false, drawing = false))
+        assertEquals(DemoSource.ANIMATED_WEBP, primary(clip = true, drawing = true, cached = true))
+    }
 }

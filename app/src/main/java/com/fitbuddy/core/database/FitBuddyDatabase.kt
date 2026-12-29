@@ -6,6 +6,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.fitbuddy.core.database.dao.BackupDao
 import com.fitbuddy.core.database.dao.CatalogDao
 import com.fitbuddy.core.database.dao.ExerciseDao
 import com.fitbuddy.core.database.dao.LocationDao
@@ -80,6 +81,7 @@ abstract class FitBuddyDatabase : RoomDatabase() {
     abstract fun workoutPlanDao(): WorkoutPlanDao
     abstract fun workoutSessionDao(): WorkoutSessionDao
     abstract fun progressDao(): ProgressDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val NAME = "fitbuddy.db"

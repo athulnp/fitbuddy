@@ -1,0 +1,237 @@
+# Exercise id (permanent: append new ones, never renumber)|Everkinetic id|name|equipment|pattern|level|primary|wger id for a video|S if timed
+EX071|0001|Neck flexion and extension hold||MO|B|BACK||S
+EX072|0002|Neck side flexion hold||MO|B|BACK||S
+EX073|0004|Seated barbell shoulder press|bb be|PS|I|SHOULDERS|566
+EX074|0005|Dumbbell shrug|db|PL|B|BACK|572
+EX075|0008|Cable front raise|cb|PS|B|SHOULDERS|1731
+EX076|0009|Cable shrug|cb|PL|B|BACK
+EX077|0013|Smith machine upright row|sm|PL|I|SHOULDERS
+EX078|0014|Barbell upright row|bb|PL|I|SHOULDERS
+EX079|0015|Cable upright row|cb|PL|I|SHOULDERS
+EX080|0016|Dumbbell upright row|db|PL|I|SHOULDERS
+EX081|0017|Bent-over cable lateral raise|cb|PL|I|SHOULDERS
+EX082|0019|Stability ball wall circles|sb|MO|B|SHOULDERS
+EX083|0020|Band reverse fly|bd|PL|B|SHOULDERS
+EX084|0021|Lying leg raise|be|AR|I|ABS
+EX085|0022|Smith machine rear delt row|sm|PL|I|SHOULDERS
+EX086|0023|Lying rear delt raise|db be|PL|I|SHOULDERS
+EX087|0026|Reverse-grip barbell row|bb|PL|I|BACK
+EX088|0027|Kneeling abdominal draw-in||AR|B|CORE
+EX089|0028|Barbell rear delt row|bb|PL|I|SHOULDERS
+EX090|0029|T-bar row|bb tb|PL|I|BACK
+EX091|0030|Barbell shrug|bb|PL|B|BACK|570
+EX092|0031|Incline dumbbell shoulder press|db be|PS|I|SHOULDERS
+EX093|0032|Head-supported rear delt raise|db be|PL|B|SHOULDERS
+EX094|0033|Dumbbell front raise|db|PS|B|SHOULDERS|256
+EX095|0034|Cable internal rotation|cb|RO|B|SHOULDERS
+EX096|0035|Seated cable rear delt raise|cb be|PL|I|SHOULDERS
+EX097|0037|Lying one-arm rear delt raise|db be|PL|I|SHOULDERS
+EX098|0038|One-arm dumbbell shoulder press|db|PS|I|SHOULDERS
+EX099|0039|One-arm dumbbell upright row|db|PL|I|SHOULDERS
+EX100|0041|Smith machine shrug|sm|PL|B|BACK|575
+EX101|0043|Incline barbell bench press|bb be|PS|I|CHEST|538
+EX102|0044|Incline band chest press|bd be|PS|B|CHEST
+EX103|0045|Bent-arm barbell pullover|bb be|PL|I|CHEST
+EX104|0046|Bent-arm dumbbell pullover|db be|PL|I|CHEST
+EX105|0049|Close-grip barbell bench press|bb be|PS|I|TRICEPS
+EX106|0050|Band crossover|bd|PS|B|CHEST
+EX107|0051|Decline barbell bench press|bb be|PS|I|CHEST
+EX108|0052|Decline dumbbell bench press|db be|PS|I|CHEST
+EX109|0053|Decline dumbbell fly|db be|PS|I|CHEST
+EX110|0057|Flat bench cable fly|cb be|PS|I|CHEST
+EX111|0058|Barbell front raise and pullover|bb be|PL|A|CHEST
+EX112|0059|Incline neutral-grip dumbbell press|db be|PS|I|CHEST
+EX113|0060|Incline cable fly|cb be|PS|I|CHEST
+EX114|0062|Incline dumbbell fly|db be|PS|I|CHEST
+EX115|0063|Incline dumbbell fly with twist|db be|PS|A|CHEST
+EX116|0064|Decline wide-grip barbell pullover|bb be|PL|A|CHEST
+EX117|0068|One-arm dumbbell bench press|db be|PS|A|CHEST
+EX118|0069|Bosu ball push-up|bo|PS|I|CHEST
+EX119|0070|One-arm barbell floor press|bb|PS|A|CHEST
+EX120|0071|One-arm dumbbell fly|db be|PS|A|CHEST
+EX121|0072|Offset bosu push-up|bo|PS|A|CHEST
+EX122|0075|Decline push-up|be|PS|I|CHEST
+EX123|0076|Stability ball push-up|sb|PS|I|CHEST
+EX124|0078|Smith machine bench press|sm be|PS|B|CHEST
+EX125|0079|Straight-arm dumbbell pullover|db be|PL|I|CHEST|161
+EX126|0081|Smith machine incline press|sm be|PS|B|CHEST
+EX127|0082|Wide-grip barbell bench press|bb be|PS|I|CHEST
+EX128|0083|Decline wide-grip bench press|bb be|PS|A|CHEST
+EX129|0085|Decline machine chest press|cp|PS|B|CHEST
+EX130|0090|Narrow neutral-grip pull-up|pu|PL|I|BACK
+EX131|0091|Wide-grip pull-up|pu|PL|A|BACK
+EX132|0092|Straight-arm cable pulldown|cb|PL|B|BACK|1726
+EX133|0093|Underhand lat pulldown|lp|PL|B|BACK
+EX134|0094|Band upright row|bd|PL|B|SHOULDERS
+EX135|0096|V-bar lat pulldown|lp|PL|B|BACK
+EX136|0100|Smith machine deadlift|sm|HI|I|BACK
+EX137|0101|Barbell good morning|bb|HI|A|BACK
+EX138|0102|Smith machine good morning|sm|HI|A|BACK
+EX139|0103|Back extension|rc|HI|B|BACK
+EX140|0104|Stability ball back extension|sb|HI|B|BACK
+EX141|0107|Dumbbell deadlift|db|HI|B|BACK
+EX142|0111|Standing glute kickback||HI|B|GLUTES
+EX143|0112|Cable glute kickback|cb|HI|B|GLUTES
+EX144|0114|Barbell lunge|bb|LU|I|QUADRICEPS|46
+EX145|0115|Dumbbell lunge|db|LU|B|QUADRICEPS|205
+EX146|0116|Prone flutter kick|be|HI|B|HAMSTRINGS
+EX147|0117|Lying leg curl|lc|HI|B|HAMSTRINGS|365
+EX148|0118|Barbell Romanian deadlift|bb|HI|I|HAMSTRINGS
+EX149|0119|Seated leg curl|lc|HI|B|HAMSTRINGS|366
+EX150|0120|Standing leg curl|lc|HI|B|HAMSTRINGS|367
+EX151|0123|Machine hack squat|hs|SQ|I|QUADRICEPS|1414
+EX152|0125|Barbell hack squat|bb|SQ|A|QUADRICEPS
+EX153|0126|Smith machine hack squat|sm|SQ|I|QUADRICEPS
+EX154|0128|Barbell reverse lunge|bb|LU|I|QUADRICEPS
+EX155|0129|Dumbbell reverse lunge|db|LU|B|QUADRICEPS
+EX156|0130|Dumbbell squat|db|SQ|B|QUADRICEPS
+EX157|0131|Barbell side squat|bb|LU|A|QUADRICEPS
+EX158|0132|Single-leg barbell squat|bb|SQ|A|QUADRICEPS
+EX159|0133|Barbell box squat|bb be|SQ|I|QUADRICEPS
+EX160|0134|Barbell step-up|bb be|LU|I|QUADRICEPS
+EX161|0135|Cable hip adduction|cb|LU|B|QUADRICEPS
+EX162|0136|Dumbbell bench squat|db be|SQ|B|QUADRICEPS
+EX163|0137|Dumbbell step-up|db be|LU|B|QUADRICEPS
+EX164|0138|Barbell front squat|bb|SQ|I|QUADRICEPS|257
+EX165|0139|Barbell front box squat|bb be|SQ|A|QUADRICEPS
+EX166|0140|Dumbbell iron cross squat|db|SQ|A|QUADRICEPS
+EX167|0141|Barbell Jefferson squat|bb|SQ|A|QUADRICEPS
+EX168|0142|Leg extension|le|SQ|B|QUADRICEPS
+EX169|0143|Narrow-stance leg press|lg|SQ|B|QUADRICEPS
+EX170|0144|Lying machine squat|hs|SQ|B|QUADRICEPS
+EX171|0145|Narrow-stance hack squat|hs|SQ|I|QUADRICEPS
+EX172|0146|Narrow-stance barbell squat|bb|SQ|I|QUADRICEPS
+EX173|0147|Barbell split squat|bb be|LU|A|QUADRICEPS
+EX174|0148|One-arm barbell snatch|bb|HI|A|FULL_BODY
+EX175|0150|One-arm side deadlift|bb|HI|A|QUADRICEPS
+EX176|0151|Overhead barbell squat|bb|SQ|A|QUADRICEPS
+EX177|0152|Dumbbell plié squat|db|SQ|B|QUADRICEPS
+EX178|0154|Speed squat|bb|SQ|A|QUADRICEPS
+EX179|0155|Band squat|bd|SQ|B|QUADRICEPS
+EX180|0156|Machine hip abduction|hm|LU|B|GLUTES
+EX181|0157|Machine hip adduction|hm|LU|B|QUADRICEPS
+EX182|0158|Weighted sissy squat|wp|SQ|A|QUADRICEPS
+EX183|0160|Wide-stance barbell squat|bb|SQ|I|QUADRICEPS
+EX184|0161|Zercher squat|bb|SQ|A|QUADRICEPS
+EX185|0163|Incline cable pushdown|cb be|PL|I|BACK
+EX186|0164|Incline cable triceps extension|cb be|PS|I|TRICEPS
+EX187|0165|Lying cable triceps extension|cb be|PS|I|TRICEPS
+EX188|0166|One-arm cable pushdown|cb|PS|B|TRICEPS|1969
+EX189|0168|Decline close-grip press to skull crusher|bb be|PS|A|TRICEPS
+EX190|0169|Decline dumbbell triceps extension|db be|PS|I|TRICEPS
+EX191|0170|Decline EZ-bar triceps extension|ez be|PS|I|TRICEPS
+EX192|0171|Machine triceps dip|tm|PS|B|TRICEPS
+EX193|0172|Triceps dip|di|PS|I|TRICEPS
+EX194|0173|Seated one-arm overhead triceps extension|db be|PS|B|TRICEPS
+EX195|0174|Incline barbell triceps extension|bb be|PS|I|TRICEPS
+EX196|0175|JM press|bb be|PS|A|TRICEPS
+EX197|0176|Kneeling cable concentration extension|cb|PS|I|TRICEPS
+EX198|0177|Kneeling cable triceps extension|cb be|PS|I|TRICEPS
+EX199|0178|Low-pulley lying triceps extension|cb|PS|I|TRICEPS
+EX200|0179|Lying close-grip extension behind the head|bb be|PS|A|TRICEPS
+EX201|0180|Close-grip press to chin|bb be|PS|A|TRICEPS
+EX202|0181|Lying two-hand dumbbell triceps extension|db be|PS|I|TRICEPS|1480
+EX203|0182|Cross-face dumbbell triceps extension|db be|PS|A|TRICEPS
+EX204|0183|Lying barbell triceps press|bb be|PS|I|TRICEPS
+EX205|0184|Lying dumbbell triceps extension|db be|PS|I|TRICEPS|245
+EX206|0185|Reverse-grip barbell triceps extension|bb be|PS|A|TRICEPS
+EX207|0186|Pronated one-arm triceps extension|db be|PS|A|TRICEPS
+EX208|0187|Supinated one-arm triceps extension|db be|PS|A|TRICEPS
+EX209|0189|Reverse-grip triceps pushdown|cb|PS|B|TRICEPS
+EX210|0190|Reverse-grip barbell bench press|bb be|PS|A|TRICEPS
+EX211|0191|Seated one-arm triceps kickback|db be|PS|B|TRICEPS
+EX212|0192|Seated two-arm triceps kickback|db be|PS|B|TRICEPS
+EX213|0193|Seated barbell overhead triceps extension|bb be|PS|I|TRICEPS
+EX214|0194|Seated dumbbell overhead triceps extension|db be|PS|B|TRICEPS|211
+EX215|0195|Smith machine close-grip bench press|sm be|PS|B|TRICEPS
+EX216|0196|Bent-over one-arm triceps kickback|db|PS|B|TRICEPS|655
+EX217|0197|Bent-over two-arm triceps kickback|db|PS|B|TRICEPS
+EX218|0199|Low-pulley one-arm triceps extension|cb|PS|I|TRICEPS
+EX219|0201|Standing barbell overhead triceps extension|bb|PS|I|TRICEPS
+EX220|0203|Tate press|db be|PS|I|TRICEPS
+EX221|0204|Bench-supported triceps kickback|db be|PS|B|TRICEPS
+EX222|0206|Rope triceps pushdown|cb|PS|B|TRICEPS|1900
+EX223|0207|V-bar triceps pushdown|cb|PS|B|TRICEPS
+EX224|0208|Stability ball side bend|sb|RO|I|CORE
+EX225|0209|Incline dumbbell triceps extension|db be|PS|I|TRICEPS
+EX226|0210|Machine triceps extension|tm|PS|B|TRICEPS
+EX227|0212|Cable biceps curl|cb|PL|B|BICEPS|95
+EX228|0213|Alternating hammer curl|db|PL|B|BICEPS
+EX229|0214|Alternating incline dumbbell curl|db be|PL|I|BICEPS
+EX230|0215|Prone incline barbell curl|bb be|PL|I|BICEPS
+EX231|0216|Rope hammer curl|cb|PL|B|BICEPS|275
+EX232|0217|Cable preacher curl|cb pr|PL|I|BICEPS
+EX233|0218|Close-grip EZ-bar curl|ez|PL|B|BICEPS
+EX234|0219|Close-grip barbell curl|bb|PL|B|BICEPS
+EX235|0220|Dumbbell concentration curl|db be|PL|B|BICEPS
+EX236|0221|Cross-body hammer curl|db|PL|B|BICEPS
+EX237|0222|Barbell drag curl|bb|PL|I|BICEPS
+EX238|0223|Alternating dumbbell curl|db|PL|B|BICEPS|1192
+EX239|0225|Prone incline dumbbell curl|db be|PL|I|BICEPS
+EX240|0226|EZ-bar curl|ez|PL|B|BICEPS
+EX241|0228|Flexor incline dumbbell curl|db be|PL|I|BICEPS
+EX242|0229|High cable curl|cb be|PL|I|BICEPS
+EX243|0231|Incline inner biceps curl|db be|PL|I|BICEPS
+EX244|0232|Lying cable curl|cb|PL|I|BICEPS
+EX245|0233|Lying close-grip cable curl|cb be|PL|I|BICEPS
+EX246|0234|Lying high-bench barbell curl|bb be|PL|A|BICEPS
+EX247|0235|Lying high-bench dumbbell curl|db be|PL|A|BICEPS
+EX248|0236|Machine preacher curl|cm|PL|B|BICEPS
+EX249|0237|One-arm dumbbell preacher curl|db pr|PL|B|BICEPS|584
+EX250|0238|Overhead cable curl|cb|PL|I|BICEPS
+EX251|0239|Barbell preacher curl|bb pr|PL|I|BICEPS
+EX252|0240|Hammer preacher curl|db pr|PL|I|BICEPS
+EX253|0241|Reverse plate curl|wp|PL|B|FOREARMS
+EX254|0242|Seated barbell concentration curl|bb be|PL|I|BICEPS
+EX255|0243|Seated dumbbell curl|db be|PL|B|BICEPS
+EX256|0244|Seated inner biceps curl|db be|PL|B|BICEPS
+EX257|0245|Barbell spider curl|bb pr|PL|I|BICEPS
+EX258|0246|Standing inner biceps curl|db|PL|B|BICEPS
+EX259|0247|One-arm cable curl|cb|PL|B|BICEPS
+EX260|0248|One-arm curl over an incline bench|db be|PL|I|BICEPS
+EX261|0249|Two-arm dumbbell preacher curl|db pr|PL|B|BICEPS
+EX262|0250|Wide-grip barbell curl|bb|PL|B|BICEPS
+EX263|0251|Zottman curl|db|PL|I|BICEPS
+EX264|0252|Zottman preacher curl|db pr|PL|A|BICEPS
+EX265|0253|Machine biceps curl|cm|PL|B|BICEPS
+EX266|0254|One-arm barbell curl|bb|PL|A|BICEPS
+EX267|0255|Seated stability ball curl|db sb|PL|B|BICEPS
+EX268|0256|Squat to biceps curl|db|SQ|I|BICEPS
+EX269|0257|Reverse dumbbell curl|db|PL|B|FOREARMS
+EX270|0258|Stability ball concentration curl|db sb|PL|B|BICEPS
+EX271|0259|Deadlift to biceps curl|bb|HI|A|BICEPS
+EX272|0260|Kneeling ball curl to overhead extension|db sb|PL|A|BICEPS
+EX273|0261|Alternating band curl|bd|PL|B|BICEPS
+EX274|0262|Medicine ball lunge curl|mb|LU|I|BICEPS
+EX275|0263|Single-leg ball curl|db sb|PL|A|BICEPS
+EX276|0264|Lateral lunge with biceps curl|db|LU|A|QUADRICEPS
+EX277|0265|Forward lunge with biceps curl|db|LU|I|BICEPS
+EX278|0266|Step-up with biceps curl|db be|LU|I|BICEPS
+EX279|0267|Medicine ball curl on stability ball|mb sb|PL|B|BICEPS
+EX280|0268|Stork stance dumbbell curl|db|PL|A|BICEPS
+EX281|0269|V-sit bosu curl|db bo|PL|A|BICEPS
+EX282|0270|Ankle circles||MO|B|CALVES
+EX283|0272|Seated barbell calf raise|bb be|SQ|B|CALVES
+EX284|0273|Leg press calf raise|lg|SQ|B|CALVES
+EX285|0274|Band calf raise|bd|SQ|B|CALVES
+EX286|0276|Seated one-leg dumbbell calf raise|db be|SQ|B|CALVES
+EX287|0277|Knee circles||MO|B|CALVES
+EX288|0278|Rocking barbell calf raise|bb|SQ|I|CALVES
+EX289|0279|Seated machine calf raise|cr|SQ|B|CALVES|590
+EX290|0280|Smith machine reverse calf raise|sm|SQ|I|CALVES
+EX291|0281|Standing barbell calf raise|bb|SQ|I|CALVES
+EX292|0282|Standing machine calf raise|cr|SQ|B|CALVES|622
+EX293|0284|Bicycle crunch||RO|B|ABS
+EX294|0285|Barbell ab rollout|bb|AR|A|ABS
+EX295|0286|Kneeling barbell ab rollout|bb|AR|I|ABS
+EX296|0287|Bent-knee hip raise||AR|B|ABS
+EX297|0288|Seated cable crunch|cb be|RO|B|ABS
+EX298|0289|Cross-body crunch||RO|B|ABS
+EX299|0290|Crunch with legs on stability ball|sb|RO|B|ABS
+EX300|0291|Crunch|be|RO|B|ABS
+EX301|0292|Decline crunch|be|RO|I|ABS
+EX302|0293|Decline oblique crunch|be|RO|I|CORE
+EX303|0294|Dumbbell side bend|db|RO|B|CORE
+EX304|0295|Stability ball crunch|sb|RO|B|ABS
+EX305|0296|Stability ball knee tuck|sb|AR|I|ABS
+EX306|0300|Cuban dumbbell press|db|PS|I|SHOULDERS

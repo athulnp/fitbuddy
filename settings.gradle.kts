@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 rootProject.name = "FitBuddy"
 include(":app")
 include(":domain")
+include(":baselineprofile")

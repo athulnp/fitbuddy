@@ -19,10 +19,10 @@ core/
   database/     FitBuddyDatabase, entity/, dao/
   datastore/    UserPreferencesDataStore
   designsystem/ theme/ (colour, type, spacing, shape tokens), component/
-  backup/       (M9)
 data/
   mapper/       entity <-> domain
   repository/   Room/DataStore implementations of domain interfaces
+  backup/       (M9) backup file format, validation, BackupManager, WorkoutSharing, SAF file access
 feature/<name>/ Screen + ViewModel per feature
 media/          (M7) manager/, cache/, manifest/, renderer/
 ```
@@ -44,6 +44,8 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
 │   └─ Exercise library shortcut → Exercise Library
 ├─ Workouts
 │   ├─ Workout plans → Plan editor (M4) → Workout day → Exercise picker / sets-reps-rest dialog
+│   │   └─ Plan editor → Share (M9) → Android Sharesheet
+│   ├─ Import a shared workout (M9) → preview → Save → Plan editor (also opened from other apps)
 │   └─ Exercise Library (M3) → Exercise Detail (muscle map, steps, mistakes, safety, alternatives)
 ├─ Plans
 │   ├─ Weekly schedule with advice (M4)
@@ -58,7 +60,7 @@ Bottom navigation (5 tabs, one back stack each, state saved and restored)
     ├─ Fitness profile, goals, experience (M2)
     ├─ Locations → Equipment per location (M2)
     ├─ Units (M1, working), notifications
-    ├─ Backup / restore, import shared workout (M9)
+    ├─ Backup and restore (M9): create file → SAF; choose file → preview → Add to my data / Replace
     └─ Media cache management (M7), About
 
 Active Workout (full screen, no bottom bar; also started from a workout day) → Workout Summary
@@ -106,9 +108,9 @@ Implemented so far (M2): `user_profile`, `fitness_goal`, `user_fitness_goal`, `e
 - Onboarding writes the profile, goals and locations in one transaction, then sets the DataStore completion flag. If the app dies in between, onboarding simply runs again and the transaction replaces the earlier data.
 
 Added in M3 (schema version 2, `AutoMigration(1, 2)`): `exercise`.
-- The catalogue lives in `assets/exercises.json` (versioned, 70 exercises) and is imported by `ExerciseSeeder` the first time the library opens, and again only when `ExerciseSeed.VERSION` increases. Rows are upserted by stable ID (`EX001`) and never deleted, so plans and history keep valid references.
+- The catalogue lives in `assets/exercises.json` (versioned, 329 exercises) and is imported by `ExerciseSeeder` the first time the library opens, and again only when `ExerciseSeed.VERSION` increases. Rows are upserted by stable ID (`EX001`) and never deleted, so plans and history keep valid references.
 - Muscles, equipment and alternatives were list columns in v2; v4 moved them to join tables (see below). Ordered text (steps, mistakes, safety notes) belongs to one exercise and stays in columns. `ExerciseSeedTest` still checks every equipment ID and alternative ID against the real asset, so a bad edit fails the build before the foreign keys would reject it on a device.
-- Search and filters run in memory (`ExerciseSearch` in `:domain`) on `Dispatchers.Default`. A JVM test filters 5,000 exercises inside the 200 ms budget; the real catalogue has 70.
+- Search and filters run in memory (`ExerciseSearch` in `:domain`) on `Dispatchers.Default`. A JVM test filters 5,000 exercises inside the 200 ms budget; the real catalogue has 329.
 - "Can be done at" means every required piece of equipment is available at that location (bodyweight always is).
 - Exercise illustrations are a front/back muscle map drawn with Compose `Canvas` from one shared shape table, so they cost no image files.
 
@@ -146,12 +148,14 @@ Added in M6 (schema version 5, `AutoMigration(4, 5)`): `workout_session`, `worko
 - Summary counts only what was done: weight lifted is reps × weight for sets with a weight entered; bodyweight and timed sets are reported separately and never estimated. No calories.
 
 Added in M7 (no schema change; media never goes into Room):
-- Bundled illustrations: 10 VectorDrawables, one stick figure per movement pattern (`ill_*.xml`, about 1 KB each), reused by all 70 exercises as list thumbnails, the detail picture and the offline fallback. The muscle map (Canvas) stays alongside.
+- Bundled illustrations: 10 VectorDrawables, one figure per movement pattern (`ill_*.xml`, about 1 KB each), now only the last fallback, for exercises without a picture of their own. The muscle map (Canvas) stays alongside.
 - Media host: `BuildConfig.MEDIA_BASE_URL` from the Gradle property `fitbuddy.mediaBaseUrl`; empty by default, so the shipped app is fully offline and shows "illustrations only". Manifest paths are relative to it, so changing provider is a config change. Release builds allow HTTPS only (explicit `cleartextTrafficPermitted="false"`, which also covers API 26–27); debug builds additionally allow `localhost`, `127.0.0.1` and `10.0.2.2` for tests and development.
 - Versioned manifest at `<base>/manifest.json`: per exercise and media type a path, MIME type, size, version, SHA-256 and optional duration. `MediaRules.sanitize` drops unsafe paths (`..`, absolute, other hosts), wrong MIME types, oversized entries (3 MB animation, 8 MB video caps), bad checksums and duplicates, item by item. The last good manifest is kept on disk and stays in use if a refresh fails.
 - `ExerciseMediaManager`: the network is used only from `refreshManifest` and `download`, both triggered by a tap. Downloads stream into a `.part` file while hashing, are rejected if size or SHA-256 differ (file deleted, "damaged" shown), then moved into place. Animations live in the cache directory (50 MB), videos in files (100 MB, they are the user's downloads); each is LRU-evicted by last use. Cancelling a download deletes the partial file. The settings screen shows usage, removes single videos and clears everything.
-- Built-in animations (added after M7): every catalogue exercise has a looping stick-figure animation in `assets/exercise_animations.json` (about 30 KB in the APK), generated by `tools/animations/generate_animations.py`. The script holds a small 2D rig with two-bone IK, a few key poses per exercise and props (dumbbells, barbell plate, bench, bar, cables, machines), samples 12 frames per loop and can render PNG contact sheets for review. The app (`ExerciseAnimation.kt`) only interpolates frames and draws lines on a Canvas, advancing only while the screen is resumed and playing, and shows a still frame when the system "Remove animations" setting is on. A unit test checks every exercise has one, frames are consistent, joints stay in view and above the floor, and bones keep their length. Instrumented tests run with `testOptions.animationsDisabled` so the endless loop does not keep Compose busy.
-- Fallback order (spec 8.6, extended): downloaded animation if the device can decode it, then the built-in animation, then the still vector; video only after the user taps it; instructions always shown. Lists keep the static vector thumbnails.
+- Built-in animations (added after M7): EX001–EX070 each have a looping figure animation in `assets/exercise_animations.json` (about 30 KB in the APK), generated by `tools/animations/generate_animations.py`. The script holds a small 2D rig with two-bone IK, a few key poses per exercise and props (dumbbells, barbell plate, bench, bar, cables, machines), samples 12 frames per loop and can render PNG contact sheets for review. The app (`ExerciseAnimation.kt`) only interpolates frames and draws lines on a Canvas, advancing only while the screen is resumed and playing, and shows a still frame when the system "Remove animations" setting is on. The figure is drawn as a clothed body, not a stick figure. A unit test checks that every exercise has at least one of clip, drawing or animation, that frames are consistent, joints stay in view and above the floor, and bones keep their length. Instrumented tests run with `testOptions.animationsDisabled` so the endless loop does not keep Compose busy.
+- Fallback order (spec 8.6, extended): downloaded animation if the device can decode it, then the bundled clip, the bundled drawings, the animated figure, and last the still vector; downloaded video only after the user taps it; instructions always shown. Lists show the exercise's own thumbnail when it has one.
+- Bundled demonstrations (catalogue version 4): `assets/demos` holds 77 muted clips of a real person (512 px, about 6 s), 529 anatomical drawings and 295 thumbnails, listed in `index.json` and read by `BundledDemoRepository`. `tools/exercises` rebuilds them together with EX071 onwards of the catalogue; edit its tables, not the generated JSON. Clips use Android's software decoder first: they are small, and the emulator's hardware decoder fails after starting. If a clip still cannot play, the drawings or the figure take its place. Sources and licences (CC BY-SA 4.0): `docs/CREDITS.md`.
+- Equipment catalogue version 2 adds 16 items. On upgrade, a gym that had every version 1 item also gets the new ones, so its exercises are not filtered out.
 - Animated WebP: `ImageDecoder` on API 28+ (decoded on IO, frames capped at 720 px) behind `AnimatedImageLoader`; API 26–27 shows the vector. It plays only while the screen is resumed, with pause and replay, and is never used in lists.
 - Video: ExoPlayer created only when the user plays a downloaded clip, muted and looping, paused when the app leaves the foreground, released when the composable leaves. Decoder fallback is on. Container parse errors mean a damaged file (delete it); other playback errors mean this device cannot decode it (keep it, explain, fall back).
 - Android 17 local network protection blocks apps (not the shell) from private-range hosts such as the emulator's `10.0.2.2` without a local-network permission. A real CDN is public, so this only affects development: use `adb reverse tcp:8765 tcp:8765` with `-Pfitbuddy.mediaBaseUrl=http://127.0.0.1:8765`.
@@ -172,12 +176,21 @@ Key rules:
 - Schema exports go in `app/schemas/`. Since M3 every schema change bumps the version and ships with a migration (an `AutoMigration` where Room can derive it) and a `MigrationTestHelper` test.
 - Exercise media is **never** stored in Room, only the manifest metadata. Files live in the cache directory.
 
+## 3b. Backup, restore and sharing (M9)
+
+- **Backup file** (`data/backup/BackupFormat.kt`): versioned JSON (`format: "fitbuddy-backup"`, `formatVersion: 1`). It holds the profile with goals, units, locations with equipment, plans with days and targets, schedule, finished workouts with exercises and sets, personal records and measurements. Ids inside the file are references only; restore assigns new ones. Workouts in progress and cancelled workouts are left out. There are no custom exercises yet, so catalogue ids are used.
+- **Validation before anything changes** (`BackupCodec`): file size limit (50 MB backup, 512 KB shared workout), JSON and format marker, version (newer is refused with "update the app"), structure (missing fields or unknown enum values make it damaged), then integrity: unique ids, every reference resolves, exercises and equipment exist in this app's catalogue, and values follow the app's own rules (targets, measurement ranges, profile limits). Each problem maps to one plain-language message.
+- **Restore** (`BackupManager`) runs in one Room transaction, so a failure leaves the database unchanged; a test forces a foreign-key failure after the deletes to prove it. *Add to my data* (merge) skips duplicates: workouts with the same start time, plans with identical name, days and targets, measurements with the same type and time, and locations with the same type and name. It keeps the current profile, units and schedule entries. *Replace* deletes user data and restores the backup exactly, including units; it is refused while a workout is in progress.
+- **Files** go through the Storage Access Framework (`CreateDocument` / `OpenDocument`), so the user chooses the location: local storage, Drive, a USB stick. FitBuddy has no storage permission and uploads nothing.
+- **Shared workouts** (`format: "fitbuddy-workout"`) contain only the plan name, split, days, exercises, sets, rep ranges and rest. They never include target weights, location, schedule, history or profile. Sharing writes the file to `cache/shared/` and hands it to the Sharesheet through a `FileProvider` URI with a one-off read grant. Importing works from the Workouts tab (SAF) or by opening or sharing a `.json` file to FitBuddy (VIEW and SEND intent filters; the activity is `singleTask`). Exercises missing from this app's catalogue are left out, and the preview says so.
+
 ## 4. Performance and size strategy
 
 Startup
 - Nothing runs in `Application.onCreate`. The DI container, Room and DataStore are lazy, and Room opens its file on the first query.
 - The window background matches the theme, so there's no white flash and no splash work.
-- No network, media players or manifest refresh at startup. A Baseline Profile and Macrobenchmark come in M9.
+- No network, media players or manifest refresh at startup.
+- A Baseline Profile (M9), generated by the `:baselineprofile` module from startup and the main screens, ships in the app; `profileinstaller` applies it for installs outside Play. Macrobenchmarks in the same module measure cold and warm start, with and without the profile, and library scrolling. See `docs/RELEASE.md`.
 
 Runtime
 - Room suspend/Flow APIs keep the database off the main thread. Generation, serialization and backup use `Dispatchers.Default` / `IO`.
@@ -207,7 +220,10 @@ Size
 | kotlinx-coroutines-core (`:domain`) | `Flow` in repository contracts |
 | junit, coroutines-test, androidx test, compose ui-test | Tests only, not shipped |
 
-M4, M5 and M6 added no dependencies. Networking for media uses the platform `HttpURLConnection`, not OkHttp or Retrofit.
+| profileinstaller 1.4.1 (M9) | Applies the bundled Baseline Profile on installs that do not come through Play (sideloads, other stores). Small: its measured cost is in the checklist. |
+| benchmark-macro-junit4 1.5.0, baselineprofile Gradle plugin 1.5.0 (M9) | `:baselineprofile` test module only; nothing ships in the app. |
+
+M4, M5, M6 and M8 added no dependencies. Networking for media uses the platform `HttpURLConnection`, not OkHttp or Retrofit.
 
 Versions are pinned in `gradle/libs.versions.toml`: Gradle 9.9.3, AGP 9.5.3 (built-in Kotlin, so no `kotlin-android` plugin), Kotlin 2.4.21, KSP 2.3.14, Compose BOM 2026.11.01, Room 2.8.5, compileSdk 37.1 (Compose 1.13 requires it), targetSdk 37, minSdk 26. All are stable releases at least two weeks old when chosen (2026-12-16). Android Studio's bundled JDK is Java 25, which Gradle 8.x cannot run, so Gradle 9 is required. Take upgrades one milestone at a time and rebuild after each.
 
@@ -218,7 +234,7 @@ Versions are pinned in `gradle/libs.versions.toml`: Gradle 9.9.3, AGP 9.5.3 (bui
 3. English only for the MVP; all strings are already in `strings.xml`.
 4. Weights stored in kg; default display unit is kg, switchable to lb.
 5. Application ID `com.fitbuddy`. Change it before the first Play upload if that ID is taken.
-6. Release builds use the debug signing key until a release keystore is created (M9).
+6. Release builds are signed with the upload key from `keystore.properties` (gitignored). Without it they fall back to the debug key with a build warning, for local testing only (`docs/RELEASE.md`).
 7. Android auto-backup is disabled in favour of the explicit JSON backup.
 8. CDN provider undecided. The media base URL will be a build config value (M7).
 9. Reference device for performance targets: to be chosen by the owner (e.g. a recent mid-range Samsung A-series or Pixel "a" phone).

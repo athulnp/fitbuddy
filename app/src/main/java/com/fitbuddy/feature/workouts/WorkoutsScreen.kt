@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,13 +46,17 @@ import com.fitbuddy.domain.planner.WorkoutRules
 import com.fitbuddy.feature.planner.WorkoutsViewModel
 
 @Composable
-fun WorkoutsScreen(onOpenLibrary: () -> Unit, onOpenPlan: (Long) -> Unit) {
+fun WorkoutsScreen(onOpenLibrary: () -> Unit, onOpenPlan: (Long) -> Unit, onImport: (String) -> Unit) {
     val container = appContainer()
     val viewModel: WorkoutsViewModel = viewModel(
         factory = WorkoutsViewModel.factory(container.workoutPlanRepository, container.locationRepository),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showNewPlan by rememberSaveable { mutableStateOf(false) }
+    // Chat apps often label .json attachments as plain text or binary, so accept those too.
+    val openShared = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImport(uri.toString())
+    }
 
     FitBuddyScreen(
         title = stringResource(R.string.nav_workouts),
@@ -66,6 +73,10 @@ fun WorkoutsScreen(onOpenLibrary: () -> Unit, onOpenPlan: (Long) -> Unit) {
                     Icon(painterResource(R.drawable.ic_add), contentDescription = null)
                     Text(stringResource(R.string.plan_new))
                 }
+                OutlinedButton(
+                    onClick = { openShared.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("plan_import"),
+                ) { Text(stringResource(R.string.workouts_import)) }
             }
         }
         if (!state.isLoading && state.plans.isEmpty()) {

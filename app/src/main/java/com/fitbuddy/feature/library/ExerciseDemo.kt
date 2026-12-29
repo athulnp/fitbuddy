@@ -194,6 +194,8 @@ fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: Movement
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val bundled by produceState<ExerciseAnimation?>(null, exerciseId) { value = container.exerciseAnimations.animation(exerciseId) }
+    val realistic by produceState<BundledDemo?>(null, exerciseId) { value = container.bundledDemos.demo(exerciseId) }
+    var clipUnplayable by rememberSaveable(exerciseId) { mutableStateOf(false) }
     val animationFile = (state.animationState as? DownloadState.Ready)?.file
     val videoFile = (state.videoState as? DownloadState.Ready)?.file
 
@@ -202,18 +204,67 @@ fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: Movement
         Spacer(Modifier.height(Spacing.sm))
         val animation = state.animation
         val bundledAnimation = bundled
-        val primary = MediaFallback.primary(animationFile != null, state.animationSupported, bundledAnimation != null)
+        val demo = realistic
+        val primary = MediaFallback.primary(
+            animationCached = animationFile != null,
+            canPlayAnimation = state.animationSupported,
+            hasBundledAnimation = bundledAnimation != null,
+            hasBundledClip = demo?.clip == true && !clipUnplayable,
+            hasBundledDrawing = demo != null && demo.drawings > 0,
+        )
         if (state.videoRequested && videoFile != null && state.video != null) {
             VideoDemo(videoFile, onError = { corrupt -> if (corrupt) viewModel.onCorrupt(state.video!!) else viewModel.onVideoUnplayable() })
         } else if (primary == DemoSource.ANIMATED_WEBP && animationFile != null && animation != null) {
             AnimatedDemo(animationFile, container.animatedImageLoader, onCorrupt = { viewModel.onCorrupt(animation) })
+        } else if (primary == DemoSource.BUNDLED_CLIP) {
+            ClipDemo(exerciseId, exerciseName, onUnplayable = { clipUnplayable = true })
+            CreditNote(stringResource(R.string.demo_clip_credit))
+        } else if (primary == DemoSource.BUNDLED_DRAWING && demo != null) {
+            DrawingDemo(exerciseId, demo, exerciseName)
+            CreditNote(stringResource(R.string.demo_drawing_credit))
         } else if (primary == DemoSource.BUNDLED_ANIMATION && bundledAnimation != null) {
             BundledDemo(bundledAnimation, exerciseName)
         } else {
             ExerciseIllustration(pattern, Modifier.fillMaxWidth().height(160.dp).testTag("demo_vector"))
         }
         Spacer(Modifier.height(Spacing.sm))
-        DemoActions(state, viewModel, hasBundled = bundledAnimation != null)
+        DemoActions(state, viewModel, hasBundled = bundledAnimation != null || demo != null)
+    }
+}
+
+/** The licence asks for credit where the picture is shown; full details are under Profile, About. */
+@Composable
+private fun CreditNote(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("demo_credit"))
+}
+
+/** The best demonstration that ships with the app, for places without room for downloads, such as the workout screen. */
+@Composable
+internal fun BuiltInDemo(exerciseId: String, exerciseName: String, pattern: MovementPattern) {
+    val container = appContainer()
+    var clipUnplayable by rememberSaveable(exerciseId) { mutableStateOf(false) }
+    // Null until both lookups are done, so the wrong picture never flashes first.
+    val sources by produceState<Pair<BundledDemo?, ExerciseAnimation?>?>(null, exerciseId) {
+        value = container.bundledDemos.demo(exerciseId) to container.exerciseAnimations.animation(exerciseId)
+    }
+    val (demo, animation) = sources ?: return
+    val source = MediaFallback.primary(
+        animationCached = false,
+        canPlayAnimation = false,
+        hasBundledAnimation = animation != null,
+        hasBundledClip = demo?.clip == true && !clipUnplayable,
+        hasBundledDrawing = demo != null && demo.drawings > 0,
+    )
+    when {
+        source == DemoSource.BUNDLED_CLIP -> ClipDemo(exerciseId, exerciseName, onUnplayable = { clipUnplayable = true })
+        source == DemoSource.BUNDLED_DRAWING && demo != null -> DrawingDemo(exerciseId, demo, exerciseName)
+        source == DemoSource.BUNDLED_ANIMATION && animation != null -> ExerciseAnimationView(
+            animation = animation,
+            playing = rememberIsResumed(),
+            contentDescription = stringResource(R.string.demo_animation_description, exerciseName),
+            modifier = Modifier.fillMaxWidth().height(180.dp).testTag("how_to_animation"),
+        )
+        else -> ExerciseIllustration(pattern, Modifier.fillMaxWidth().height(120.dp))
     }
 }
 

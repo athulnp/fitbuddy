@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_ok">OK</string>
+
+    <!-- Backup and restore -->
+    <string name="backup_open">Back up or restore</string>
+    <string name="backup_export_title">Back up your data</string>
+    <string name="backup_export_body">Saves your profile, locations and equipment, plans, schedule, finished workouts, personal records and measurements to a file you choose, for example in Google Drive or Downloads. FitBuddy never uploads it anywhere itself.</string>
+    <string name="backup_export_action">Create backup file</string>
+    <string name="backup_exporting">Creating the backup…</string>
+    <string name="backup_export_done">Backup saved. Keep the file somewhere safe: anyone who has it can read your workout data.</string>
+    <string name="backup_export_failed">The backup couldn\'t be saved there. Try another location.</string>
+    <string name="backup_restore_title">Restore from a backup</string>
+    <string name="backup_restore_body">Pick a FitBuddy backup file. You\'ll see what it contains before anything changes.</string>
+    <string name="backup_restore_action">Choose backup file</string>
+    <string name="backup_reading">Checking the file…</string>
+    <string name="backup_restoring">Restoring…</string>
+    <string name="backup_preview_title">Backup from %1$s</string>
+    <string name="backup_preview_profile">Profile and settings</string>
+    <string name="backup_preview_nothing">This backup is empty.</string>
+    <string name="backup_merge_title">Add to my data</string>
+    <string name="backup_merge_body">Adds the plans, workouts and measurements you don\'t have yet. Your current profile, units and schedule stay as they are, and anything already on this phone is skipped.</string>
+    <string name="backup_replace_title">Replace my data</string>
+    <string name="backup_replace_body">Deletes FitBuddy\'s data on this phone and restores the backup exactly. Use this on a new phone.</string>
+    <string name="backup_replace_confirm_title">Replace all data?</string>
+    <string name="backup_replace_confirm_body">Your plans, schedule, workout history, records, measurements, locations and profile on this phone will be deleted and replaced with the backup. This can\'t be undone.</string>
+    <string name="backup_replace_confirm_action">Replace</string>
+    <string name="backup_done_title">Restore complete</string>
+    <string name="backup_done_profile">Profile restored</string>
+    <string name="backup_done_nothing">Everything in this backup was already on this phone.</string>
+    <string name="backup_done_plans">Plans: %1$d added, %2$d already here</string>
+    <string name="backup_done_workouts">Workouts: %1$d added, %2$d already here</string>
+    <string name="backup_done_measurements">Measurements: %1$d added, %2$d already here</string>
+    <string name="backup_done_locations">Locations added: %1$d</string>
+
+    <plurals name="backup_count_plans">
+        <item quantity="one">%d plan</item>
+        <item quantity="other">%d plans</item>
+    </plurals>
+    <plurals name="backup_count_workouts">
+        <item quantity="one">%d finished workout</item>
+        <item quantity="other">%d finished workouts</item>
+    </plurals>
+    <plurals name="backup_count_records">
+        <item quantity="one">%d personal record</item>
+        <item quantity="other">%d personal records</item>
+    </plurals>
+    <plurals name="backup_count_measurements">
+        <item quantity="one">%d measurement</item>
+        <item quantity="other">%d measurements</item>
+    </plurals>
+    <plurals name="backup_count_locations">
+        <item quantity="one">%d location</item>
+        <item quantity="other">%d locations</item>
+    </plurals>
+
+    <!-- Why a file cannot be used -->
+    <string name="file_problem_too_large">This file is too large to be a FitBuddy file.</string>
+    <string name="file_problem_unreadable">The file couldn\'t be opened. Check that it\'s still available and try again.</string>
+    <string name="file_problem_not_fitbuddy">This isn\'t a FitBuddy file.</string>
+    <string name="file_problem_shared_not_backup">This is a shared workout, not a backup. Import it from Workouts instead.</string>
+    <string name="file_problem_backup_not_shared">This is a full backup, not a shared workout. Restore it from Profile, Backup and restore.</string>
+    <string name="file_problem_newer">This file was made by a newer version of FitBuddy. Update the app, then try again.</string>
+    <string name="file_problem_damaged">The file is damaged or incomplete, so nothing was changed.</string>
+    <string name="file_problem_unknown_exercise">The file uses exercises this version of FitBuddy doesn\'t have. Update the app, then try again.</string>
+    <string name="file_problem_unknown_equipment">The file uses equipment this version of FitBuddy doesn\'t have. Update the app, then try again.</string>
+    <string name="file_problem_inconsistent">The file\'s contents don\'t fit together (it may have been edited or damaged), so nothing was changed.</string>
+    <string name="file_problem_no_known_exercises">None of the exercises in this workout are in your library. Update FitBuddy, then try again.</string>
+    <string name="backup_problem_active_workout">Finish or discard the workout in progress first, then replace your data.</string>
+    <string name="backup_problem_failed">Restoring failed and nothing was changed. Try again.</string>
+
+    <!-- Workout sharing -->
+    <string name="plan_share">Share workout</string>
+    <string name="share_failed">The workout couldn\'t be shared.</string>
+    <string name="workouts_import">Import a shared workout</string>
+    <string name="import_title">Shared workout</string>
+    <string name="import_loading">Reading the workout…</string>
+    <string name="import_privacy">Shared workouts never include target weights, schedules, history or personal details. Set your own weights after saving.</string>
+    <string name="import_name_taken">You already have a plan called %1$s. This one is saved as a separate plan.</string>
+    <string name="import_save">Save to my plans</string>
+    <string name="import_saving">Saving…</string>
+    <string name="import_save_failed">The workout couldn\'t be saved. Try again.</string>
+    <plurals name="import_unknown_exercises">
+        <item quantity="one">%d exercise isn\'t in your library and will be left out.</item>
+        <item quantity="other">%d exercises aren\'t in your library and will be left out.</item>
+    </plurals>
+</resources>

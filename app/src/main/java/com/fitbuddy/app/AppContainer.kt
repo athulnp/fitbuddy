@@ -14,6 +14,9 @@ import com.fitbuddy.core.media.ExerciseMediaManager
 import com.fitbuddy.core.media.HttpMediaDownloader
 import com.fitbuddy.core.media.PlatformAnimatedImageLoader
 import com.fitbuddy.core.notification.AndroidRestAlarm
+import com.fitbuddy.data.backup.BackupManager
+import com.fitbuddy.data.backup.DocumentFiles
+import com.fitbuddy.data.backup.WorkoutSharing
 import com.fitbuddy.data.repository.RoomExerciseRepository
 import com.fitbuddy.data.repository.RoomHistoryRepository
 import com.fitbuddy.data.repository.RoomLocationRepository
@@ -34,7 +37,10 @@ import com.fitbuddy.domain.repository.WorkoutPlanRepository
 import com.fitbuddy.domain.repository.WorkoutSessionRepository
 import com.fitbuddy.feature.library.ExerciseAnimationRepository
 import com.fitbuddy.feature.library.ExerciseAnimations
+import com.fitbuddy.feature.library.BundledDemoRepository
 import com.fitbuddy.feature.workout.RestAlarm
+import android.net.Uri
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Manual dependency injection. Everything is lazy so nothing is created at
@@ -103,9 +109,25 @@ class AppContainer(context: Context) {
         ExerciseAnimationRepository { appContext.assets.open(ExerciseAnimations.ASSET).bufferedReader().use { it.readText() } }
     }
 
+    val bundledDemos: BundledDemoRepository by lazy { BundledDemoRepository(appContext.assets) }
+
     val setupRepository: SetupRepository by lazy {
         RoomSetupRepository(database, catalogSeeder, userPreferencesRepository)
     }
+
+    val backupManager: BackupManager by lazy {
+        BackupManager(database, catalogSeeder, exerciseSeeder, userPreferencesRepository, BuildConfig.VERSION_NAME)
+    }
+
+    val workoutSharing: WorkoutSharing by lazy { WorkoutSharing(database, exerciseSeeder, workoutPlanRepository) }
+
+    val documentFiles: DocumentFiles by lazy { DocumentFiles(appContext.contentResolver) }
+
+    /**
+     * A shared workout opened from another app (a chat attachment, a file manager). The
+     * main screen shows its import preview once onboarding is done, then clears this.
+     */
+    val incomingSharedWorkout = MutableStateFlow<Uri?>(null)
 }
 
 @Composable

@@ -56,6 +56,10 @@ import com.fitbuddy.domain.model.WeightUnit
 import com.fitbuddy.domain.planner.TargetError
 import com.fitbuddy.domain.planner.WorkoutRules
 import com.fitbuddy.feature.library.ExerciseLibraryScreen
+import com.fitbuddy.feature.share.WorkoutShareSheet
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import android.widget.Toast
 import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------- Plan editor
@@ -77,6 +81,19 @@ fun PlanEditorScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val share: () -> Unit = {
+        scope.launch {
+            val file = container.workoutSharing.export(planId)
+            if (file == null) {
+                Toast.makeText(context, resources.getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
+            } else {
+                val uri = WorkoutShareSheet.prepare(context, file)
+                WorkoutShareSheet.open(context, uri, file.planName, resources.getString(R.string.plan_share))
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize().imePadding().testTag("screen_plan")) {
         FitBuddyTopBar(
@@ -84,6 +101,9 @@ fun PlanEditorScreen(
             onBack = onBack,
             actions = {
                 if (state.plan != null) {
+                    IconButton(onClick = share, modifier = Modifier.testTag("plan_share")) {
+                        Icon(painterResource(R.drawable.ic_share), stringResource(R.string.plan_share))
+                    }
                     IconButton(
                         onClick = { viewModel.duplicate({ resources.getString(R.string.plan_copy_name, it) }, onOpenPlan) },
                         modifier = Modifier.testTag("plan_duplicate"),

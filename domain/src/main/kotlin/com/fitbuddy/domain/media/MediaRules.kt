@@ -89,16 +89,25 @@ object MediaCachePolicy {
 }
 
 /** What the exercise screen shows before the user asks for anything. */
-enum class DemoSource { ANIMATED_WEBP, BUNDLED_ANIMATION, VECTOR }
+enum class DemoSource { ANIMATED_WEBP, BUNDLED_CLIP, BUNDLED_DRAWING, BUNDLED_ANIMATION, VECTOR }
 
 object MediaFallback {
     /**
-     * Spec hierarchy: a downloaded animation if the device can play it, then the bundled
-     * vector animation, then the still vector. Video is never chosen automatically; it
-     * plays only after the user taps it.
+     * Spec hierarchy: a downloaded animation if the device can play it, then what ships with
+     * the app, most realistic first: a clip of a person, anatomical drawings, the animated
+     * figure, the still vector. Downloaded video is never chosen automatically; it plays
+     * only after the user taps it.
      */
-    fun primary(animationCached: Boolean, canPlayAnimation: Boolean, hasBundledAnimation: Boolean = false): DemoSource = when {
+    fun primary(
+        animationCached: Boolean,
+        canPlayAnimation: Boolean,
+        hasBundledAnimation: Boolean = false,
+        hasBundledClip: Boolean = false,
+        hasBundledDrawing: Boolean = false,
+    ): DemoSource = when {
         animationCached && canPlayAnimation -> DemoSource.ANIMATED_WEBP
+        hasBundledClip -> DemoSource.BUNDLED_CLIP
+        hasBundledDrawing -> DemoSource.BUNDLED_DRAWING
         hasBundledAnimation -> DemoSource.BUNDLED_ANIMATION
         else -> DemoSource.VECTOR
     }

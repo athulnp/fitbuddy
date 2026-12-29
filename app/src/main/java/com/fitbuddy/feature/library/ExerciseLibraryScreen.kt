@@ -186,8 +186,8 @@ private fun FilterTitle(text: String) {
 private fun ExerciseRow(exercise: Exercise, equipmentNames: Map<String, String>, onClick: () -> Unit) {
     FitBuddyCard(Modifier.clickable(onClick = onClick).testTag("exercise_${exercise.id}")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Static vector only: lists never load or animate remote media.
-            ExerciseIllustration(exercise.movementPattern, Modifier.width(72.dp).height(48.dp))
+            // Small bundled pictures only: lists never load remote media or animate.
+            ExerciseThumbnail(exercise, Modifier.width(72.dp).height(64.dp))
             Spacer(Modifier.width(Spacing.md))
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium)

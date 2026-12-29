@@ -159,6 +159,14 @@ Legend: [x] done and verified · [~] written but not yet verified · [ ] not sta
   - Records are not recalculated if past data changes (finished workouts cannot be edited today, so this cannot happen yet).
   - Charts show the last 30 measurements; there is no zoom or date-range filter.
   - Workouts finished before this update have no stored records (none exist outside tests).
+## Follow-up — More exercises and realistic demonstrations (verified 2026-12-29)
+- [x] Catalogue 70 → 329 exercises (EX071–EX329 added, EX001–EX070 unchanged); 16 new equipment items
+- [x] 77 exercises with a video of a real person; 295 with video or drawings; the other 34 use the animated figure, redrawn as a clothed body
+- [x] Own thumbnails in the library, credit under each demonstration, "Exercise credits" in Profile
+- [x] Unit tests pass; instrumented tests on API 37 emulator: 78/78
+- [x] Release APK 20.9 MB (most of it the clips and drawings)
+- Known gaps: not coach-reviewed; no real footage for 34 exercises; clips not yet checked on a physical phone.
+
 ## Milestone 9 — Backup and release
 
 ## Measurements log

@@ -80,14 +80,16 @@ class ExerciseMediaTest {
         composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun openSquat() {
+    private fun openSquat() = open("EX034", "bodyweight squat")
+
+    private fun open(id: String, search: String) {
         composeRule.setContent { FitBuddyTheme { FitBuddyApp() } }
         composeRule.onNodeWithTag("nav_workouts").performClick()
         composeRule.onNodeWithTag("workouts_library").performClick()
         waitFor(hasTestTag("library_search"))
-        composeRule.onNodeWithTag("library_search").performTextInput("bodyweight squat")
-        waitFor(hasTestTag("exercise_EX034"))
-        composeRule.onNodeWithTag("exercise_EX034").performClick()
+        composeRule.onNodeWithTag("library_search").performTextInput(search)
+        waitFor(hasTestTag("exercise_$id"))
+        composeRule.onNodeWithTag("exercise_$id").performClick()
         waitFor(hasTestTag("demo_card"))
     }
 
@@ -114,7 +116,8 @@ class ExerciseMediaTest {
     fun animationDownloadsOnRequestAndADamagedVideoFallsBack() {
         openSquat()
         // The built-in animation shows straight away; nothing is fetched until the user asks.
-        composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
+        // Wait out the screen transition and the animation file load before checking.
+        composeRule.waitUntil(10_000) { runCatching { composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed() }.isSuccess }
         assertEquals(listOf("/manifest.json"), server.requests.toList())
 
         composeRule.onNodeWithTag("demo_animation_download").performClick()
@@ -124,8 +127,10 @@ class ExerciseMediaTest {
         composeRule.onNodeWithTag("exercise_content").performScrollToNode(hasTestTag("demo_video"))
         composeRule.onNodeWithTag("demo_video").performClick()
         waitFor(hasTestTag("demo_video_error"))
-        // Still the demonstration shown (it may be scrolled just above the viewport).
-        composeRule.onNodeWithTag("demo_animation").assertExists()
+        // The downloaded animation is still the demonstration shown. Scroll back to it: once it
+        // is off screen the lazy list may no longer compose it.
+        composeRule.onNodeWithTag("exercise_content").performScrollToNode(hasTestTag("demo_card"))
+        waitFor(hasTestTag("demo_animation")) // It is decoded again after scrolling back.
         val usage = runBlocking { media.usage() }
         assertEquals("the damaged video is deleted", 0L, usage.videoBytes)
     }
@@ -148,6 +153,22 @@ class ExerciseMediaTest {
         // Every exercise has a built-in animation, so there is no "not set up" note to show.
         composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
         assertEquals(0, composeRule.onAllNodes(hasTestTag("demo_not_configured")).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun aClipOfARealPersonPlaysWithItsCredit() {
+        open("EX004", "barbell bench press")
+        // Not just the player: a picture must have been drawn. An unplayable clip would fall back to drawings.
+        waitFor(SemanticsMatcher.expectValue(ClipShowing, true))
+        composeRule.onNodeWithTag("demo_credit").assertExists()
+    }
+
+    @Test
+    fun drawingsShowWhenThereIsNoClip() {
+        open("EX007", "cable chest fly")
+        waitFor(hasTestTag("demo_drawing"))
+        composeRule.onNodeWithTag("demo_credit").assertExists()
+        assertEquals(0, composeRule.onAllNodes(hasTestTag("demo_clip")).fetchSemanticsNodes().size)
     }
 
     @Test

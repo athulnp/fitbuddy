@@ -43,7 +43,7 @@ object ExerciseSeed {
      * Must match `version` in the asset (a unit test checks). Kept in code so an
      * already-seeded database is recognised without reading the file.
      */
-    const val VERSION = 3
+    const val VERSION = 4
 
     private val json = Json { ignoreUnknownKeys = true }
 

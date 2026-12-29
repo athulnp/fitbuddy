@@ -15,7 +15,7 @@ data class ExerciseFilter(
 )
 
 /**
- * In-memory search. The catalogue is around a hundred rows, so filtering a list
+ * In-memory search. The catalogue is a few hundred rows, so filtering a list
  * takes well under a millisecond and needs no SQL per filter combination.
  */
 object ExerciseSearch {
