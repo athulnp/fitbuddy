@@ -13,6 +13,11 @@
     <string name="library_filter_muscle">Main muscle</string>
     <string name="library_filter_equipment">Uses equipment</string>
     <string name="library_filter_difficulty">Difficulty</string>
+    <string name="library_filter_video">Video</string>
+    <plurals name="library_show_without_video">
+        <item quantity="one">Show %1$d more without a video</item>
+        <item quantity="other">Show %1$d more without a video</item>
+    </plurals>
     <plurals name="library_result_count">
         <item quantity="one">%1$d exercise</item>
         <item quantity="other">%1$d exercises</item>

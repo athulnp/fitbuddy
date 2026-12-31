@@ -39,7 +39,8 @@ class ExerciseLibraryViewModelTest {
     private val locations = FakeLocationRepository().apply {
         this.locations.value = listOf(WorkoutLocation(7, LocationType.HOME, "Home", setOf("dumbbells")))
     }
-    private val viewModel by lazy { ExerciseLibraryViewModel(exercises, locations) }
+    private val viewModel by lazy { ExerciseLibraryViewModel(exercises, locations, { videoIds }) }
+    private var videoIds = setOf("EX1", "EX2", "EX3")
 
     private fun runWithState(block: suspend () -> Unit) = runTest {
         val collector = backgroundScope.launch { viewModel.uiState.collect {} }
@@ -72,6 +73,19 @@ class ExerciseLibraryViewModelTest {
 
         viewModel.clearFilters()
         assertEquals(listOf("EX1", "EX2", "EX3"), viewModel.uiState.first { it.filters.activeCount == 0 }.results.map { it.id })
+    }
+
+    @Test
+    fun `shows exercises with video first and the others on request`() = runWithState {
+        videoIds = setOf("EX2")
+        val first = viewModel.uiState.first { !it.isLoading }
+        assertEquals(listOf("EX2"), first.results.map { it.id })
+        assertEquals(2, first.hiddenWithoutVideo)
+
+        viewModel.toggleVideoOnly()
+        val all = viewModel.uiState.first { !it.filters.videoOnly }
+        assertEquals(listOf("EX2", "EX1", "EX3"), all.results.map { it.id })
+        assertEquals(0, all.hiddenWithoutVideo)
     }
 
     @Test

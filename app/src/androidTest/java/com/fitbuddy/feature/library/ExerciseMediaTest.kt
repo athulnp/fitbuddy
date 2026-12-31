@@ -18,9 +18,11 @@ import com.fitbuddy.core.media.HttpMediaDownloader
 import com.fitbuddy.core.media.HttpStatusException
 import com.fitbuddy.core.media.ManifestState
 import com.fitbuddy.core.media.TooLargeException
+import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.testing.TestAppState
 import com.fitbuddy.testing.TestHttpServer
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -51,17 +53,27 @@ class ExerciseMediaTest {
     /** Not a playable MP4: checksum matches, but the player rejects it, which must fall back cleanly. */
     private val brokenVideo = ByteArray(2_000) { (it % 251).toByte() }
 
+    // Chosen from the catalogue: which exercises have a clip changes as more are made.
+    private val plain by lazy { exercise { it == null } }
+    private val drawn by lazy { exercise { it != null && !it.clip && it.drawings > 0 } }
+
+    private fun exercise(matching: (BundledDemo?) -> Boolean): Exercise = runBlocking {
+        val container = TestAppState.container
+        container.exerciseRepository.observeExercises().first { it.isNotEmpty() }.sortedBy { it.id }
+            .first { matching(container.bundledDemos.demo(it.id)) }
+    }
+
     @Before
     fun setUp() {
         TestAppState.reset(onboardingCompleted = true)
         server.files["/manifest.json"] = """
-            {"version": 1, "exercises": [{"exerciseId": "EX034", "media": [
-              {"type": "ANIMATED_WEBP", "path": "ex/squat.webp", "mimeType": "image/webp", "sizeBytes": ${webp.size}, "version": 1, "sha256": "${TestHttpServer.sha256(webp)}"},
-              {"type": "VIDEO", "path": "ex/squat.mp4", "mimeType": "video/mp4", "sizeBytes": ${brokenVideo.size}, "version": 1, "sha256": "${TestHttpServer.sha256(brokenVideo)}"}
+            {"version": 1, "exercises": [{"exerciseId": "${plain.id}", "media": [
+              {"type": "ANIMATED_WEBP", "path": "ex/demo.webp", "mimeType": "image/webp", "sizeBytes": ${webp.size}, "version": 1, "sha256": "${TestHttpServer.sha256(webp)}"},
+              {"type": "VIDEO", "path": "ex/demo.mp4", "mimeType": "video/mp4", "sizeBytes": ${brokenVideo.size}, "version": 1, "sha256": "${TestHttpServer.sha256(brokenVideo)}"}
             ]}]}
         """.trimIndent().toByteArray()
-        server.files["/ex/squat.webp"] = webp
-        server.files["/ex/squat.mp4"] = brokenVideo
+        server.files["/ex/demo.webp"] = webp
+        server.files["/ex/demo.mp4"] = brokenVideo
         TestAppState.container.mediaBaseUrlOverride = server.baseUrl
         runBlocking {
             media.clearAll()
@@ -80,13 +92,14 @@ class ExerciseMediaTest {
         composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun openSquat() = open("EX034", "bodyweight squat")
+    private fun openPlain() = open(plain.id, plain.name)
 
     private fun open(id: String, search: String) {
         composeRule.setContent { FitBuddyTheme { FitBuddyApp() } }
         composeRule.onNodeWithTag("nav_workouts").performClick()
         composeRule.onNodeWithTag("workouts_library").performClick()
         waitFor(hasTestTag("library_search"))
+        composeRule.onNodeWithTag("filter_video").performClick() // Show exercises without a video too.
         composeRule.onNodeWithTag("library_search").performTextInput(search)
         waitFor(hasTestTag("exercise_$id"))
         composeRule.onNodeWithTag("exercise_$id").performClick()
@@ -97,7 +110,7 @@ class ExerciseMediaTest {
     fun downloaderStreamsFilesAndReportsMissingAndOversizedOnes() = runBlocking {
         val downloader = HttpMediaDownloader()
         val out = ByteArrayOutputStream()
-        downloader.download("${server.baseUrl}/ex/squat.webp", out, maxBytes = 1_000_000) {}
+        downloader.download("${server.baseUrl}/ex/demo.webp", out, maxBytes = 1_000_000) {}
         assertEquals(webp.toList(), out.toByteArray().toList())
         try {
             downloader.download("${server.baseUrl}/missing.webp", ByteArrayOutputStream(), 1_000_000) {}
@@ -106,7 +119,7 @@ class ExerciseMediaTest {
             assertEquals(404, expected.code)
         }
         try {
-            downloader.download("${server.baseUrl}/ex/squat.mp4", ByteArrayOutputStream(), maxBytes = 100) {}
+            downloader.download("${server.baseUrl}/ex/demo.mp4", ByteArrayOutputStream(), maxBytes = 100) {}
             fail("expected size limit")
         } catch (expected: TooLargeException) {
         }
@@ -114,7 +127,7 @@ class ExerciseMediaTest {
 
     @Test
     fun animationDownloadsOnRequestAndADamagedVideoFallsBack() {
-        openSquat()
+        openPlain()
         // The built-in animation shows straight away; nothing is fetched until the user asks.
         // Wait out the screen transition and the animation file load before checking.
         composeRule.waitUntil(10_000) { runCatching { composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed() }.isSuccess }
@@ -122,7 +135,7 @@ class ExerciseMediaTest {
 
         composeRule.onNodeWithTag("demo_animation_download").performClick()
         waitFor(hasTestTag("demo_animation"))
-        assertTrue("/ex/squat.webp" in server.requests)
+        assertTrue("/ex/demo.webp" in server.requests)
 
         composeRule.onNodeWithTag("exercise_content").performScrollToNode(hasTestTag("demo_video"))
         composeRule.onNodeWithTag("demo_video").performClick()
@@ -138,7 +151,7 @@ class ExerciseMediaTest {
     @Test
     fun offlineDownloadsFailWithoutLosingTheBuiltInAnimation() {
         server.close()
-        openSquat()
+        openPlain()
         composeRule.onNodeWithTag("demo_animation_download").performClick()
         waitFor(hasTestTag("demo_animation_download_error"))
         composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
@@ -149,8 +162,8 @@ class ExerciseMediaTest {
     fun withoutAMediaSourceTheBuiltInAnimationIsShown() {
         TestAppState.container.mediaBaseUrlOverride = null
         runBlocking { assertEquals(ManifestState.NotConfigured, media.refreshManifest()) }
-        openSquat()
-        // Every exercise has a built-in animation, so there is no "not set up" note to show.
+        openPlain()
+        // The exercise has a built-in animation, so there is no "not set up" note to show.
         composeRule.onNodeWithTag("demo_bundled").assertIsDisplayed()
         assertEquals(0, composeRule.onAllNodes(hasTestTag("demo_not_configured")).fetchSemanticsNodes().size)
     }
@@ -165,7 +178,7 @@ class ExerciseMediaTest {
 
     @Test
     fun drawingsShowWhenThereIsNoClip() {
-        open("EX007", "cable chest fly")
+        open(drawn.id, drawn.name)
         waitFor(hasTestTag("demo_drawing"))
         composeRule.onNodeWithTag("demo_credit").assertExists()
         assertEquals(0, composeRule.onAllNodes(hasTestTag("demo_clip")).fetchSemanticsNodes().size)

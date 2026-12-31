@@ -39,21 +39,29 @@ fun <T> ChipGroup(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         options.forEach { option ->
-            val selected = isSelected(option)
-            FilterChip(
-                selected = selected,
+            ToggleChip(
+                label = label(option),
+                selected = isSelected(option),
                 onClick = { onToggle(option) },
-                label = { Text(label(option)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-                modifier = Modifier
-                    .heightIn(min = TouchTarget.minimum)
-                    .then(if (testTagPrefix != null) Modifier.testTag("$testTagPrefix$option") else Modifier),
+                modifier = if (testTagPrefix != null) Modifier.testTag("$testTagPrefix$option") else Modifier,
             )
         }
     }
+}
+
+/** One chip that is on or off. */
+@Composable
+fun ToggleChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        modifier = modifier.heightIn(min = TouchTarget.minimum),
+    )
 }
 
 /** Large card-style option with a description, for single or multiple choice. */

@@ -218,7 +218,9 @@ fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: Movement
             AnimatedDemo(animationFile, container.animatedImageLoader, onCorrupt = { viewModel.onCorrupt(animation) })
         } else if (primary == DemoSource.BUNDLED_CLIP) {
             ClipDemo(exerciseId, exerciseName, onUnplayable = { clipUnplayable = true })
-            CreditNote(stringResource(R.string.demo_clip_credit))
+            CreditNote(
+                demo?.clipCredit?.let { stringResource(R.string.demo_clip_credit_other, it) } ?: stringResource(R.string.demo_clip_credit),
+            )
         } else if (primary == DemoSource.BUNDLED_DRAWING && demo != null) {
             DrawingDemo(exerciseId, demo, exerciseName)
             CreditNote(stringResource(R.string.demo_drawing_credit))

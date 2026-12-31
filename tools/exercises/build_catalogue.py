@@ -16,10 +16,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import imageio_ffmpeg
 import numpy as np
 from PIL import Image
+
+import add_animations
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "..", "app", "src", "main", "assets")
@@ -322,7 +325,12 @@ def main():
     with open(os.path.join(everkinetic, "ex.json"), encoding="utf-8") as file:
         source = {e["id"]: e for e in json.load(file)}
     exercises = write_catalogue(source)
-    write_demos(source, os.path.join(everkinetic, "img"), clips, exercises)
+    with tempfile.TemporaryDirectory() as kept:  # Our own animations exist only in the app: put them back afterwards.
+        own = {i: os.path.join(kept, i + ".mp4") for i in add_animations.done()}
+        for exercise_id, copy in own.items():
+            shutil.copyfile(os.path.join(DEMOS, "clips", exercise_id + ".mp4"), copy)
+        write_demos(source, os.path.join(everkinetic, "img"), clips, exercises)
+        add_animations.add(own)
     for folder in ("clips", "drawings", "thumbs"):
         path = os.path.join(DEMOS, folder)
         print(folder, len(os.listdir(path)), sum(os.path.getsize(os.path.join(path, f)) for f in os.listdir(path)) // 1000, "KB")

@@ -40,6 +40,7 @@ import com.fitbuddy.core.designsystem.component.ChipGroup
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
 import com.fitbuddy.core.designsystem.component.FitBuddyTopBar
 import com.fitbuddy.core.designsystem.component.SectionTitle
+import com.fitbuddy.core.designsystem.component.ToggleChip
 import com.fitbuddy.core.designsystem.component.labelRes
 import com.fitbuddy.core.designsystem.theme.Spacing
 import com.fitbuddy.domain.model.Difficulty
@@ -55,7 +56,9 @@ fun ExerciseLibraryScreen(
 ) {
     val container = appContainer()
     val viewModel: ExerciseLibraryViewModel = viewModel(
-        factory = ExerciseLibraryViewModel.factory(container.exerciseRepository, container.locationRepository, initialLocationId),
+        factory = ExerciseLibraryViewModel.factory(
+            container.exerciseRepository, container.locationRepository, container.bundledDemos::clipIds, initialLocationId,
+        ),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
@@ -94,6 +97,12 @@ fun ExerciseLibraryScreen(
                             },
                         )
                     }
+                    ToggleChip(
+                        label = stringResource(R.string.library_filter_video),
+                        selected = state.filters.videoOnly,
+                        onClick = viewModel::toggleVideoOnly,
+                        modifier = Modifier.testTag("filter_video"),
+                    )
                     Spacer(Modifier.weight(1f))
                     if (!state.isLoading) {
                         Text(
@@ -127,6 +136,13 @@ fun ExerciseLibraryScreen(
                 }
                 else -> items(state.results, key = { it.id }) { exercise ->
                     ExerciseRow(exercise, state.equipmentNames) { onOpenExercise(exercise.id) }
+                }
+            }
+            if (state.hiddenWithoutVideo > 0) {
+                item(key = "without_video") {
+                    TextButton(onClick = viewModel::toggleVideoOnly, modifier = Modifier.testTag("library_show_all")) {
+                        Text(pluralStringResource(R.plurals.library_show_without_video, state.hiddenWithoutVideo, state.hiddenWithoutVideo))
+                    }
                 }
             }
         }

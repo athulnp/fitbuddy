@@ -33,6 +33,8 @@ class ExerciseLibraryTest {
 
     private val exercises by lazy { runBlocking { TestAppState.container.exerciseRepository.observeExercises().first() } }
 
+    private val withVideo by lazy { runBlocking { TestAppState.container.bundledDemos.clipIds().size } }
+
     @Before
     fun setUp() {
         TestAppState.reset(onboardingCompleted = true)
@@ -50,6 +52,8 @@ class ExerciseLibraryTest {
     private fun openLibraryFromWorkouts() {
         composeRule.onNodeWithTag("nav_workouts").performClick()
         composeRule.onNodeWithTag("workouts_library").performClick()
+        waitForCount(withVideo)
+        composeRule.onNodeWithTag("filter_video").performClick() // On at first; these tests need every exercise.
         waitForCount(exercises.size)
     }
 
@@ -103,6 +107,21 @@ class ExerciseLibraryTest {
 
         waitForCount(bodyweightCount)
         composeRule.onNodeWithTag("library_filters").assertTextEquals("Hide filters")
+    }
+
+    @Test
+    fun theVideoFilterIsOnAtFirstAndTellsWhatItHides() {
+        openLibraryFromWorkouts()
+        composeRule.onNodeWithTag("filter_video").performClick()
+        waitForCount(withVideo)
+
+        // Incline cable work is only partly on video, and this one is a drawing.
+        composeRule.onNodeWithTag("library_search").performTextInput("incline cable pushdown")
+        waitForCount(0)
+        waitForTag("library_show_all")
+        composeRule.onNodeWithTag("library_show_all").performClick()
+        waitForCount(1)
+        composeRule.onNodeWithTag("exercise_EX185").assertIsDisplayed()
     }
 
     @Test

@@ -65,13 +65,15 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * The realistic demonstrations shipped for one exercise: a short clip of a person doing
- * it, and/or anatomical drawings of its positions. Built by `tools/exercises`; sources
+ * The realistic demonstrations shipped for one exercise: a short clip of a person
+ * (filmed or 3D animated), and/or anatomical drawings of its positions. Built by `tools/exercises`; sources
  * and licences are in `docs/CREDITS.md`.
  */
 @Serializable
 data class BundledDemo(
     val clip: Boolean = false,
+    /** Author, source and licence of the clip, when it is not from wger like most. */
+    val clipCredit: String? = null,
     /** Number of drawings, in the order of the movement. */
     val drawings: Int = 0,
     /** The thumbnail is a photo; otherwise it is ink that takes the theme's colour. */
@@ -95,11 +97,16 @@ class BundledDemoRepository(private val assets: AssetManager) {
     private var index: Map<String, BundledDemo>? = null
     private val thumbs = LruCache<String, ImageBitmap>(MAX_THUMBS)
 
-    suspend fun demo(exerciseId: String): BundledDemo? = mutex.withLock {
+    suspend fun demo(exerciseId: String): BundledDemo? = index()[exerciseId]
+
+    /** Exercises demonstrated on video. */
+    suspend fun clipIds(): Set<String> = index().filterValues { it.clip }.keys
+
+    private suspend fun index(): Map<String, BundledDemo> = mutex.withLock {
         index ?: withContext(Dispatchers.IO) {
             BundledDemos.parse(assets.open(BundledDemos.INDEX).bufferedReader().use { it.readText() })
         }.also { index = it }
-    }[exerciseId]
+    }
 
     suspend fun drawings(exerciseId: String, count: Int): List<ImageBitmap> =
         List(count) { decode(BundledDemos.drawingPath(exerciseId, it)) }.filterNotNull()

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -32,6 +33,8 @@ data class LibraryFilters(
     val equipmentIds: Set<String> = emptySet(),
     val difficulties: Set<Difficulty> = emptySet(),
     val locationId: Long? = null,
+    /** Only exercises shown by a real person. On at first, so demonstrations look alike; has its own chip, so not counted. */
+    val videoOnly: Boolean = true,
 ) {
     val activeCount: Int
         get() = listOf(muscles.isNotEmpty(), equipmentIds.isNotEmpty(), difficulties.isNotEmpty(), locationId != null)
@@ -41,7 +44,10 @@ data class LibraryFilters(
 data class ExerciseLibraryUiState(
     val isLoading: Boolean = true,
     val filters: LibraryFilters = LibraryFilters(),
+    /** With video first, then the rest, each in catalogue order. */
     val results: List<Exercise> = emptyList(),
+    /** How many more exercises match when those without a video are shown too. */
+    val hiddenWithoutVideo: Int = 0,
     val locations: List<WorkoutLocation> = emptyList(),
     /** Only equipment that some exercise actually uses, in catalogue order. */
     val equipmentOptions: List<Equipment> = emptyList(),
@@ -51,6 +57,7 @@ data class ExerciseLibraryUiState(
 class ExerciseLibraryViewModel(
     exerciseRepository: ExerciseRepository,
     locationRepository: LocationRepository,
+    videoIds: suspend () -> Set<String>,
     initialLocationId: Long? = null,
 ) : ViewModel() {
 
@@ -61,22 +68,25 @@ class ExerciseLibraryViewModel(
     private val filters = MutableStateFlow(LibraryFilters(locationId = initialLocationId))
 
     val uiState: StateFlow<ExerciseLibraryUiState> = combine(
-        exerciseRepository.observeExercises(),
+        exerciseRepository.observeExercises().map { it to videoIds() },
         locationRepository.observeLocations(),
         locationRepository.observeEquipmentCatalog(),
         filters,
         snapshotFlow { query },
-    ) { exercises, locations, catalog, filters, query ->
+    ) { (exercises, withVideo), locations, catalog, filters, query ->
         // A deleted location simply stops filtering.
         val location = locations.find { it.id == filters.locationId }
         val used = exercises.flatMapTo(mutableSetOf()) { it.equipmentOrBodyweight }
+        val matching = ExerciseSearch.filter(
+            exercises,
+            ExerciseFilter(query, filters.muscles, filters.equipmentIds, filters.difficulties, location),
+        )
+        val (video, other) = matching.partition { it.id in withVideo }
         ExerciseLibraryUiState(
             isLoading = false,
             filters = filters.copy(locationId = location?.id),
-            results = ExerciseSearch.filter(
-                exercises,
-                ExerciseFilter(query, filters.muscles, filters.equipmentIds, filters.difficulties, location),
-            ),
+            results = if (filters.videoOnly) video else video + other,
+            hiddenWithoutVideo = if (filters.videoOnly) other.size else 0,
             locations = locations,
             equipmentOptions = catalog.filter { it.id in used },
             equipmentNames = catalog.associate { it.id to it.name },
@@ -100,8 +110,11 @@ class ExerciseLibraryViewModel(
     fun toggleLocation(id: Long) =
         filters.update { it.copy(locationId = if (it.locationId == id) null else id) }
 
+    fun toggleVideoOnly() = filters.update { it.copy(videoOnly = !it.videoOnly) }
+
+    /** Shows the whole catalogue, exercises without a video included. */
     fun clearFilters() {
-        filters.value = LibraryFilters()
+        filters.value = LibraryFilters(videoOnly = false)
         query = ""
     }
 
@@ -113,7 +126,8 @@ class ExerciseLibraryViewModel(
         fun factory(
             exerciseRepository: ExerciseRepository,
             locationRepository: LocationRepository,
+            videoIds: suspend () -> Set<String>,
             initialLocationId: Long? = null,
-        ) = viewModelFactory { initializer { ExerciseLibraryViewModel(exerciseRepository, locationRepository, initialLocationId) } }
+        ) = viewModelFactory { initializer { ExerciseLibraryViewModel(exerciseRepository, locationRepository, videoIds, initialLocationId) } }
     }
 }
