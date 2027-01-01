@@ -25,7 +25,7 @@ INDEX = os.path.join(DEMOS, "index.json")
 DONE = os.path.join(HERE, "animations.txt")
 CREDIT = "FitBuddy (3D animation)"
 THUMB_SIZE = (216, 192)  # The shape of the picture in lists.
-THUMB_FRAMES = {"EX040": 20, "EX313": 20}  # Clips that run forwards only: the frame to take the list picture from.
+THUMB_FRAMES = {"EX040": 20, "EX062": 24, "EX178": 41, "EX264": 26, "EX313": 20}  # Clips that run forwards only: the frame to take the list picture from.
 
 
 def done():
@@ -35,8 +35,13 @@ def done():
         return file.read().split()
 
 
+def lighter(line):
+    """The lighter end of an edge row or column: the backdrop is light, and a dark machine may stand at the other end."""
+    return max(line[0], line[-1], key=lambda colour: colour.sum())
+
+
 def is_backdrop(line, corner):
-    """Which pixels of an edge row or column show the plain backdrop: close in colour to its corner of the picture."""
+    """Which pixels of an edge row or column show the plain backdrop: close in colour to a corner of the picture that shows it."""
     return np.abs(line - corner).max(1) < 24
 
 
@@ -69,16 +74,20 @@ def thumb(clip, path):
     left, right = np.flatnonzero(edges.sum(0) > 1)[[0, -1]]
     ratio = THUMB_SIZE[0] / THUMB_SIZE[1]
     width = max(right - left, (bottom - top) * ratio) * 1.1
+    if right - left <= image.shape[1] < width and (bottom - top) * ratio <= image.shape[1]:
+        width = image.shape[1]  # No margin beyond the sides of the clip.
     height = width / ratio
     x, y = round((left + right - width) / 2), round((top + bottom - height) / 2)
-    if height > image.shape[0] and is_backdrop(image[-1], image[-1, 0]).mean() < 0.8:
+    if width <= image.shape[1]:
+        x = min(max(x, 0), int(image.shape[1] - width))
+    if height > image.shape[0] and is_backdrop(image[-1], lighter(image[-1])).mean() < 0.8:
         y = round(image.shape[0] - height)  # A mat reaches the lower edge: keep it there instead of cutting it off mid-picture.
     pad = max(0, -x, -y, round(x + width) - image.shape[1], round(y + height) - image.shape[0]) + 1
     inner = image
     image = np.pad(image, ((pad, pad), (pad, pad), (0, 0)))
-    image[:pad, pad:-pad], image[-pad:, pad:-pad] = backdrop(inner[0], inner[0, 0]), backdrop(inner[-1], inner[-1, 0])
+    image[:pad, pad:-pad], image[-pad:, pad:-pad] = backdrop(inner[0], lighter(inner[0])), backdrop(inner[-1], lighter(inner[-1]))
     left_edge, right_edge = image[:, pad].copy(), image[:, -pad - 1].copy()
-    image[:, :pad], image[:, -pad:] = backdrop(left_edge, inner[0, 0])[:, None], backdrop(right_edge, inner[0, -1])[:, None]
+    image[:, :pad], image[:, -pad:] = backdrop(left_edge, lighter(left_edge))[:, None], backdrop(right_edge, lighter(right_edge))[:, None]
     image[pad:-pad, pad:-pad] = inner
     image = image.astype(np.uint8)
     box = (x + pad, y + pad, round(x + width) + pad, round(y + height) + pad)

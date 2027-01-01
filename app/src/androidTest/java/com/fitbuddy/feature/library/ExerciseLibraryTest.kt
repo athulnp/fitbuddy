@@ -33,7 +33,9 @@ class ExerciseLibraryTest {
 
     private val exercises by lazy { runBlocking { TestAppState.container.exerciseRepository.observeExercises().first() } }
 
-    private val withVideo by lazy { runBlocking { TestAppState.container.bundledDemos.clipIds().size } }
+    private val clipIds by lazy { runBlocking { TestAppState.container.bundledDemos.clipIds() } }
+
+    private val withVideo by lazy { clipIds.size }
 
     @Before
     fun setUp() {
@@ -115,13 +117,16 @@ class ExerciseLibraryTest {
         composeRule.onNodeWithTag("filter_video").performClick()
         waitForCount(withVideo)
 
-        // Incline cable work is only partly on video, and this one is a drawing.
-        composeRule.onNodeWithTag("library_search").performTextInput("incline cable pushdown")
+        // Any exercise that only has a drawing, with a name that finds nothing else.
+        val drawingOnly = exercises.first { one ->
+            one.id !in clipIds && exercises.none { it.id != one.id && it.name.contains(one.name, ignoreCase = true) }
+        }
+        composeRule.onNodeWithTag("library_search").performTextInput(drawingOnly.name)
         waitForCount(0)
         waitForTag("library_show_all")
         composeRule.onNodeWithTag("library_show_all").performClick()
         waitForCount(1)
-        composeRule.onNodeWithTag("exercise_EX185").assertIsDisplayed()
+        composeRule.onNodeWithTag("exercise_${drawingOnly.id}").assertIsDisplayed()
     }
 
     @Test
