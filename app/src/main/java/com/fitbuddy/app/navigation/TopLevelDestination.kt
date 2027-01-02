@@ -11,7 +11,10 @@ import kotlinx.serialization.Serializable
 /** Workouts tab graph: routines (M4) and the exercise library. */
 @Serializable data object WorkoutsGraph
 @Serializable data object WorkoutsRoute
-@Serializable data object ExerciseLibraryRoute
+
+/** [muscle] is a [com.fitbuddy.domain.model.MuscleGroup] name to start with. */
+@Serializable data class ExerciseLibraryRoute(val muscle: String? = null)
+@Serializable data object MuscleExplorerRoute
 @Serializable data class ExerciseDetailRoute(val exerciseId: String)
 @Serializable data class PlanEditorRoute(val planId: Long)
 @Serializable data class WorkoutDayRoute(val dayId: Long)

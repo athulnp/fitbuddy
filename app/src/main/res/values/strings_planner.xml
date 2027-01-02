@@ -8,7 +8,7 @@
     <string name="split_custom">Custom</string>
 
     <string name="plans_list_title">Your workout plans</string>
-    <string name="plans_empty">No plans yet. Create one and add exercises from the library.</string>
+    <string name="plans_empty">Create a plan and add exercises from the library.</string>
     <string name="plan_new">New plan</string>
     <string name="plan_create">Create</string>
     <string name="plan_name">Plan name</string>
@@ -78,7 +78,7 @@
     <string name="schedule_subtitle">Pick a workout for each day, or leave it as rest.</string>
     <string name="schedule_rest">Rest</string>
     <string name="schedule_pick_title">%1$s</string>
-    <string name="schedule_no_days">Create a plan in Workouts first, then schedule its days here.</string>
+    <string name="schedule_no_days">Generate a plan above or make your own in Workouts, then give its days a place in your week.</string>
     <string name="schedule_warning_days">%1$d training days scheduled, but your profile says %2$d per week.</string>
     <string name="schedule_warning_back_to_back">%1$s and %2$s both work %3$s. Muscles usually recover better with a day between.</string>
     <string name="schedule_warning_no_rest">No rest day this week. At least one is recommended.</string>

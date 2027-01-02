@@ -21,9 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -42,7 +44,9 @@ import com.fitbuddy.feature.equipment.LocationsScreen
 import com.fitbuddy.feature.generator.GeneratorScreen
 import com.fitbuddy.feature.home.HomeScreen
 import com.fitbuddy.feature.library.ExerciseDetailScreen
+import com.fitbuddy.domain.model.MuscleGroup
 import com.fitbuddy.feature.library.ExerciseLibraryScreen
+import com.fitbuddy.feature.library.MuscleExplorerScreen
 import com.fitbuddy.feature.onboarding.OnboardingScreen
 import com.fitbuddy.feature.planner.ExercisePickerScreen
 import com.fitbuddy.feature.planner.PlanEditorScreen
@@ -80,6 +84,9 @@ fun FitBuddyApp() {
         }
     }
 }
+
+/** The size of the tab names whatever the text size of the phone. */
+private val NAV_LABEL = 12.sp
 
 @Composable
 private fun MainScaffold() {
@@ -126,10 +133,11 @@ private fun MainScaffold() {
                         onClick = { navController.navigateToTopLevel(destination) },
                         // The visible label already describes the item for accessibility.
                         icon = { Icon(painterResource(destination.iconRes), contentDescription = null) },
-                        label = { Text(stringResource(destination.labelRes)) },
+                        // Five names share one line, so they keep their size when the phone uses larger text.
+                        label = { Text(stringResource(destination.labelRes), fontSize = NAV_LABEL / LocalDensity.current.fontScale.coerceAtLeast(1f), maxLines = 1, softWrap = false) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
                             indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -152,8 +160,17 @@ private fun MainScaffold() {
                 HomeScreen(
                     onOpenLibrary = {
                         navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
-                        navController.navigate(ExerciseLibraryRoute) { launchSingleTop = true }
+                        navController.navigate(ExerciseLibraryRoute()) { launchSingleTop = true }
                     },
+                    onOpenMuscle = {
+                        navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
+                        navController.navigate(ExerciseLibraryRoute(it.name)) { launchSingleTop = true }
+                    },
+                    onOpenMuscleMap = {
+                        navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
+                        navController.navigate(MuscleExplorerRoute) { launchSingleTop = true }
+                    },
+                    onOpenPlans = { navController.navigateToTopLevel(TopLevelDestination.PLANS) },
                     onOpenWorkout = { navController.navigate(ActiveWorkoutRoute(it)) { launchSingleTop = true } },
                     onOpenProgress = { navController.navigateToTopLevel(TopLevelDestination.PROGRESS) },
                 )
@@ -161,7 +178,9 @@ private fun MainScaffold() {
             navigation<WorkoutsGraph>(startDestination = WorkoutsRoute) {
                 composable<WorkoutsRoute> {
                     WorkoutsScreen(
-                        onOpenLibrary = { navController.navigate(ExerciseLibraryRoute) },
+                        onOpenLibrary = { navController.navigate(ExerciseLibraryRoute()) },
+                        onOpenMuscle = { navController.navigate(ExerciseLibraryRoute(it.name)) },
+                        onOpenMuscleMap = { navController.navigate(MuscleExplorerRoute) },
                         onOpenPlan = { navController.navigate(PlanEditorRoute(it)) },
                         onImport = { navController.navigate(ImportWorkoutRoute(it)) },
                     )
@@ -209,9 +228,18 @@ private fun MainScaffold() {
                         onDone = { navController.popBackStack() },
                     )
                 }
-                composable<ExerciseLibraryRoute> {
+                composable<ExerciseLibraryRoute> { entry ->
+                    val muscle = entry.toRoute<ExerciseLibraryRoute>().muscle
                     ExerciseLibraryScreen(
                         onBack = { navController.popBackStack() },
+                        onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
+                        initialMuscle = MuscleGroup.entries.find { it.name == muscle },
+                    )
+                }
+                composable<MuscleExplorerRoute> {
+                    MuscleExplorerScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenMuscle = { navController.navigate(ExerciseLibraryRoute(it.name)) },
                         onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
                     )
                 }
@@ -221,6 +249,7 @@ private fun MainScaffold() {
                         onBack = { navController.popBackStack() },
                         onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
                         onOpenHistory = { navController.navigate(ExerciseHistoryRoute(it)) },
+                        onOpenMuscle = { navController.navigate(ExerciseLibraryRoute(it.name)) },
                     )
                 }
             }
@@ -280,6 +309,10 @@ private fun MainScaffold() {
                         onOpenSession = { navController.navigate(HistorySessionRoute(it)) },
                         onOpenExercise = { navController.navigate(ExerciseHistoryRoute(it)) },
                         onOpenMeasurements = { navController.navigate(MeasurementsRoute) },
+                        onOpenMuscle = {
+                            navController.navigateToTopLevel(TopLevelDestination.WORKOUTS)
+                            navController.navigate(ExerciseLibraryRoute(it.name)) { launchSingleTop = true }
+                        },
                     )
                 }
                 composable<HistoryRoute> {

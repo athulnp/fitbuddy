@@ -72,7 +72,6 @@
     <!-- Workout sharing -->
     <string name="plan_share">Share workout</string>
     <string name="share_failed">The workout couldn\'t be shared.</string>
-    <string name="workouts_import">Import a shared workout</string>
     <string name="import_title">Shared workout</string>
     <string name="import_loading">Reading the workout…</string>
     <string name="import_privacy">Shared workouts never include target weights, schedules, history or personal details. Set your own weights after saving.</string>

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -75,7 +76,8 @@ class ProgressFlowTest {
         composeRule.onNodeWithTag("screen_progress").performScrollToNode(hasTestTag("progress_calendar"))
         composeRule.onNodeWithTag("day_${LocalDate.now()}").performClick()
         composeRule.onNodeWithTag("screen_progress").performScrollToNode(hasTestTag("progress_day"))
-        composeRule.onNodeWithTag("history_session_$lastWorkoutId", useUnmergedTree = true).performClick()
+        // The same workout can be loaded further down too, under recent workouts.
+        composeRule.onNode(hasTestTag("history_session_$lastWorkoutId") and hasAnyAncestor(hasTestTag("progress_day")), useUnmergedTree = true).performClick()
 
         waitFor(hasTestTag("screen_history_session"))
         waitFor(hasTestTag("summary_record_HEAVIEST_WEIGHT"))
@@ -83,6 +85,15 @@ class ProgressFlowTest {
         waitFor(hasTestTag("screen_exercise_history"))
         waitFor(hasTestTag("exercise_change"))
         composeRule.onNodeWithTag("exercise_change").assert(hasText("Up 5 kg since last time"))
+    }
+
+    @Test
+    fun theMuscleMapCountsThisWeeksSetsAndOpensExercisesForAMuscle() {
+        composeRule.onNodeWithTag("screen_progress").performScrollToNode(hasTestTag("progress_muscles_missing"))
+        composeRule.onNodeWithText("Chest · 4 sets").assertIsDisplayed()
+        composeRule.onNodeWithTag("progress_muscles_missing").assert(hasText("Calves", substring = true))
+        composeRule.onNodeWithTag("muscle_CHEST").performClick()
+        waitFor(hasTestTag("library_list"))
     }
 
     @Test

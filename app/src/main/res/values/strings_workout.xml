@@ -82,9 +82,8 @@
 
     <string name="home_resume_title">Workout in progress</string>
     <string name="home_resume_action">Resume workout</string>
-    <string name="home_today_planned">%1$s · %2$s</string>
-    <string name="home_today_none">Nothing scheduled today. Start any plan day from Workouts, or a quick workout.</string>
-    <string name="home_today_rest">Rest day. You can still start a quick workout.</string>
+    <string name="home_today_none">Nothing is scheduled today. Start a quick workout and add exercises as you go.</string>
+    <string name="home_today_rest">Nothing planned. You can still start a quick workout.</string>
     <string name="home_start_today">Start today\'s workout</string>
     <string name="home_quick_start">Quick workout</string>
 

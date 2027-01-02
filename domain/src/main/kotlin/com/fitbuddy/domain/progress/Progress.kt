@@ -1,6 +1,8 @@
 package com.fitbuddy.domain.progress
 
+import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.Measure
+import com.fitbuddy.domain.model.MuscleGroup
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -98,6 +100,19 @@ data class ExerciseSeries(val kind: SeriesKind, val points: List<ProgressPoint>)
 /** Completed sets of one exercise in one finished workout. */
 data class ExerciseSession(val sessionId: Long, val startedAt: Long, val exerciseName: String, val sets: List<SetPerformance>)
 
+/** How many sets of one exercise were completed in one finished workout. */
+data class TrainedExercise(val exerciseId: String, val startedAt: Long, val sets: Int)
+
+/** What a week of training reached: completed sets per main muscle, and the muscles that only helped. */
+data class MuscleWeek(val sets: Map<MuscleGroup, Int> = emptyMap(), val helping: Set<MuscleGroup> = emptySet()) {
+    val isEmpty: Boolean get() = sets.isEmpty()
+
+    /** A full-body exercise reaches every muscle, so then nothing is missing. */
+    val missing: List<MuscleGroup>
+        get() = if (MuscleGroup.FULL_BODY in sets || MuscleGroup.FULL_BODY in helping) emptyList()
+        else MuscleGroup.entries.filter { it != MuscleGroup.FULL_BODY && it !in sets && it !in helping }
+}
+
 object ProgressMath {
 
     fun date(epochMillis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
@@ -118,6 +133,16 @@ object ProgressMath {
     fun week(sessions: List<SessionStats>, today: LocalDate, zone: ZoneId, weeksAgo: Long = 0): PeriodSummary {
         val start = weekStart(today).minusWeeks(weeksAgo)
         return summary(sessions, start, start.plusWeeks(1), zone)
+    }
+
+    /** The muscles trained in the week of [today]. Exercises no longer in the [catalog] are left out. */
+    fun muscleWeek(trained: List<TrainedExercise>, catalog: List<Exercise>, today: LocalDate, zone: ZoneId): MuscleWeek {
+        val start = weekStart(today)
+        val byId = catalog.associateBy { it.id }
+        val week = trained.filter { weekStart(date(it.startedAt, zone)) == start }.mapNotNull { done -> byId[done.exerciseId]?.let { it to done.sets } }
+        val sets = week.flatMap { (exercise, count) -> exercise.primaryMuscles.map { it to count } }
+            .groupBy({ it.first }, { it.second }).mapValues { (_, counts) -> counts.sum() }
+        return MuscleWeek(sets, week.flatMap { it.first.secondaryMuscles }.toSet() - sets.keys)
     }
 
     fun month(sessions: List<SessionStats>, month: YearMonth, zone: ZoneId): PeriodSummary =

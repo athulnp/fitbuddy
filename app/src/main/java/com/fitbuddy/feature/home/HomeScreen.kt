@@ -1,13 +1,41 @@
 package com.fitbuddy.feature.home
 
+import java.util.Locale
+import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
+import java.time.LocalDate
+import com.fitbuddy.feature.library.MuscleRail
+import com.fitbuddy.domain.model.MuscleGroup
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import com.fitbuddy.core.designsystem.component.SupportingText
+import com.fitbuddy.core.designsystem.component.StatTile
+import com.fitbuddy.core.designsystem.component.SectionHeader
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +51,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ActionCard
@@ -68,7 +98,16 @@ data class HomeUiState(
     val activeSessionId: Long? = null,
     val today: TodayWorkout? = null,
     val hasSchedule: Boolean = false,
+    /** Monday to Sunday of this week, and which of them had a workout. */
+    val week: List<WeekDay> = emptyList(),
 )
+
+data class WeekDay(val date: LocalDate, val worked: Boolean, val isToday: Boolean)
+
+internal fun weekOf(today: LocalDate, workoutDays: Set<LocalDate>): List<WeekDay> {
+    val monday = today.minusDays(today.dayOfWeek.value - 1L)
+    return (0L..6L).map { monday.plusDays(it) }.map { WeekDay(it, it in workoutDays, it == today) }
+}
 
 class HomeViewModel(
     profileRepository: UserProfileRepository,
@@ -98,6 +137,7 @@ class HomeViewModel(
             activeSessionId = active?.id,
             today = today,
             hasSchedule = schedule.isNotEmpty(),
+            week = weekOf(date, sessions.mapTo(mutableSetOf()) { ProgressMath.date(it.startedAt, clock.zone()) }),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -132,7 +172,14 @@ class HomeViewModel(
 }
 
 @Composable
-fun HomeScreen(onOpenLibrary: () -> Unit, onOpenWorkout: (Long) -> Unit, onOpenProgress: () -> Unit) {
+fun HomeScreen(
+    onOpenLibrary: () -> Unit,
+    onOpenMuscle: (MuscleGroup) -> Unit,
+    onOpenMuscleMap: () -> Unit,
+    onOpenPlans: () -> Unit,
+    onOpenWorkout: (Long) -> Unit,
+    onOpenProgress: () -> Unit,
+) {
     val container = appContainer()
     val viewModel: HomeViewModel = viewModel(
         factory = HomeViewModel.factory(
@@ -143,6 +190,9 @@ fun HomeScreen(onOpenLibrary: () -> Unit, onOpenWorkout: (Long) -> Unit, onOpenP
     HomeContent(
         state = state,
         onOpenLibrary = onOpenLibrary,
+        onOpenMuscle = onOpenMuscle,
+        onOpenMuscleMap = onOpenMuscleMap,
+        onOpenPlans = onOpenPlans,
         onResume = { state.activeSessionId?.let(onOpenWorkout) },
         onStartToday = { viewModel.startToday(onOpenWorkout) },
         onQuickStart = { viewModel.quickStart(onOpenWorkout) },
@@ -150,10 +200,15 @@ fun HomeScreen(onOpenLibrary: () -> Unit, onOpenWorkout: (Long) -> Unit, onOpenP
     )
 }
 
+private val todayFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM")
+
 @Composable
 private fun HomeContent(
     state: HomeUiState,
     onOpenLibrary: () -> Unit,
+    onOpenMuscle: (MuscleGroup) -> Unit,
+    onOpenMuscleMap: () -> Unit,
+    onOpenPlans: () -> Unit,
     onResume: () -> Unit,
     onStartToday: () -> Unit,
     onQuickStart: () -> Unit,
@@ -162,75 +217,154 @@ private fun HomeContent(
     val greeting = stringResource(remember { greetingFor(LocalTime.now()) }.textRes)
     FitBuddyScreen(
         title = if (state.name == null) greeting else stringResource(R.string.greeting_with_name, greeting, state.name),
-        subtitle = stringResource(R.string.tagline),
+        subtitle = remember { LocalDate.now().format(todayFormat) },
         testTag = "screen_home",
     ) {
-        item(key = "today") {
-            FitBuddyCard(Modifier.testTag("home_today")) {
-                if (state.activeSessionId != null) {
-                    SectionTitle(stringResource(R.string.home_resume_title))
-                    Spacer(Modifier.height(Spacing.md))
-                    Button(
-                        onClick = onResume,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.workoutControl).testTag("home_resume"),
-                    ) { Text(stringResource(R.string.home_resume_action)) }
-                    return@FitBuddyCard
-                }
-                SectionTitle(stringResource(R.string.home_today_title))
-                val today = state.today
-                Text(
-                    when {
-                        today != null -> stringResource(R.string.home_today_planned, today.planName, today.dayName)
-                        state.hasSchedule -> stringResource(R.string.home_today_rest)
-                        else -> stringResource(R.string.home_today_none)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(Spacing.md))
-                if (today != null) {
-                    Button(
-                        onClick = onStartToday,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.workoutControl).testTag("home_start_today"),
-                    ) { Text(stringResource(R.string.home_start_today)) }
-                    Spacer(Modifier.height(Spacing.sm))
-                }
-                OutlinedButton(
-                    onClick = onQuickStart,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("home_quick_start"),
-                ) { Text(stringResource(R.string.home_quick_start)) }
-            }
-        }
-        item(key = "weekly") {
-            val week = state.thisWeek
-            ActionCard(
-                title = stringResource(R.string.home_weekly_title),
-                description = if (week.workouts == 0) {
-                    stringResource(R.string.home_week_none)
-                } else {
-                    stringResource(
-                        R.string.progress_week_line,
-                        pluralStringResource(R.plurals.progress_workouts, week.workouts, week.workouts),
-                        pluralStringResource(R.plurals.progress_sets, week.sets, week.sets),
-                        durationText(week.durationMillis),
-                    )
-                } + "\n" + stringResource(
-                    R.string.progress_vs_last_week,
-                    pluralStringResource(R.plurals.progress_workouts, state.lastWeekWorkouts, state.lastWeekWorkouts),
-                ),
-                actionLabel = stringResource(R.string.nav_progress),
-                onClick = onOpenProgress,
-                modifier = Modifier.testTag("home_week"),
-            )
-        }
+        item(key = "today") { TodayCard(state, onResume, onStartToday, onQuickStart, onOpenPlans) }
+        item(key = "weekly") { WeekCard(state, onOpenProgress) }
         item(key = "library") {
             ActionCard(
                 title = stringResource(R.string.home_library_title),
                 description = stringResource(R.string.home_library_description),
                 actionLabel = stringResource(R.string.library_open),
+                icon = R.drawable.ic_search,
                 onClick = onOpenLibrary,
                 modifier = Modifier.testTag("home_library"),
             )
+        }
+        muscleSection(onOpenMuscle, onOpenMuscleMap)
+    }
+}
+
+/** "Train a muscle" with its row of pictures: the same on Home and Workouts. */
+internal fun LazyListScope.muscleSection(onOpenMuscle: (MuscleGroup) -> Unit, onOpenMuscleMap: () -> Unit) {
+    item(key = "muscles") {
+        Column {
+            SectionHeader(
+                stringResource(R.string.muscles_section),
+                action = stringResource(R.string.muscles_open_map),
+                actionTag = "open_muscle_map",
+                onAction = onOpenMuscleMap,
+            )
+            // Out to the edges of the screen, so it is clear that the row goes on.
+            MuscleRail(
+                onOpenMuscle,
+                Modifier.layout { measurable, constraints ->
+                    val gutter = Spacing.screenGutter.roundToPx()
+                    val wide = constraints.maxWidth + gutter * 2
+                    val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+                    layout(constraints.maxWidth, placeable.height) { placeable.place(-gutter, 0) }
+                },
+                PaddingValues(horizontal = Spacing.screenGutter),
+            )
+        }
+    }
+}
+
+/** The one thing to do now, as the biggest thing on the page. */
+@Composable
+private fun TodayCard(state: HomeUiState, onResume: () -> Unit, onStartToday: () -> Unit, onQuickStart: () -> Unit, onOpenPlans: () -> Unit) {
+    val today = state.today
+    val (label, title, detail) = when {
+        state.activeSessionId != null -> Triple(R.string.home_now, stringResource(R.string.home_resume_title), stringResource(R.string.home_resume_detail))
+        today != null -> Triple(R.string.home_today_title, today.dayName, today.planName)
+        state.hasSchedule -> Triple(R.string.home_today_title, stringResource(R.string.home_rest_title), stringResource(R.string.home_today_rest))
+        else -> Triple(R.string.home_today_title, stringResource(R.string.home_free_title), stringResource(R.string.home_today_none))
+    }
+    val shape = MaterialTheme.shapes.extraLarge
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surface)), shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .padding(20.dp)
+            .testTag("home_today"),
+    ) {
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(Spacing.xs))
+        Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        SupportingText(detail)
+        Spacer(Modifier.height(Spacing.lg))
+        val wide = Modifier.fillMaxWidth()
+        when {
+            state.activeSessionId != null ->
+                PrimaryButton(onResume, wide.heightIn(min = TouchTarget.workoutControl).testTag("home_resume"), icon = R.drawable.ic_play) {
+                    Text(stringResource(R.string.home_resume_action), style = MaterialTheme.typography.titleMedium)
+                }
+            today != null -> {
+                PrimaryButton(onStartToday, wide.heightIn(min = TouchTarget.workoutControl).testTag("home_start_today"), icon = R.drawable.ic_play) {
+                    Text(stringResource(R.string.home_start_today), style = MaterialTheme.typography.titleMedium)
+                }
+                Spacer(Modifier.height(Spacing.sm))
+                SecondaryButton(onQuickStart, wide.testTag("home_quick_start"), icon = R.drawable.ic_bolt) { Text(stringResource(R.string.home_quick_start)) }
+            }
+            else -> {
+                PrimaryButton(onQuickStart, wide.testTag("home_quick_start"), icon = R.drawable.ic_bolt) { Text(stringResource(R.string.home_quick_start)) }
+                if (!state.hasSchedule) {
+                    Spacer(Modifier.height(Spacing.sm))
+                    SecondaryButton(onOpenPlans, wide.testTag("home_plan_week"), icon = R.drawable.ic_nav_plans) { Text(stringResource(R.string.home_plan_week)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekCard(state: HomeUiState, onOpenProgress: () -> Unit) {
+    val week = state.thisWeek
+    FitBuddyCard(Modifier.testTag("home_week"), onClick = onOpenProgress, onClickLabel = stringResource(R.string.nav_progress)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle(stringResource(R.string.home_weekly_title), Modifier.weight(1f))
+            Text(
+                stringResource(
+                    R.string.progress_vs_last_week,
+                    pluralStringResource(R.plurals.progress_workouts, state.lastWeekWorkouts, state.lastWeekWorkouts),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = Spacing.lg), horizontalArrangement = Arrangement.SpaceBetween) {
+            state.week.forEach { DayDot(it) }
+        }
+        if (week.workouts == 0) {
+            SupportingText(stringResource(R.string.home_week_none))
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                StatTile(week.workouts.toString(), stringResource(R.string.stat_workouts))
+                StatTile(week.sets.toString(), stringResource(R.string.stat_sets))
+                StatTile(durationText(week.durationMillis), stringResource(R.string.stat_time))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayDot(day: WeekDay) {
+    val name = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+    val description = if (day.worked) stringResource(R.string.home_day_done, name) else name
+    Column(
+        Modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Text(
+            day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (day.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Box(
+            Modifier
+                .size(36.dp)
+                .background(if (day.worked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                .then(if (day.isToday && !day.worked) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (day.worked) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+            } else {
+                Text(day.date.dayOfMonth.toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -240,8 +374,11 @@ private fun HomeContent(
 private fun HomeScreenPreview() {
     FitBuddyTheme {
         HomeContent(
-            state = HomeUiState(name = "Alex", today = TodayWorkout(1, "Strength", "Push")),
+            state = HomeUiState(name = "Alex", today = TodayWorkout(1, "Strength", "Push"), week = weekOf(LocalDate.now(), setOf(LocalDate.now().minusDays(1)))),
             onOpenLibrary = {},
+            onOpenMuscle = {},
+            onOpenMuscleMap = {},
+            onOpenPlans = {},
             onResume = {},
             onStartToday = {},
             onQuickStart = {},

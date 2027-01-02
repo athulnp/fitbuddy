@@ -55,6 +55,13 @@ data class SessionStatsRow(
     val volume: Double,
 )
 
+/** Completed sets of one exercise in one workout, counted in SQL. */
+data class TrainedExerciseRow(
+    @ColumnInfo(name = "exercise_id") val exerciseId: String,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    val sets: Int,
+)
+
 /** One completed set with its workout, for exercise history. */
 data class HistorySetRow(
     @ColumnInfo(name = "session_id") val sessionId: Long,

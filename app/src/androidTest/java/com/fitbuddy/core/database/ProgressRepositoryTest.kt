@@ -12,6 +12,7 @@ import com.fitbuddy.data.repository.RoomWorkoutSessionRepository
 import com.fitbuddy.data.seed.ExerciseSeed
 import com.fitbuddy.domain.progress.MeasurementType
 import com.fitbuddy.domain.progress.RecordType
+import com.fitbuddy.domain.progress.TrainedExercise
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -96,6 +97,16 @@ class ProgressRepositoryTest {
         assertEquals(listOf(newer, older), sessionsForBench.map { it.sessionId })
         assertEquals(listOf(8, 8), sessionsForBench.first().sets.map { it.amount })
         assertTrue(history.observeExerciseHistory("EX001").first().isEmpty())
+    }
+
+    @Test
+    fun trainedExercisesCountCompletedSetsOfFinishedWorkoutsSinceATime() = runTest {
+        benchWorkout(10 to 60.0)
+        val since = now
+        benchWorkout(5 to 100.0, finish = false)
+        val started = now
+        benchWorkout(8 to 62.5, 8 to 62.5)
+        assertEquals(listOf(TrainedExercise("EX004", started, 2)), history.observeTrainedExercises(since).first())
     }
 
     @Test

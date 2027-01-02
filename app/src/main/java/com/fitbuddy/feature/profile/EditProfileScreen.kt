@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.PrimaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyTopBar
@@ -83,7 +83,7 @@ fun EditProfileScreen(onDone: () -> Unit) {
                 }
             }
         }
-        Button(
+        PrimaryButton(
             onClick = viewModel::save,
             enabled = !state.isSaving,
             modifier = Modifier

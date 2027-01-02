@@ -1,18 +1,17 @@
 package com.fitbuddy.feature.workouts
 
-import androidx.compose.foundation.clickable
+import com.fitbuddy.feature.home.muscleSection
+import com.fitbuddy.domain.model.MuscleGroup
+import com.fitbuddy.core.designsystem.component.SectionHeader
+import com.fitbuddy.core.designsystem.component.EmptyState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,29 +23,33 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ActionCard
 import com.fitbuddy.core.designsystem.component.ChipGroup
-import com.fitbuddy.core.designsystem.component.FitBuddyCard
 import com.fitbuddy.core.designsystem.component.FitBuddyScreen
-import com.fitbuddy.core.designsystem.component.SectionTitle
 import com.fitbuddy.core.designsystem.component.labelRes
 import com.fitbuddy.core.designsystem.theme.Spacing
-import com.fitbuddy.core.designsystem.theme.TouchTarget
 import com.fitbuddy.domain.model.SplitType
 import com.fitbuddy.domain.model.WorkoutLocation
 import com.fitbuddy.domain.planner.WorkoutRules
 import com.fitbuddy.feature.planner.WorkoutsViewModel
 
 @Composable
-fun WorkoutsScreen(onOpenLibrary: () -> Unit, onOpenPlan: (Long) -> Unit, onImport: (String) -> Unit) {
+fun WorkoutsScreen(
+    onOpenLibrary: () -> Unit,
+    onOpenMuscle: (MuscleGroup) -> Unit,
+    onOpenMuscleMap: () -> Unit,
+    onOpenPlan: (Long) -> Unit,
+    onImport: (String) -> Unit,
+) {
     val container = appContainer()
     val viewModel: WorkoutsViewModel = viewModel(
         factory = WorkoutsViewModel.factory(container.workoutPlanRepository, container.locationRepository),
@@ -63,50 +66,55 @@ fun WorkoutsScreen(onOpenLibrary: () -> Unit, onOpenPlan: (Long) -> Unit, onImpo
         subtitle = stringResource(R.string.workouts_subtitle),
         testTag = "screen_workouts",
     ) {
-        item(key = "plans_title") {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                SectionTitle(stringResource(R.string.plans_list_title))
-                Button(
-                    onClick = { showNewPlan = true },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("plan_new"),
-                ) {
-                    Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-                    Text(stringResource(R.string.plan_new))
-                }
-                OutlinedButton(
-                    onClick = { openShared.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("plan_import"),
-                ) { Text(stringResource(R.string.workouts_import)) }
-            }
-        }
-        if (!state.isLoading && state.plans.isEmpty()) {
-            item(key = "plans_empty") {
-                Text(stringResource(R.string.plans_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        items(state.plans, key = { "plan_${it.id}" }) { plan ->
-            val location = state.locations.find { it.id == plan.locationId }?.name
-            FitBuddyCard(Modifier.clickable { onOpenPlan(plan.id) }.testTag("plan_row_${plan.name}")) {
-                Text(plan.name, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = listOfNotNull(
-                        stringResource(plan.splitType.labelRes()),
-                        pluralStringResource(R.plurals.plan_day_count, plan.days.size, plan.days.size),
-                        location,
-                    ).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
         item(key = "library") {
             ActionCard(
                 title = stringResource(R.string.home_library_title),
                 description = stringResource(R.string.home_library_description),
                 actionLabel = stringResource(R.string.library_open),
+                icon = R.drawable.ic_search,
                 onClick = onOpenLibrary,
                 modifier = Modifier.testTag("workouts_library"),
             )
+        }
+        muscleSection(onOpenMuscle, onOpenMuscleMap)
+        item(key = "plans_title") {
+            SectionHeader(
+                stringResource(R.string.plans_list_title),
+                action = stringResource(R.string.workouts_import_short),
+                actionTag = "plan_import",
+                onAction = { openShared.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+            )
+        }
+        if (!state.isLoading && state.plans.isEmpty()) {
+            item(key = "plans_empty") {
+                EmptyState(stringResource(R.string.plans_empty_title), stringResource(R.string.plans_empty), R.drawable.ic_nav_workouts) {
+                    PrimaryButton(onClick = { showNewPlan = true }, modifier = Modifier.testTag("plan_new"), icon = R.drawable.ic_add) {
+                        Text(stringResource(R.string.plan_new))
+                    }
+                }
+            }
+        }
+        items(state.plans, key = { "plan_${it.id}" }) { plan ->
+            val location = state.locations.find { it.id == plan.locationId }?.name
+            ActionCard(
+                title = plan.name,
+                description = listOfNotNull(
+                    stringResource(plan.splitType.labelRes()),
+                    pluralStringResource(R.plurals.plan_day_count, plan.days.size, plan.days.size),
+                    location,
+                ).joinToString(" · "),
+                actionLabel = stringResource(R.string.plan_edit_title),
+                icon = R.drawable.ic_nav_workouts,
+                onClick = { onOpenPlan(plan.id) },
+                modifier = Modifier.testTag("plan_row_${plan.name}"),
+            )
+        }
+        if (state.plans.isNotEmpty()) {
+            item(key = "plan_new") {
+                SecondaryButton(onClick = { showNewPlan = true }, modifier = Modifier.fillMaxWidth().testTag("plan_new"), icon = R.drawable.ic_add) {
+                    Text(stringResource(R.string.plan_new))
+                }
+            }
         }
     }
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
@@ -115,7 +115,7 @@ fun MediaSettingsScreen(onBack: () -> Unit) {
                         else -> Text(stringResource(R.string.media_list_missing))
                     }
                     if (state.manifest != ManifestState.NotConfigured) {
-                        OutlinedButton(
+                        SecondaryButton(
                             onClick = { viewModel.refresh() },
                             enabled = state.manifest != ManifestState.Loading,
                             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("media_refresh"),
@@ -152,7 +152,7 @@ fun MediaSettingsScreen(onBack: () -> Unit) {
                     }
                 }
                 item(key = "clear") {
-                    OutlinedButton(
+                    SecondaryButton(
                         onClick = { confirmClear = true },
                         enabled = usage.imageBytes + usage.videoBytes > 0,
                         modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("media_clear"),

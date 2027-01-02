@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import kotlin.math.ceil
 import com.fitbuddy.core.designsystem.theme.ChartMark
 import kotlin.math.abs
 
@@ -53,7 +54,7 @@ fun LineChart(
     var selected by remember(points) { mutableStateOf<Int?>(null) }
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val grid = MaterialTheme.colorScheme.outline
+    val grid = MaterialTheme.colorScheme.outlineVariant
     val surface = MaterialTheme.colorScheme.surface
 
     Column(modifier) {
@@ -130,7 +131,7 @@ fun BarChart(
     var selected by remember(bars) { mutableStateOf<Int?>(null) }
     val measurer = rememberTextMeasurer()
     val labelStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val grid = MaterialTheme.colorScheme.outline
+    val grid = MaterialTheme.colorScheme.outlineVariant
     val selectedColor = MaterialTheme.colorScheme.primary
 
     Column(modifier) {
@@ -150,9 +151,11 @@ fun BarChart(
                     }
                 },
         ) {
-            val labelHeight = 18.dp.toPx()
-            val bottom = size.height - labelHeight
+            val labels = bars.map { measurer.measure(it.label, labelStyle) }
+            val bottom = size.height - labels.maxOf { it.size.height } - 4.dp.toPx()
             val slot = size.width / bars.size
+            // Label every bar if they fit, otherwise every second, third, ... counted back from the newest.
+            val every = ceil((labels.maxOf { it.size.width } + 4.dp.toPx()) / slot).toInt().coerceAtLeast(1)
             val gap = 2.dp.toPx()
             val barWidth = (slot * 0.6f).coerceAtLeast(4.dp.toPx())
             drawLine(grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
@@ -172,16 +175,15 @@ fun BarChart(
                     )
                     drawPath(Path().apply { addRoundRect(rect) }, if (index == selected) selectedColor else ChartMark)
                 }
-                val text = measurer.measure(bar.label, labelStyle)
-                if (index % labelEvery(bars.size) == 0 || index == bars.lastIndex) {
-                    drawText(text, topLeft = Offset(centre - text.size.width / 2, bottom + 3.dp.toPx()))
+                if ((bars.lastIndex - index) % every == 0) {
+                    val text = labels[index]
+                    val left = (centre - text.size.width / 2).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
+                    drawText(text, topLeft = Offset(left, bottom + 3.dp.toPx()))
                 }
             }
         }
     }
 }
-
-private fun labelEvery(count: Int) = if (count <= 8) 1 else 2
 
 @Composable
 private fun ReadoutLine(text: String, testTag: String) {

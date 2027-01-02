@@ -1,5 +1,10 @@
 package com.fitbuddy.feature.library
 
+import com.fitbuddy.domain.model.MuscleGroup
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -34,10 +39,6 @@ class ExerciseLibraryTest {
 
     private val exercises by lazy { runBlocking { TestAppState.container.exerciseRepository.observeExercises().first() } }
 
-    private val clipIds by lazy { runBlocking { TestAppState.container.bundledDemos.clipIds() } }
-
-    private val withVideo by lazy { clipIds.size }
-
     /** Every exercise ships with a clip, so one has its clip taken away: any with a name that finds nothing else. */
     private val withoutVideo by lazy {
         exercises.first { one -> exercises.none { it.id != one.id && it.name.contains(one.name, ignoreCase = true) } }
@@ -66,8 +67,6 @@ class ExerciseLibraryTest {
     private fun openLibraryFromWorkouts() {
         composeRule.onNodeWithTag("nav_workouts").performClick()
         composeRule.onNodeWithTag("workouts_library").performClick()
-        waitForCount(withVideo)
-        composeRule.onNodeWithTag("filter_video").performClick() // On at first; these tests need every exercise.
         waitForCount(exercises.size)
     }
 
@@ -120,21 +119,53 @@ class ExerciseLibraryTest {
         composeRule.onNodeWithTag("filter_location_$id").performClick()
 
         waitForCount(bodyweightCount)
-        composeRule.onNodeWithTag("library_filters").assertTextEquals("Hide filters")
+        composeRule.onNodeWithTag("library_apply").performClick()
+        composeRule.onNodeWithTag("library_filters").assertTextEquals("Filters (1)")
     }
 
     @Test
-    fun theVideoFilterIsOnAtFirstAndTellsWhatItHides() {
+    fun anExerciseWithoutAVideoIsListedToo() {
         openLibraryFromWorkouts()
-        composeRule.onNodeWithTag("filter_video").performClick()
-        waitForCount(withVideo)
-
         composeRule.onNodeWithTag("library_search").performTextInput(withoutVideo.name)
-        waitForCount(0)
-        waitForTag("library_show_all")
-        composeRule.onNodeWithTag("library_show_all").performClick()
         waitForCount(1)
         composeRule.onNodeWithTag("exercise_${withoutVideo.id}").assertIsDisplayed()
+    }
+
+    @Test
+    fun aMuscleChipShowsItsExercisesAndThenThoseThatAlsoWorkIt() {
+        openLibraryFromWorkouts()
+        composeRule.onNodeWithTag("library_muscles").performScrollToNode(hasTestTag("filter_muscle_FOREARMS"))
+        composeRule.onNodeWithTag("filter_muscle_FOREARMS").performClick()
+        waitForCount(exercises.count { MuscleGroup.FOREARMS in it.primaryMuscles })
+        composeRule.onNodeWithTag("library_list").performScrollToNode(hasTestTag("library_also_works"))
+
+        composeRule.onNodeWithTag("library_muscles").performScrollToNode(hasTestTag("filter_muscle_all"))
+        composeRule.onNodeWithTag("filter_muscle_all").performClick()
+        waitForCount(exercises.size)
+    }
+
+    @Test
+    fun tappingAMuscleOnTheBodyMapLeadsToItsExercises() {
+        composeRule.onNodeWithTag("nav_workouts").performClick()
+        composeRule.onNodeWithTag("open_muscle_map").performClick()
+        waitForTag("explore_body")
+        // The middle of the chest, on the figure itself.
+        composeRule.onNodeWithTag("explore_body").performTouchInput { click(Offset(width * 0.38f, height * 0.23f)) }
+        composeRule.onNodeWithTag("muscle_panel_name").assertTextEquals("Chest")
+
+        composeRule.onNodeWithTag("side_back").performClick()
+        composeRule.onNodeWithTag("explore_GLUTES").performClick()
+        composeRule.onNodeWithTag("muscle_panel_name").assertTextEquals("Glutes")
+        composeRule.onNodeWithTag("muscle_see_all").performScrollTo().performClick()
+        waitForCount(exercises.count { MuscleGroup.GLUTES in it.primaryMuscles })
+    }
+
+    @Test
+    fun aMuscleOnAnExercisePageOpensMoreExercisesForIt() {
+        openGobletSquat()
+        composeRule.onNodeWithTag("exercise_content").performScrollToNode(hasTestTag("muscles_card"))
+        composeRule.onNodeWithTag("muscle_QUADRICEPS").performScrollTo().performClick()
+        waitForCount(exercises.count { MuscleGroup.QUADRICEPS in it.primaryMuscles })
     }
 
     @Test

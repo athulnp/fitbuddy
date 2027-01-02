@@ -7,6 +7,7 @@ import com.fitbuddy.core.database.entity.HistorySetRow
 import com.fitbuddy.core.database.entity.MeasurementEntity
 import com.fitbuddy.core.database.entity.PersonalRecordEntity
 import com.fitbuddy.core.database.entity.SessionStatsRow
+import com.fitbuddy.core.database.entity.TrainedExerciseRow
 import com.fitbuddy.domain.progress.MeasurementType
 import kotlinx.coroutines.flow.Flow
 
@@ -40,6 +41,18 @@ interface ProgressDao {
         """,
     )
     fun observeExerciseSets(exerciseId: String): Flow<List<HistorySetRow>>
+
+    @Query(
+        """
+        SELECT e.exercise_id, s.started_at, COUNT(*) AS sets
+        FROM workout_set ws
+        JOIN workout_session_exercise e ON ws.session_exercise_id = e.id
+        JOIN workout_session s ON e.session_id = s.id
+        WHERE s.state = 'COMPLETED' AND ws.status = 'COMPLETED' AND s.started_at >= :since
+        GROUP BY e.id
+        """,
+    )
+    fun observeTrainedExercises(since: Long): Flow<List<TrainedExerciseRow>>
 
     /** Completed sets of [exerciseId] from finished workouts that started before [before]. */
     @Query(

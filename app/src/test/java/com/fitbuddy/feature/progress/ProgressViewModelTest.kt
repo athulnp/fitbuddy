@@ -6,6 +6,7 @@ import com.fitbuddy.domain.model.Measure
 import com.fitbuddy.domain.model.WeightUnit
 import com.fitbuddy.domain.progress.MeasurementType
 import com.fitbuddy.domain.progress.SessionStats
+import com.fitbuddy.testing.FakeExerciseRepository
 import com.fitbuddy.testing.FakeHistoryRepository
 import com.fitbuddy.testing.FakeMeasurementRepository
 import com.fitbuddy.testing.FakePreferencesRepository
@@ -43,7 +44,7 @@ class ProgressViewModelTest {
 
     @Test
     fun `overview summarises this week, last week, the calendar and a chosen day`() = runTest {
-        val viewModel = ProgressViewModel(history, measurements, FakePreferencesRepository(), clock)
+        val viewModel = ProgressViewModel(history, measurements, FakeExerciseRepository(), FakePreferencesRepository(), clock)
         backgroundScope.launch { viewModel.uiState.collect {} }
         val state = viewModel.uiState.first { !it.isLoading }
 

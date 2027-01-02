@@ -19,6 +19,9 @@ object Spacing {
 object TouchTarget {
     val minimum = 48.dp
 
+    /** Main and secondary buttons. */
+    val button = 52.dp
+
     /** Primary controls during an active workout are larger for sweaty, one-handed use. */
     val workoutControl = 64.dp
 }
@@ -29,9 +32,10 @@ object Elevation {
 }
 
 internal val FitBuddyShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
+    // Text fields use extraSmall, so it is rounder than its name.
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )

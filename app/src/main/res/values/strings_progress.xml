@@ -13,6 +13,11 @@
     <string name="progress_week_line">%1$s · %2$s · %3$s</string>
     <string name="progress_vs_last_week">Last week: %1$s</string>
     <string name="progress_weight_lifted">%1$s lifted</string>
+    <string name="progress_muscles">Muscles this week</string>
+    <string name="progress_muscles_none">No muscles trained yet this week. Tap one to find an exercise for it.</string>
+    <string name="progress_muscles_trained">Trained</string>
+    <string name="progress_muscles_helped">Helped along</string>
+    <string name="progress_muscles_missing">Not trained yet: %1$s</string>
     <string name="progress_activity">Workouts per week</string>
     <string name="progress_activity_summary">%1$s in the last 8 weeks. Tap a bar for that week.</string>
     <string name="progress_week_of">Week of %1$s</string>

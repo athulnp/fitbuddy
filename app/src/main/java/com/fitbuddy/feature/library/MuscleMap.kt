@@ -2,150 +2,300 @@ package com.fitbuddy.feature.library
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitbuddy.R
+import com.fitbuddy.core.designsystem.component.ChipGroup
 import com.fitbuddy.core.designsystem.component.labelRes
+import com.fitbuddy.core.designsystem.theme.BodyMapColors
 import com.fitbuddy.core.designsystem.theme.Spacing
+import com.fitbuddy.core.designsystem.theme.TouchTarget
 import com.fitbuddy.domain.model.MuscleGroup
-import com.fitbuddy.domain.model.MuscleGroup.ABS
-import com.fitbuddy.domain.model.MuscleGroup.BACK
-import com.fitbuddy.domain.model.MuscleGroup.BICEPS
-import com.fitbuddy.domain.model.MuscleGroup.CALVES
-import com.fitbuddy.domain.model.MuscleGroup.CHEST
-import com.fitbuddy.domain.model.MuscleGroup.CORE
-import com.fitbuddy.domain.model.MuscleGroup.FOREARMS
-import com.fitbuddy.domain.model.MuscleGroup.GLUTES
-import com.fitbuddy.domain.model.MuscleGroup.HAMSTRINGS
-import com.fitbuddy.domain.model.MuscleGroup.QUADRICEPS
-import com.fitbuddy.domain.model.MuscleGroup.SHOULDERS
-import com.fitbuddy.domain.model.MuscleGroup.TRICEPS
 
-// Each figure is drawn in a 100 x 200 unit box. Muscle regions are mirrored ovals,
-// so one small table of shapes serves every exercise; no image files are bundled.
-private const val FIGURE_WIDTH = 100f
-private const val FIGURE_HEIGHT = 200f
-private const val FIGURE_GAP = 24f
+/** A finger is wider than a forearm on the map: taps this close to a muscle still count. */
+private val TAP_REACH = 14.dp
 
-private fun pair(left: Float, top: Float, right: Float, bottom: Float) =
-    listOf(Rect(left, top, right, bottom), Rect(FIGURE_WIDTH - right, top, FIGURE_WIDTH - left, bottom))
+// ---------------------------------------------------------------- Drawing
 
-private val silhouette = listOf(
-    Rect(31f, 28f, 69f, 100f),
-) + pair(19f, 30f, 29f, 68f) + pair(16f, 70f, 27f, 106f) + pair(32f, 102f, 49f, 151f) + pair(33f, 152f, 47f, 194f)
+/** The figure as paths, built once for the whole app. */
+private object BodyPaths {
+    val outline: Path by lazy { BodyFigure.outline.toPath() }
+    private val muscles by lazy { BodySide.entries.associateWith { side -> BodyFigure.muscles(side).mapValues { (_, shapes) -> shapes.joined() } } }
+    private val details by lazy { BodySide.entries.associateWith { BodyFigure.details(it).joined() } }
 
-private val frontRegions: Map<MuscleGroup, List<Rect>> = mapOf(
-    SHOULDERS to pair(17f, 27f, 33f, 41f),
-    CHEST to pair(34f, 32f, 49f, 50f),
-    BICEPS to pair(20f, 42f, 28f, 65f),
-    FOREARMS to pair(17f, 72f, 26f, 101f),
-    ABS to listOf(Rect(43f, 53f, 57f, 94f)),
-    CORE to pair(33f, 55f, 41f, 92f),
-    QUADRICEPS to pair(33f, 106f, 48f, 147f),
-    CALVES to pair(35f, 158f, 45f, 186f),
-)
+    fun muscles(side: BodySide): Map<MuscleGroup, Path> = muscles.getValue(side)
+    fun details(side: BodySide): Path = details.getValue(side)
 
-private val backRegions: Map<MuscleGroup, List<Rect>> = mapOf(
-    SHOULDERS to pair(17f, 27f, 33f, 41f),
-    BACK to listOf(Rect(34f, 30f, 66f, 76f)),
-    TRICEPS to pair(20f, 38f, 28f, 65f),
-    FOREARMS to pair(17f, 72f, 26f, 101f),
-    CORE to listOf(Rect(40f, 78f, 60f, 97f)),
-    GLUTES to pair(33f, 97f, 49f, 117f),
-    HAMSTRINGS to pair(33f, 119f, 48f, 149f),
-    CALVES to pair(34f, 156f, 46f, 188f),
-)
+    private fun List<Outline>.joined() = Path().also { all -> forEach { all.addPath(it.toPath()) } }
 
+    /** A Catmull-Rom curve: smooth, and through every corner point. */
+    private fun Outline.toPath() = Path().apply {
+        moveTo(x(0), y(0))
+        for (i in 0 until size) {
+            cubicTo(
+                x(i) + (x(i + 1) - x(i - 1)) / 6, y(i) + (y(i + 1) - y(i - 1)) / 6,
+                x(i + 1) - (x(i + 2) - x(i)) / 6, y(i + 1) - (y(i + 2) - y(i)) / 6,
+                x(i + 1), y(i + 1),
+            )
+        }
+        close()
+    }
+}
+
+private fun DrawScope.drawBody(side: BodySide, topLeft: Offset, scale: Float, main: Color, primary: Set<MuscleGroup>, secondary: Set<MuscleGroup>) {
+    val whole = MuscleGroup.FULL_BODY in primary
+    withTransform({
+        translate(topLeft.x, topLeft.y)
+        scale(scale, scale, Offset.Zero)
+    }) {
+        drawPath(BodyPaths.outline, BodyMapColors.figure)
+        drawPath(BodyPaths.details(side), BodyMapColors.resting)
+        BodyPaths.muscles(side).forEach { (muscle, path) ->
+            drawPath(
+                path,
+                when {
+                    whole || muscle in primary -> main
+                    muscle in secondary || MuscleGroup.FULL_BODY in secondary -> BodyMapColors.helping
+                    else -> BodyMapColors.resting
+                },
+            )
+        }
+    }
+}
+
+/**
+ * One side of the body, as large as its space allows. With [onMuscle] the muscles can be tapped.
+ * It is a picture to screen readers, so every place that uses it offers the same choice as text too.
+ */
+@Composable
+fun BodyView(
+    side: BodySide,
+    primary: Set<MuscleGroup>,
+    modifier: Modifier = Modifier,
+    secondary: Set<MuscleGroup> = emptySet(),
+    onMuscle: ((MuscleGroup) -> Unit)? = null,
+) {
+    val main = MaterialTheme.colorScheme.primary
+    val tapped by rememberUpdatedState(onMuscle)
+    val touch = if (onMuscle == null) Modifier else Modifier.pointerInput(side) {
+        detectTapGestures { at ->
+            val scale = size.width / BodyFigure.WIDTH
+            BodyFigure.muscleAt(side, at.x / scale, at.y / scale, TAP_REACH.toPx() / scale)?.let { tapped?.invoke(it) }
+        }
+    }
+    Canvas(modifier.aspectRatio(BodyFigure.WIDTH / BodyFigure.HEIGHT).then(touch)) {
+        drawBody(side, Offset.Zero, size.width / BodyFigure.WIDTH, main, primary, secondary)
+    }
+}
+
+/** Front and back side by side. */
+@Composable
+fun BodyPair(
+    primary: Set<MuscleGroup>,
+    modifier: Modifier = Modifier,
+    secondary: Set<MuscleGroup> = emptySet(),
+    onMuscle: ((MuscleGroup) -> Unit)? = null,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        BodySide.entries.forEach { side ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                BodyView(side, primary, Modifier.height(260.dp).testTag("body_${side.name.lowercase()}"), secondary, onMuscle)
+                Caption(stringResource(if (side == BodySide.FRONT) R.string.exercise_front else R.string.exercise_back))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- One exercise
+
+/** What an exercise trains: the map, then the same as names. With [onMuscle] the names open more exercises for that muscle. */
 @Composable
 fun MuscleMap(
     primary: Set<MuscleGroup>,
     secondary: Set<MuscleGroup>,
     modifier: Modifier = Modifier,
+    onMuscle: ((MuscleGroup) -> Unit)? = null,
 ) {
-    val base = MaterialTheme.colorScheme.surfaceVariant
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = primaryColor.copy(alpha = 0.4f)
-    val fullBody = MuscleGroup.FULL_BODY in primary
     val description = stringResource(
         R.string.exercise_muscle_map_description,
         primary.labels(),
         secondary.labels().ifEmpty { stringResource(R.string.exercise_none) },
     )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        BodyPair(primary, Modifier.clearAndSetSemantics { contentDescription = description }, secondary)
+        MuscleNames(stringResource(R.string.exercise_primary), primary, MaterialTheme.colorScheme.primary, onMuscle)
+        if (secondary.isNotEmpty()) MuscleNames(stringResource(R.string.exercise_secondary), secondary, BodyMapColors.helping, onMuscle)
+    }
+}
 
-    Column(modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
-        Canvas(Modifier.fillMaxWidth().height(220.dp)) {
-            val scale = minOf(size.width / (FIGURE_WIDTH * 2 + FIGURE_GAP), size.height / FIGURE_HEIGHT)
-            val startX = (size.width - (FIGURE_WIDTH * 2 + FIGURE_GAP) * scale) / 2
-            listOf(frontRegions, backRegions).forEachIndexed { index, regions ->
-                val origin = Offset(startX + index * (FIGURE_WIDTH + FIGURE_GAP) * scale, 0f)
-                drawFigure(origin, scale, base)
-                regions.forEach { (muscle, rects) ->
-                    val color = when {
-                        fullBody || muscle in primary -> primaryColor
-                        muscle in secondary -> secondaryColor
-                        else -> null
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MuscleNames(
+    title: String,
+    muscles: Set<MuscleGroup>,
+    color: Color,
+    onMuscle: ((MuscleGroup) -> Unit)?,
+    label: @Composable (MuscleGroup) -> String = { stringResource(it.labelRes()) },
+) {
+    Column {
+        Caption(title)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            MuscleGroup.entries.filter { it in muscles }.forEach { muscle ->
+                // 40 dp to look at inside 48 dp to touch, like the chips.
+                Box(
+                    Modifier
+                        .height(TouchTarget.minimum)
+                        .clip(CircleShape)
+                        .then(
+                            if (onMuscle == null) Modifier
+                            else Modifier.clickable(onClickLabel = stringResource(R.string.muscle_see_exercises)) { onMuscle(muscle) },
+                        )
+                        .testTag("muscle_${muscle.name}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        Modifier
+                            .height(40.dp)
+                            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                            .padding(horizontal = Spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        Box(Modifier.size(10.dp).background(color, CircleShape))
+                        Text(label(muscle), style = MaterialTheme.typography.labelLarge)
                     }
-                    if (color != null) rects.forEach { drawOval(color, origin + it.topLeft * scale, it.size * scale) }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Caption(stringResource(R.string.exercise_front))
-            Caption(stringResource(R.string.exercise_back))
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterHorizontally),
-        ) {
-            LegendItem(primaryColor, stringResource(R.string.exercise_primary))
-            LegendItem(secondaryColor, stringResource(R.string.exercise_secondary))
-        }
     }
 }
 
-private fun DrawScope.drawFigure(origin: Offset, scale: Float, color: Color) {
-    drawCircle(color, radius = 10f * scale, center = origin + Offset(50f, 14f) * scale)
-    silhouette.forEach {
-        drawRoundRect(color, origin + it.topLeft * scale, it.size * scale, CornerRadius(6f * scale))
+// ---------------------------------------------------------------- Choosing several
+
+/** Choose any number of muscles, on the body or by name. */
+@Composable
+fun MusclePicker(
+    options: List<MuscleGroup>,
+    selected: Set<MuscleGroup>,
+    onToggle: (MuscleGroup) -> Unit,
+    modifier: Modifier = Modifier,
+    testTagPrefix: String? = null,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        // The names below say the same, so the picture is left out for screen readers.
+        BodyPair(selected, Modifier.clearAndSetSemantics { }, onMuscle = { if (it in options) onToggle(it) })
+        ChipGroup(options, isSelected = { it in selected }, label = { stringResource(it.labelRes()) }, onToggle = onToggle, testTagPrefix = testTagPrefix)
     }
 }
 
-private operator fun Size.times(scale: Float) = Size(width * scale, height * scale)
+// ---------------------------------------------------------------- Quick row
+
+/** The part of the figure a tile shows, chosen so the muscle fills it and the place on the body stays clear. */
+private fun closeUp(muscle: MuscleGroup): Rect {
+    val (x, y, size) = when (muscle) {
+        MuscleGroup.CHEST -> Triple(412f, 430f, 500f)
+        MuscleGroup.BACK -> Triple(412f, 440f, 560f)
+        MuscleGroup.SHOULDERS -> Triple(412f, 380f, 620f)
+        MuscleGroup.BICEPS -> Triple(200f, 510f, 360f)
+        MuscleGroup.TRICEPS -> Triple(200f, 510f, 360f)
+        MuscleGroup.FOREARMS -> Triple(140f, 690f, 360f)
+        MuscleGroup.ABS -> Triple(412f, 690f, 460f)
+        MuscleGroup.CORE -> Triple(412f, 660f, 440f)
+        MuscleGroup.QUADRICEPS -> Triple(412f, 1060f, 540f)
+        MuscleGroup.HAMSTRINGS -> Triple(412f, 1090f, 540f)
+        MuscleGroup.GLUTES -> Triple(412f, 810f, 460f)
+        MuscleGroup.CALVES -> Triple(412f, 1520f, 560f)
+        MuscleGroup.FULL_BODY -> Triple(412f, 916f, 1960f)
+    }
+    return Rect(Offset(x, y), size / 2)
+}
+
+/** A close-up of one muscle on the body, filling its space. */
+@Composable
+fun MusclePicture(muscle: MuscleGroup, modifier: Modifier = Modifier) {
+    val main = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        val part = closeUp(muscle)
+        val scale = size.minDimension / part.width
+        val topLeft = Offset(size.width / 2 - part.center.x * scale, size.height / 2 - part.center.y * scale)
+        clipRect { drawBody(BodyFigure.bestSide(muscle), topLeft, scale, main, setOf(muscle), emptySet()) }
+    }
+}
+
+/** Every muscle as a picture to tap; scrolls sideways to the edges of the screen. */
+@Composable
+fun MuscleRail(onMuscle: (MuscleGroup) -> Unit, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
+    LazyRow(modifier.testTag("muscle_rail"), contentPadding = contentPadding, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        items(MuscleGroup.entries, key = { it.name }) { muscle ->
+            Column(
+                Modifier
+                    .width(84.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable(onClickLabel = stringResource(R.string.muscle_see_exercises)) { onMuscle(muscle) }
+                    .testTag("rail_${muscle.name}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                MusclePicture(
+                    muscle,
+                    Modifier.size(84.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surface),
+                )
+                Text(
+                    stringResource(muscle.labelRes()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = Spacing.xs),
+                )
+            }
+        }
+    }
+}
 
 @Composable
-private fun Set<MuscleGroup>.labels(): String =
+internal fun Iterable<MuscleGroup>.labels(): String =
     MuscleGroup.entries.filter { it in this }.map { stringResource(it.labelRes()) }.joinToString(", ")
 
 @Composable
 private fun Caption(text: String) {
     Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun LegendItem(color: Color, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Box(Modifier.size(10.dp).background(color, CircleShape))
-        Caption(label)
-    }
 }

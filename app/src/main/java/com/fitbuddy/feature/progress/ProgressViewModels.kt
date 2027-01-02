@@ -10,6 +10,7 @@ import com.fitbuddy.domain.progress.ExerciseSession
 import com.fitbuddy.domain.progress.Measurement
 import com.fitbuddy.domain.progress.MeasurementRules
 import com.fitbuddy.domain.progress.MeasurementType
+import com.fitbuddy.domain.progress.MuscleWeek
 import com.fitbuddy.domain.progress.PeriodSummary
 import com.fitbuddy.domain.progress.PersonalRecord
 import com.fitbuddy.domain.progress.ProgressMath
@@ -43,6 +44,7 @@ data class ProgressUiState(
     val isLoading: Boolean = true,
     val thisWeek: PeriodSummary = PeriodSummary.EMPTY,
     val lastWeek: PeriodSummary = PeriodSummary.EMPTY,
+    val muscles: MuscleWeek = MuscleWeek(),
     val weeks: List<WeekCount> = emptyList(),
     val month: YearMonth = YearMonth.now(),
     val monthSummary: PeriodSummary = PeriodSummary.EMPTY,
@@ -62,11 +64,19 @@ private data class CalendarSelection(val month: YearMonth, val day: LocalDate?)
 class ProgressViewModel(
     history: HistoryRepository,
     measurements: MeasurementRepository,
+    exercises: ExerciseRepository,
     preferences: UserPreferencesRepository,
     private val clock: Clock = Clock(),
 ) : ViewModel() {
 
     private val selection = MutableStateFlow(CalendarSelection(YearMonth.from(clock.today()), null))
+
+    /** From the week the screen opened in; a week that starts later is part of it. */
+    private val training = combine(
+        history.observeTrainedExercises(ProgressMath.weekStart(clock.today()).atStartOfDay(clock.zone()).toInstant().toEpochMilli()),
+        exercises.observeExercises(),
+        ::Pair,
+    )
 
     val uiState: StateFlow<ProgressUiState> = combine(
         history.observeCompletedSessions(),
@@ -94,6 +104,8 @@ class ProgressViewModel(
             weightUnit = prefs.weightUnit,
             hasHistory = sessions.isNotEmpty(),
         )
+    }.combine(training) { state, (trained, catalog) ->
+        state.copy(muscles = ProgressMath.muscleWeek(trained, catalog, state.today, clock.zone()))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProgressUiState())
 
     fun showMonth(delta: Long) = selection.update { CalendarSelection(it.month.plusMonths(delta), null) }
@@ -104,8 +116,8 @@ class ProgressViewModel(
         const val RECENT = 5
         const val CHART_POINTS = 30
 
-        fun factory(history: HistoryRepository, measurements: MeasurementRepository, preferences: UserPreferencesRepository) =
-            viewModelFactory { initializer { ProgressViewModel(history, measurements, preferences) } }
+        fun factory(history: HistoryRepository, measurements: MeasurementRepository, exercises: ExerciseRepository, preferences: UserPreferencesRepository) =
+            viewModelFactory { initializer { ProgressViewModel(history, measurements, exercises, preferences) } }
     }
 }
 

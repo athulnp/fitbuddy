@@ -27,6 +27,7 @@ import com.fitbuddy.domain.model.ExperienceLevel
 import com.fitbuddy.domain.model.FitnessGoal
 import com.fitbuddy.domain.model.MovementPattern
 import com.fitbuddy.domain.model.MuscleGroup
+import com.fitbuddy.feature.library.MusclePicker
 import com.fitbuddy.domain.validation.ProfileError
 import com.fitbuddy.domain.validation.ProfileRules
 
@@ -142,10 +143,9 @@ fun PreferencesSection(
 ) {
     Column {
         FieldLabel(stringResource(R.string.field_focus_muscles))
-        ChipGroup(
+        MusclePicker(
             options = MuscleGroup.entries,
-            isSelected = { it in draft.preferredMuscles },
-            label = { stringResource(it.labelRes()) },
+            selected = draft.preferredMuscles,
             onToggle = { onChange(draft.copy(preferredMuscles = draft.preferredMuscles.toggle(it))) },
         )
         Spacer(Modifier.height(Spacing.lg))

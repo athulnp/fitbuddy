@@ -12,11 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,10 +47,11 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
-import com.fitbuddy.core.designsystem.component.SectionTitle
 import com.fitbuddy.core.designsystem.theme.Spacing
 import com.fitbuddy.core.designsystem.theme.TouchTarget
 import com.fitbuddy.core.media.AnimatedImageLoader
@@ -200,8 +200,6 @@ fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: Movement
     val videoFile = (state.videoState as? DownloadState.Ready)?.file
 
     FitBuddyCard(Modifier.testTag("demo_card")) {
-        SectionTitle(stringResource(R.string.demo_title))
-        Spacer(Modifier.height(Spacing.sm))
         val animation = state.animation
         val bundledAnimation = bundled
         val demo = realistic
@@ -218,9 +216,7 @@ fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: Movement
             AnimatedDemo(animationFile, container.animatedImageLoader, onCorrupt = { viewModel.onCorrupt(animation) })
         } else if (primary == DemoSource.BUNDLED_CLIP) {
             ClipDemo(exerciseId, exerciseName, onUnplayable = { clipUnplayable = true })
-            CreditNote(
-                demo?.clipCredit?.let { stringResource(R.string.demo_clip_credit_other, it) } ?: stringResource(R.string.demo_clip_credit),
-            )
+            demo?.clipCredit?.let { CreditNote(stringResource(R.string.demo_clip_credit, it)) }
         } else if (primary == DemoSource.BUNDLED_DRAWING && demo != null) {
             DrawingDemo(exerciseId, demo, exerciseName)
             CreditNote(stringResource(R.string.demo_drawing_credit))
@@ -237,7 +233,7 @@ fun ExerciseDemoCard(exerciseId: String, exerciseName: String, pattern: Movement
 /** The licence asks for credit where the picture is shown; full details are under Profile, About. */
 @Composable
 private fun CreditNote(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("demo_credit"))
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = Spacing.sm).testTag("demo_credit"))
 }
 
 /** The best demonstration that ships with the app, for places without room for downloads, such as the workout screen. */
@@ -348,7 +344,7 @@ private fun DownloadRow(
 
 @Composable
 private fun ActionButton(label: String, tag: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag(tag)) { Text(label) }
+    SecondaryButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag(tag)) { Text(label) }
 }
 
 @Composable
@@ -507,10 +503,10 @@ private fun VideoDemo(file: File, onError: (corrupt: Boolean) -> Unit) {
         modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("demo_video_player"),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Button(onClick = { if (isPlaying) player.pause() else player.play() }, modifier = Modifier.testTag("demo_video_toggle")) {
+        PrimaryButton(onClick = { if (isPlaying) player.pause() else player.play() }, modifier = Modifier.testTag("demo_video_toggle")) {
             Text(stringResource(if (isPlaying) R.string.demo_pause else R.string.demo_play))
         }
-        OutlinedButton(
+        SecondaryButton(
             onClick = {
                 player.seekTo(0)
                 player.play()

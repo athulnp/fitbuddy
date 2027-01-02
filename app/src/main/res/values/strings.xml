@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">FitBuddy</string>
-    <string name="tagline">Your personal workout companion — anywhere, anytime.</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_workouts">Workouts</string>
@@ -16,9 +15,9 @@
     <string name="home_today_title">Today\'s workout</string>
     <string name="home_weekly_title">This week</string>
     <string name="home_library_title">Exercise library</string>
-    <string name="home_library_description">Search exercises by muscle, equipment and location, all offline.</string>
+    <string name="home_library_description">Videos and steps for every exercise. Search by name, muscle or equipment.</string>
 
-    <string name="workouts_subtitle">Your routines and exercise library.</string>
+    <string name="workouts_subtitle">Find an exercise or build your own plan.</string>
     <string name="workouts_templates_title">Workout templates</string>
     <string name="workouts_templates_description">Create, edit, reorder and duplicate your own routines.</string>
 
@@ -39,4 +38,18 @@
     <string name="profile_about_title">About</string>
     <string name="profile_about_version">Version %1$s</string>
     <string name="profile_about_offline">Your data stays on this device.</string>
+
+    <string name="home_now">Now</string>
+    <string name="home_resume_detail">Pick up where you left off.</string>
+    <string name="home_rest_title">Rest day</string>
+    <string name="home_free_title">Ready when you are</string>
+    <string name="home_plan_week">Plan my week</string>
+    <string name="home_day_done">%1$s, workout done</string>
+    <string name="stat_workouts">Workouts</string>
+    <string name="stat_sets">Sets</string>
+    <string name="stat_time">Time</string>
+    <string name="workouts_import_short">Import</string>
+    <string name="plans_empty_title">No plans yet</string>
+    <string name="progress_empty_title">Your progress starts here</string>
+    <string name="profile_incomplete">Add your goals and experience, so generated plans fit you.</string>
 </resources>

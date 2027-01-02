@@ -1,5 +1,12 @@
 package com.fitbuddy.feature.workout
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import com.fitbuddy.core.designsystem.theme.RecordGold
+import com.fitbuddy.core.designsystem.component.StatTile
+import com.fitbuddy.core.designsystem.component.IconBadge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +33,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fitbuddy.core.designsystem.component.PrimaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
@@ -172,11 +179,13 @@ fun SessionSummaryScreen(sessionId: Long, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item(key = "title") {
+                IconBadge(R.drawable.ic_check, size = 64.dp, container = MaterialTheme.colorScheme.primary, tint = MaterialTheme.colorScheme.onPrimary)
+                Spacer(Modifier.height(Spacing.md))
                 Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
             }
             sessionDetails(state, onOpenExercise = null)
         }
-        Button(
+        PrimaryButton(
             onClick = onDone,
             modifier = Modifier
                 .fillMaxWidth()
@@ -218,20 +227,23 @@ private fun LazyListScope.sessionDetails(state: SummaryUiState, onOpenExercise: 
         }
     }
     item(key = "stats") {
-        FitBuddyCard(Modifier.testTag("summary_stats")) {
-            Stat(stringResource(R.string.summary_duration), formatClock(summary.durationMillis), "summary_duration")
-            Stat(stringResource(R.string.summary_exercises), summary.completedExercises.toString(), "summary_exercises")
-            Stat(stringResource(R.string.summary_sets), summary.completedSets.toString(), "summary_sets")
-            Stat(stringResource(R.string.summary_reps), summary.totalReps.toString(), "summary_reps")
-            if (summary.totalSeconds > 0) {
-                Stat(stringResource(R.string.summary_time_held), formatClock(summary.totalSeconds * 1_000L), "summary_seconds")
-            }
+        val stats = buildList {
+            add(Stat(stringResource(R.string.summary_duration), formatClock(summary.durationMillis), "summary_duration"))
+            add(Stat(stringResource(R.string.summary_exercises), summary.completedExercises.toString(), "summary_exercises"))
+            add(Stat(stringResource(R.string.summary_sets), summary.completedSets.toString(), "summary_sets"))
+            add(Stat(stringResource(R.string.summary_reps), summary.totalReps.toString(), "summary_reps"))
+            if (summary.totalSeconds > 0) add(Stat(stringResource(R.string.summary_time_held), formatClock(summary.totalSeconds * 1_000L), "summary_seconds"))
             if (summary.volumeKg > 0) {
-                Stat(
-                    stringResource(R.string.summary_volume),
-                    "${formatWeightNumber(WeightConversion.fromKg(summary.volumeKg, state.weightUnit))} ${unitLabel(state.weightUnit)}",
-                    "summary_volume",
-                )
+                val volume = "${formatWeightNumber(WeightConversion.fromKg(summary.volumeKg, state.weightUnit))} ${unitLabel(state.weightUnit)}"
+                add(Stat(stringResource(R.string.summary_volume), volume, "summary_volume"))
+            }
+        }
+        Column(Modifier.testTag("summary_stats"), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            stats.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    pair.forEach { stat -> StatTile(stat.value, stat.label, valueTag = stat.tag) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
             }
         }
     }
@@ -242,11 +254,18 @@ private fun LazyListScope.sessionDetails(state: SummaryUiState, onOpenExercise: 
                 Text(stringResource(R.string.summary_records_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             state.records.forEach { record ->
-                Text(
-                    "${record.exerciseName}: ${recordLabel(record.type)} ${recordValue(record, state.weightUnit)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("summary_record_${record.type}"),
-                )
+                Row(
+                    Modifier.padding(top = Spacing.md).semantics(mergeDescendants = true) { }.testTag("summary_record_${record.type}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                ) {
+                    IconBadge(R.drawable.ic_trophy, size = 40.dp, container = RecordGold.copy(alpha = 0.16f), tint = RecordGold)
+                    Column(Modifier.weight(1f)) {
+                        Text(record.exerciseName, style = MaterialTheme.typography.titleSmall)
+                        Text(recordLabel(record.type), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(recordValue(record, state.weightUnit), style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
     }
@@ -283,10 +302,4 @@ private fun LazyListScope.sessionDetails(state: SummaryUiState, onOpenExercise: 
     }
 }
 
-@Composable
-private fun Stat(label: String, value: String, tag: String) {
-    Row(Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag(tag))
-    }
-}
+private class Stat(val label: String, val value: String, val tag: String)

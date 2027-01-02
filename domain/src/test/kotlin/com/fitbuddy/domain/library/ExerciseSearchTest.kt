@@ -37,6 +37,12 @@ class ExerciseSearchTest {
     }
 
     @Test
+    fun `the closest names come first`() {
+        val rows = listOf(exercise("A", "Chest-supported T-bar row"), exercise("B", "T-bar row, wide grip"), exercise("C", "T-bar row"))
+        assertEquals(listOf("C", "B", "A"), ExerciseSearch.filter(rows, ExerciseFilter(query = "t-bar row")).map { it.id })
+    }
+
+    @Test
     fun `search ignores case, punctuation and word order`() {
         assertEquals(listOf("EX1"), ids(ExerciseFilter(query = "PUSH UP")))
         assertEquals(listOf("EX2"), ids(ExerciseFilter(query = "press bench")))

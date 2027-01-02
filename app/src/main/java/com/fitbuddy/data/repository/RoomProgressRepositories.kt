@@ -11,6 +11,7 @@ import com.fitbuddy.domain.progress.MeasurementType
 import com.fitbuddy.domain.progress.PersonalRecord
 import com.fitbuddy.domain.progress.SessionStats
 import com.fitbuddy.domain.progress.SetPerformance
+import com.fitbuddy.domain.progress.TrainedExercise
 import com.fitbuddy.domain.repository.HistoryRepository
 import com.fitbuddy.domain.repository.MeasurementRepository
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,9 @@ class RoomHistoryRepository(private val dao: ProgressDao) : HistoryRepository {
 
     override fun observeExerciseHistory(exerciseId: String): Flow<List<ExerciseSession>> =
         dao.observeExerciseSets(exerciseId).map(::group).flowOn(Dispatchers.Default)
+
+    override fun observeTrainedExercises(since: Long): Flow<List<TrainedExercise>> =
+        dao.observeTrainedExercises(since).map { rows -> rows.map { TrainedExercise(it.exerciseId, it.startedAt, it.sets) } }
 
     override fun observeRecords(): Flow<List<PersonalRecord>> = dao.observeRecords().map { it.map(PersonalRecordEntity::toDomain) }
 

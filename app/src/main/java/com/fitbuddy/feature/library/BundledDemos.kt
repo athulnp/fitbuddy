@@ -5,22 +5,25 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
 import android.view.TextureView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.padding
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,13 +70,13 @@ import kotlinx.serialization.json.Json
 
 /**
  * The realistic demonstrations shipped for one exercise: a short clip of a person
- * (filmed or 3D animated), and/or anatomical drawings of its positions. Built by `tools/exercises`; sources
+ * (3D animated), and/or anatomical drawings of its positions. Built by `tools/exercises`; sources
  * and licences are in `docs/CREDITS.md`.
  */
 @Serializable
 data class BundledDemo(
     val clip: Boolean = false,
-    /** Author, source and licence of the clip, when it is not from wger like most. */
+    /** Who made the clip, and its licence when it is not FitBuddy's own. */
     val clipCredit: String? = null,
     /** Number of drawings, in the order of the movement. */
     val drawings: Int = 0,
@@ -155,7 +158,7 @@ fun ExerciseThumbnail(exercise: Exercise, modifier: Modifier = Modifier) {
         Image(
             bitmap,
             contentDescription = null, // The name next to it describes it.
-            modifier = modifier.clip(RoundedCornerShape(8.dp)),
+            modifier = modifier.clip(RoundedCornerShape(12.dp)),
             contentScale = if (isPhoto) ContentScale.Crop else ContentScale.Fit,
             colorFilter = if (isPhoto) null else ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
         )
@@ -244,7 +247,7 @@ fun ClipDemo(exerciseId: String, exerciseName: String, onUnplayable: () -> Unit,
         }
     }
     val description = stringResource(R.string.demo_clip_description, exerciseName)
-    Column(modifier) {
+    Box(modifier) {
         // A TextureView scrolls and clips with the list and works inside dialogs.
         AndroidView(
             factory = { TextureView(it) },
@@ -260,8 +263,15 @@ fun ClipDemo(exerciseId: String, exerciseName: String, onUnplayable: () -> Unit,
                     clipShowing = showing
                 },
         )
-        TextButton(onClick = { wanted = !wanted }, modifier = Modifier.testTag("demo_clip_toggle")) {
-            Text(stringResource(if (wanted) R.string.demo_pause else R.string.demo_play))
+        FilledIconButton(
+            onClick = { wanted = !wanted },
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black.copy(alpha = 0.6f), contentColor = Color.White),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.xs).testTag("demo_clip_toggle"),
+        ) {
+            Icon(
+                painterResource(if (wanted) R.drawable.ic_pause else R.drawable.ic_play),
+                stringResource(if (wanted) R.string.demo_pause else R.string.demo_play),
+            )
         }
     }
 }

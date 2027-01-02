@@ -69,23 +69,34 @@ class ExerciseLibraryViewModelTest {
         assertEquals(listOf("EX1", "EX3"), viewModel.uiState.first { it.filters.locationId == 7L }.results.map { it.id })
 
         viewModel.toggleMuscle(MuscleGroup.CHEST)
-        assertEquals(listOf("EX1"), viewModel.uiState.first { it.filters.activeCount == 2 }.results.map { it.id })
+        assertEquals(listOf("EX1"), viewModel.uiState.first { it.filters.muscles.isNotEmpty() }.results.map { it.id })
 
         viewModel.clearFilters()
-        assertEquals(listOf("EX1", "EX2", "EX3"), viewModel.uiState.first { it.filters.activeCount == 0 }.results.map { it.id })
+        assertEquals(listOf("EX1", "EX2", "EX3"), viewModel.uiState.first { it.filters == LibraryFilters() }.results.map { it.id })
     }
 
     @Test
-    fun `shows exercises with video first and the others on request`() = runWithState {
+    fun `lists exercises with a video first and the others after them`() = runWithState {
         videoIds = setOf("EX2")
-        val first = viewModel.uiState.first { !it.isLoading }
-        assertEquals(listOf("EX2"), first.results.map { it.id })
-        assertEquals(2, first.hiddenWithoutVideo)
+        assertEquals(listOf("EX2", "EX1", "EX3"), resultIds())
+    }
 
-        viewModel.toggleVideoOnly()
-        val all = viewModel.uiState.first { !it.filters.videoOnly }
-        assertEquals(listOf("EX2", "EX1", "EX3"), all.results.map { it.id })
-        assertEquals(0, all.hiddenWithoutVideo)
+    @Test
+    fun `a muscle lists its own exercises and, apart, those it helps with`() = runTest {
+        val dip = exercise("EX4", "Dip", muscle = MuscleGroup.TRICEPS).copy(secondaryMuscles = setOf(MuscleGroup.CHEST))
+        val repository = FakeExerciseRepository(exercises.observeExercises().first() + dip)
+        val model = ExerciseLibraryViewModel(repository, locations, { videoIds }, initialMuscle = MuscleGroup.CHEST)
+        val collector = backgroundScope.launch { model.uiState.collect {} }
+
+        val chest = model.uiState.first { !it.isLoading }
+        assertEquals(listOf("EX1", "EX2"), chest.results.map { it.id })
+        assertEquals(listOf("EX4"), chest.alsoWorks.map { it.id })
+
+        model.clearMuscles()
+        val all = model.uiState.first { it.filters.muscles.isEmpty() }
+        assertEquals(4, all.results.size)
+        assertEquals(emptyList<Exercise>(), all.alsoWorks)
+        collector.cancel()
     }
 
     @Test

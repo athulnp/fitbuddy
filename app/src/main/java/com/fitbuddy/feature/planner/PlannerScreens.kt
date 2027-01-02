@@ -1,5 +1,10 @@
 package com.fitbuddy.feature.planner
 
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.feature.library.ExerciseThumbnail
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +23,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ChipGroup
@@ -132,30 +137,6 @@ fun PlanEditorScreen(
                     testTag = "plan_name",
                 )
             }
-            item(key = "split") {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    Text(stringResource(R.string.plan_split), style = MaterialTheme.typography.titleSmall)
-                    ChipGroup(
-                        options = SplitType.entries,
-                        isSelected = { it == plan.splitType },
-                        label = { stringResource(it.labelRes()) },
-                        onToggle = viewModel::setSplit,
-                    )
-                }
-            }
-            if (state.locations.isNotEmpty()) {
-                item(key = "location") {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        Text(stringResource(R.string.plan_location), style = MaterialTheme.typography.titleSmall)
-                        ChipGroup(
-                            options = listOf<Long?>(null) + state.locations.map { it.id },
-                            isSelected = { it == plan.locationId },
-                            label = { id -> state.locations.find { it.id == id }?.name ?: stringResource(R.string.plan_location_any) },
-                            onToggle = viewModel::setLocation,
-                        )
-                    }
-                }
-            }
             item(key = "days_title") { SectionTitle(stringResource(R.string.plan_days)) }
             itemsIndexed(state.days, key = { _, day -> "day_${day.id}" }) { index, day ->
                 ReorderableCard(
@@ -185,10 +166,34 @@ fun PlanEditorScreen(
             }
             if (state.days.size < WorkoutRules.MAX_DAYS_PER_PLAN) {
                 item(key = "add_day") {
-                    OutlinedButton(
+                    SecondaryButton(
                         onClick = { viewModel.addDay { number -> resources.getString(R.string.plan_day_default, number) } },
                         modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("plan_add_day"),
                     ) { Text(stringResource(R.string.plan_add_day)) }
+                }
+            }
+            item(key = "split") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Text(stringResource(R.string.plan_split), style = MaterialTheme.typography.titleSmall)
+                    ChipGroup(
+                        options = SplitType.entries,
+                        isSelected = { it == plan.splitType },
+                        label = { stringResource(it.labelRes()) },
+                        onToggle = viewModel::setSplit,
+                    )
+                }
+            }
+            if (state.locations.isNotEmpty()) {
+                item(key = "location") {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        Text(stringResource(R.string.plan_location), style = MaterialTheme.typography.titleSmall)
+                        ChipGroup(
+                            options = listOf<Long?>(null) + state.locations.map { it.id },
+                            isSelected = { it == plan.locationId },
+                            label = { id -> state.locations.find { it.id == id }?.name ?: stringResource(R.string.plan_location_any) },
+                            onToggle = viewModel::setLocation,
+                        )
+                    }
                 }
             }
             autosaveNote()
@@ -242,12 +247,6 @@ fun WorkoutDayScreen(
             onBack = onBack,
             actions = {
                 if (state.day != null) {
-                    // Opens the running workout instead if one is in progress.
-                    TextButton(
-                        onClick = { scope.launch { onStartWorkout(container.workoutSessionRepository.startFromDay(dayId)) } },
-                        enabled = state.rows.isNotEmpty(),
-                        modifier = Modifier.testTag("day_start"),
-                    ) { Text(stringResource(R.string.workout_start)) }
                     IconButton(
                         onClick = { viewModel.duplicate({ resources.getString(R.string.plan_copy_name, it) }, onOpenDay) },
                         modifier = Modifier.testTag("day_duplicate"),
@@ -295,6 +294,16 @@ fun WorkoutDayScreen(
                     }
                 }
             }
+            if (state.rows.isNotEmpty()) {
+                item(key = "start") {
+                    // Opens the running workout instead if one is in progress.
+                    PrimaryButton(
+                        onClick = { scope.launch { onStartWorkout(container.workoutSessionRepository.startFromDay(dayId)) } },
+                        modifier = Modifier.fillMaxWidth().testTag("day_start"),
+                        icon = R.drawable.ic_play,
+                    ) { Text(stringResource(R.string.workout_start)) }
+                }
+            }
             val location = state.location
             if (location != null && state.unavailable.isNotEmpty()) {
                 item(key = "unavailable") {
@@ -318,6 +327,7 @@ fun WorkoutDayScreen(
                     canMoveDown = index < state.rows.lastIndex,
                     onMove = { viewModel.move(row.planned.id, it) },
                     testTag = "planned_${row.planned.exerciseId}",
+                    leading = { row.exercise?.let { ExerciseThumbnail(it, Modifier.size(72.dp)) } },
                     trailing = {
                         IconButton(onClick = { viewModel.remove(row.planned.id) }, modifier = Modifier.testTag("remove_${row.planned.exerciseId}")) {
                             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.exercise_remove, exerciseName))
@@ -334,7 +344,7 @@ fun WorkoutDayScreen(
             }
             item(key = "add_exercise") {
                 if (state.canAddExercise) {
-                    OutlinedButton(
+                    SecondaryButton(
                         onClick = { onAddExercise(state.location?.id) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("day_add_exercise"),
                     ) { Text(stringResource(R.string.day_add_exercise)) }
@@ -519,12 +529,20 @@ private fun ReorderableCard(
     canMoveDown: Boolean,
     onMove: (Int) -> Unit,
     testTag: String,
+    leading: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     FitBuddyCard(Modifier.testTag(testTag)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clickable(onClick = onClick)) { content() }
+            Row(
+                Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable(onClick = onClick).heightIn(min = 72.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                leading()
+                Column(Modifier.weight(1f)) { content() }
+            }
             Column {
                 IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
                     Icon(painterResource(R.drawable.ic_arrow_up), stringResource(R.string.action_move_up))

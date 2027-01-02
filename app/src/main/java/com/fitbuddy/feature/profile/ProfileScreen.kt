@@ -1,5 +1,21 @@
 package com.fitbuddy.feature.profile
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import com.fitbuddy.core.designsystem.component.Tag
+import com.fitbuddy.core.designsystem.component.SupportingText
+import com.fitbuddy.core.designsystem.component.SecondaryButton
+import com.fitbuddy.core.designsystem.component.IconBadge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -104,6 +120,7 @@ fun ProfileContent(
                 title = stringResource(R.string.media_title),
                 description = stringResource(R.string.media_description),
                 actionLabel = stringResource(R.string.media_manage),
+                icon = R.drawable.ic_download,
                 onClick = onManageMedia,
                 modifier = Modifier.testTag("profile_media"),
             )
@@ -113,6 +130,7 @@ fun ProfileContent(
                 title = stringResource(R.string.profile_backup_title),
                 description = stringResource(R.string.profile_backup_description),
                 actionLabel = stringResource(R.string.backup_open),
+                icon = R.drawable.ic_backup,
                 onClick = onOpenBackup,
                 modifier = Modifier.testTag("profile_backup"),
             )
@@ -121,8 +139,8 @@ fun ProfileContent(
             FitBuddyCard {
                 SectionTitle(stringResource(R.string.profile_about_title))
                 Spacer(Modifier.height(Spacing.xs))
-                SecondaryText(stringResource(R.string.profile_about_version, BuildConfig.VERSION_NAME))
-                SecondaryText(stringResource(R.string.profile_about_offline))
+                SupportingText(stringResource(R.string.profile_about_version, BuildConfig.VERSION_NAME))
+                SupportingText(stringResource(R.string.profile_about_offline))
                 var showCredits by rememberSaveable { mutableStateOf(false) }
                 TextButton(
                     onClick = { showCredits = true },
@@ -144,10 +162,10 @@ private fun CreditsDialog(onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(stringResource(R.string.credits_everkinetic))
                 Link("https://github.com/everkinetic/data")
-                Text(stringResource(R.string.credits_wger))
-                Link("https://wger.de")
                 Text(stringResource(R.string.credits_changes))
                 Link("https://creativecommons.org/licenses/by-sa/4.0/", stringResource(R.string.credits_licence))
+                Text(stringResource(R.string.credits_videos))
+                Link("https://static.makehumancommunity.org")
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
@@ -165,64 +183,67 @@ private fun Link(url: String, label: String = url) {
     )
 }
 
-@Composable
-private fun CardHeader(title: String, action: String, onAction: () -> Unit, actionTag: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SectionTitle(title, Modifier.weight(1f))
-        TextButton(
-            onClick = onAction,
-            modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag(actionTag),
-        ) { Text(action) }
-    }
-}
-
+/** Who this is: initial, name, and the answers that shape the plans. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProfileSummaryCard(profile: UserProfile?, onEdit: () -> Unit) {
-    val notSet = stringResource(R.string.profile_not_set)
+    val name = profile?.displayName
     FitBuddyCard {
-        CardHeader(
-            title = profile?.displayName ?: stringResource(R.string.profile_your_profile),
-            action = stringResource(R.string.action_edit),
-            onAction = onEdit,
-            actionTag = "profile_edit",
-        )
-        SecondaryText(
-            stringResource(
-                R.string.profile_summary_experience,
-                profile?.experience?.let { stringResource(it.labelRes()) } ?: notSet,
-            ),
-        )
-        val goals = profile?.goals.orEmpty()
-            .sortedBy { it.ordinal }
-            .map { stringResource(it.labelRes()) }
-        SecondaryText(stringResource(R.string.profile_summary_goals, goals.joinToString().ifEmpty { notSet }))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Box(
+                Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (name.isNullOrBlank()) {
+                    Icon(painterResource(R.drawable.ic_nav_profile), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Text(
+                        name.take(1).uppercase(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.clearAndSetSemantics { },
+                    )
+                }
+            }
+            Text(
+                name ?: stringResource(R.string.profile_your_profile),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            SecondaryButton(onClick = onEdit, modifier = Modifier.testTag("profile_edit")) { Text(stringResource(R.string.action_edit)) }
+        }
+        val experience = profile?.experience
+        val goals = profile?.goals.orEmpty().sortedBy { it.ordinal }.map { stringResource(it.labelRes()) }
         val days = profile?.daysPerWeek
         val minutes = profile?.sessionMinutes
-        if (days != null) {
-            SecondaryText(
-                if (minutes != null) {
-                    stringResource(R.string.profile_summary_availability_minutes, days, minutes)
-                } else {
-                    stringResource(R.string.profile_summary_availability, days)
-                },
-            )
+        Spacer(Modifier.height(Spacing.md))
+        if (experience == null && goals.isEmpty() && days == null) {
+            SupportingText(stringResource(R.string.profile_incomplete))
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                if (experience != null) Tag(stringResource(experience.labelRes()))
+                goals.forEach { Tag(it) }
+                if (days != null) {
+                    Tag(
+                        if (minutes != null) stringResource(R.string.profile_summary_availability_minutes, days, minutes)
+                        else stringResource(R.string.profile_summary_availability, days),
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun LocationsSummaryCard(locations: List<WorkoutLocation>, onManage: () -> Unit) {
-    FitBuddyCard {
-        CardHeader(
-            title = stringResource(R.string.profile_locations_title),
-            action = stringResource(R.string.action_manage),
-            onAction = onManage,
-            actionTag = "locations_manage",
-        )
-        locations.forEach { location ->
-            SecondaryText("${location.name} · ${equipmentSummary(location)}")
-        }
-    }
+    ActionCard(
+        title = stringResource(R.string.profile_locations_title),
+        description = locations.map { "${it.name} · ${equipmentSummary(it)}" }.joinToString("\n").ifEmpty { null },
+        actionLabel = stringResource(R.string.action_manage),
+        icon = R.drawable.ic_pin,
+        onClick = onManage,
+        modifier = Modifier.testTag("locations_manage"),
+    )
 }
 
 @Composable
@@ -233,20 +254,14 @@ fun equipmentSummary(location: WorkoutLocation): String =
         stringResource(R.string.equipment_count, location.equipmentIds.size)
     }
 
-@Composable
-private fun SecondaryText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnitsCard(selected: WeightUnit?, onSelected: (WeightUnit) -> Unit) {
     FitBuddyCard {
-        SectionTitle(stringResource(R.string.profile_units_title))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            IconBadge(R.drawable.ic_scale)
+            SectionTitle(stringResource(R.string.profile_units_title))
+        }
         Spacer(Modifier.height(Spacing.md))
         val units = WeightUnit.entries
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

@@ -33,12 +33,10 @@ data class LibraryFilters(
     val equipmentIds: Set<String> = emptySet(),
     val difficulties: Set<Difficulty> = emptySet(),
     val locationId: Long? = null,
-    /** Only exercises shown by a real person. On at first, so demonstrations look alike; has its own chip, so not counted. */
-    val videoOnly: Boolean = true,
 ) {
+    /** Choices made in the filter sheet. Muscles are not counted: their chips are always in view. */
     val activeCount: Int
-        get() = listOf(muscles.isNotEmpty(), equipmentIds.isNotEmpty(), difficulties.isNotEmpty(), locationId != null)
-            .count { it }
+        get() = equipmentIds.size + difficulties.size + (if (locationId != null) 1 else 0)
 }
 
 data class ExerciseLibraryUiState(
@@ -46,8 +44,8 @@ data class ExerciseLibraryUiState(
     val filters: LibraryFilters = LibraryFilters(),
     /** With video first, then the rest, each in catalogue order. */
     val results: List<Exercise> = emptyList(),
-    /** How many more exercises match when those without a video are shown too. */
-    val hiddenWithoutVideo: Int = 0,
+    /** With muscles chosen: exercises that match everything else and train one of them as a helper. */
+    val alsoWorks: List<Exercise> = emptyList(),
     val locations: List<WorkoutLocation> = emptyList(),
     /** Only equipment that some exercise actually uses, in catalogue order. */
     val equipmentOptions: List<Equipment> = emptyList(),
@@ -59,13 +57,14 @@ class ExerciseLibraryViewModel(
     locationRepository: LocationRepository,
     videoIds: suspend () -> Set<String>,
     initialLocationId: Long? = null,
+    initialMuscle: MuscleGroup? = null,
 ) : ViewModel() {
 
     // Compose state, not a flow round trip, so the text field never lags or jumps.
     var query by mutableStateOf("")
         private set
 
-    private val filters = MutableStateFlow(LibraryFilters(locationId = initialLocationId))
+    private val filters = MutableStateFlow(LibraryFilters(muscles = setOfNotNull(initialMuscle), locationId = initialLocationId))
 
     val uiState: StateFlow<ExerciseLibraryUiState> = combine(
         exerciseRepository.observeExercises().map { it to videoIds() },
@@ -79,14 +78,15 @@ class ExerciseLibraryViewModel(
         val used = exercises.flatMapTo(mutableSetOf()) { it.equipmentOrBodyweight }
         val matching = ExerciseSearch.filter(
             exercises,
-            ExerciseFilter(query, filters.muscles, filters.equipmentIds, filters.difficulties, location),
-        )
-        val (video, other) = matching.partition { it.id in withVideo }
+            ExerciseFilter(query, emptySet(), filters.equipmentIds, filters.difficulties, location),
+        ).let { found -> found.partition { it.id in withVideo } }.let { (video, other) -> video + other }
+        val muscles = filters.muscles
+        val (main, rest) = matching.partition { muscles.isEmpty() || it.primaryMuscles.any(muscles::contains) }
         ExerciseLibraryUiState(
             isLoading = false,
             filters = filters.copy(locationId = location?.id),
-            results = if (filters.videoOnly) video else video + other,
-            hiddenWithoutVideo = if (filters.videoOnly) other.size else 0,
+            results = main,
+            alsoWorks = rest.filter { it.secondaryMuscles.any(muscles::contains) },
             locations = locations,
             equipmentOptions = catalog.filter { it.id in used },
             equipmentNames = catalog.associate { it.id to it.name },
@@ -110,11 +110,14 @@ class ExerciseLibraryViewModel(
     fun toggleLocation(id: Long) =
         filters.update { it.copy(locationId = if (it.locationId == id) null else id) }
 
-    fun toggleVideoOnly() = filters.update { it.copy(videoOnly = !it.videoOnly) }
+    fun clearMuscles() = filters.update { it.copy(muscles = emptySet()) }
 
-    /** Shows the whole catalogue, exercises without a video included. */
+    /** Clears the filter sheet only; the search and the muscles stay. */
+    fun clearSheet() = filters.update { LibraryFilters(muscles = it.muscles) }
+
+    /** Back to the whole catalogue. */
     fun clearFilters() {
-        filters.value = LibraryFilters(videoOnly = false)
+        filters.value = LibraryFilters()
         query = ""
     }
 
@@ -128,6 +131,9 @@ class ExerciseLibraryViewModel(
             locationRepository: LocationRepository,
             videoIds: suspend () -> Set<String>,
             initialLocationId: Long? = null,
-        ) = viewModelFactory { initializer { ExerciseLibraryViewModel(exerciseRepository, locationRepository, videoIds, initialLocationId) } }
+            initialMuscle: MuscleGroup? = null,
+        ) = viewModelFactory {
+            initializer { ExerciseLibraryViewModel(exerciseRepository, locationRepository, videoIds, initialLocationId, initialMuscle) }
+        }
     }
 }

@@ -20,9 +20,12 @@ private val FitBuddyDarkColorScheme = darkColorScheme(
     surfaceVariant = FitBuddyColors.SurfaceRaised,
     onSurfaceVariant = FitBuddyColors.TextSecondary,
     surfaceContainer = FitBuddyColors.Surface,
+    surfaceContainerLowest = FitBuddyColors.Background,
+    surfaceContainerLow = FitBuddyColors.Surface,
     surfaceContainerHigh = FitBuddyColors.SurfaceRaised,
+    surfaceContainerHighest = FitBuddyColors.SurfaceHighest,
     outline = FitBuddyColors.Outline,
-    outlineVariant = FitBuddyColors.Outline,
+    outlineVariant = FitBuddyColors.OutlineSoft,
     error = FitBuddyColors.Error,
     onError = FitBuddyColors.OnError,
 )

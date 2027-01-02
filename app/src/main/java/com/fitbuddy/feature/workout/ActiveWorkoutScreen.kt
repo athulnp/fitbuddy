@@ -1,5 +1,14 @@
 package com.fitbuddy.feature.workout
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
+import androidx.annotation.DrawableRes
+import com.fitbuddy.feature.library.ExerciseThumbnail
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -23,13 +32,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +69,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ChipGroup
@@ -172,13 +180,13 @@ fun ActiveWorkoutScreen(
                 }
             }
             item(key = "add_exercise") {
-                OutlinedButton(
+                SecondaryButton(
                     onClick = { onAddExercise(session.locationId) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("active_add_exercise"),
                 ) { Text(stringResource(R.string.workout_add_exercise)) }
             }
             item(key = "notes") {
-                OutlinedButton(
+                SecondaryButton(
                     onClick = { dialog = WorkoutDialog.NOTES },
                     modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("active_notes"),
                 ) {
@@ -341,7 +349,7 @@ private fun WorkoutHeader(
                 Icon(painterResource(R.drawable.ic_play), contentDescription = stringResource(R.string.workout_resume))
             }
         }
-        TextButton(onClick = onFinish, modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("active_finish")) {
+        SecondaryButton(onClick = onFinish, modifier = Modifier.padding(end = Spacing.sm).testTag("active_finish")) {
             Text(stringResource(R.string.workout_finish))
         }
     }
@@ -364,7 +372,7 @@ private fun ProgressRow(session: WorkoutSession, exerciseIndex: Int) {
         LinearProgressIndicator(
             progress = { progress.fraction },
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(6.dp),
         )
         Text(
             stringResource(
@@ -383,13 +391,17 @@ private fun ProgressRow(session: WorkoutSession, exerciseIndex: Int) {
 
 @Composable
 private fun PausedBanner(onResume: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().padding(Spacing.screenGutter, Spacing.sm)) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(Spacing.screenGutter, Spacing.sm),
+    ) {
         Row(Modifier.padding(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.workout_paused), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.workout_paused_hint), style = MaterialTheme.typography.bodySmall)
             }
-            Button(
+            PrimaryButton(
                 onClick = onResume,
                 modifier = Modifier.heightIn(min = TouchTarget.workoutControl).testTag("paused_resume"),
             ) { Text(stringResource(R.string.workout_resume)) }
@@ -425,11 +437,11 @@ private fun RestBanner(session: WorkoutSession, now: State<Long>, onAdd: () -> U
                         modifier = Modifier.testTag("rest_remaining"),
                     )
                 }
-                OutlinedButton(onClick = onAdd, modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("rest_add")) {
+                SecondaryButton(onClick = onAdd, modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("rest_add")) {
                     Text(stringResource(R.string.workout_rest_add))
                 }
                 Spacer(Modifier.size(Spacing.sm))
-                Button(onClick = onSkip, modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("rest_skip")) {
+                PrimaryButton(onClick = onSkip, modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("rest_skip")) {
                     Text(stringResource(R.string.workout_rest_skip))
                 }
             }
@@ -463,6 +475,7 @@ private fun ExerciseCard(
             IconButton(onClick = onPrevious, enabled = state.exerciseIndex > 0, modifier = Modifier.testTag("exercise_prev")) {
                 Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.workout_previous_exercise))
             }
+            if (catalogEntry != null) ExerciseThumbnail(catalogEntry, Modifier.padding(end = Spacing.md).size(56.dp))
             Column(Modifier.weight(1f)) {
                 Text(exercise.exerciseName, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("active_exercise_name"))
                 if (catalogEntry != null) {
@@ -479,7 +492,8 @@ private fun ExerciseCard(
         }
         Text(
             stringResource(R.string.workout_target, targetsText(exercise.targets, state.weightUnit)),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = Spacing.sm),
             color = MaterialTheme.colorScheme.primary,
         )
         val last = state.lastPerformance
@@ -495,13 +509,32 @@ private fun ExerciseCard(
         if (exercise.skipped) {
             Text(stringResource(R.string.workout_skipped), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
-        Row {
-            TextButton(onClick = onHowTo, modifier = Modifier.testTag("active_how_to")) { Text(stringResource(R.string.workout_how_to)) }
-            TextButton(onClick = onReplace, modifier = Modifier.testTag("active_replace")) { Text(stringResource(R.string.workout_replace)) }
-            TextButton(onClick = onSkip, modifier = Modifier.testTag("active_skip")) {
-                Text(stringResource(if (exercise.skipped) R.string.workout_unskip else R.string.workout_skip))
-            }
+        Spacer(Modifier.height(Spacing.md))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            ExerciseAction(stringResource(R.string.workout_how_to), R.drawable.ic_play, "active_how_to", onHowTo)
+            ExerciseAction(stringResource(R.string.workout_replace), R.drawable.ic_swap, "active_replace", onReplace)
+            ExerciseAction(stringResource(if (exercise.skipped) R.string.workout_unskip else R.string.workout_skip), R.drawable.ic_skip, "active_skip", onSkip)
         }
+    }
+}
+
+/** Icon over label, three across: big enough to hit with a tired hand. */
+@Composable
+private fun RowScope.ExerciseAction(label: String, @DrawableRes icon: Int, tag: String, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .weight(1f)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = TouchTarget.button)
+            .padding(vertical = Spacing.sm)
+            .testTag(tag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }
 
@@ -539,23 +572,24 @@ private fun SetsCard(
     FitBuddyCard {
         exercise.sets.forEach { set ->
             val selected = set.id == selectedSetId
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TouchTarget.minimum)
+                    .heightIn(min = TouchTarget.button)
+                    .clip(MaterialTheme.shapes.small)
                     .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
                     .clickable { onSelect(set.id) }
                     .padding(horizontal = Spacing.sm)
                     .testTag("set_row_${set.setNumber}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val done = set.status == SetStatus.COMPLETED
                 Text(
                     stringResource(R.string.workout_set_label, set.setNumber),
                     style = MaterialTheme.typography.titleSmall,
+                    color = if (selected || done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(end = Spacing.md),
                 )
-                val done = set.status == SetStatus.COMPLETED
                 Text(
                     if (done) {
                         setResultText(set, exercise.targets.measure, unit)
@@ -594,8 +628,12 @@ private fun SetsCard(
 
 @Composable
 private fun EntryPanel(state: ActiveWorkoutUiState, exercise: SessionExercise, viewModel: ActiveWorkoutViewModel) {
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth().testTag("entry_panel")) {
-        Column(Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        modifier = Modifier.fillMaxWidth().testTag("entry_panel"),
+    ) {
+        Column(Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             val set = state.selectedSet
             if (set == null) {
                 Text(stringResource(R.string.workout_all_done), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = Spacing.sm))
@@ -647,7 +685,7 @@ private fun EntryPanel(state: ActiveWorkoutUiState, exercise: SessionExercise, v
                         Text(stringResource(R.string.workout_mark_not_done))
                     }
                 }
-                Button(
+                PrimaryButton(
                     onClick = viewModel::completeSet,
                     enabled = viewModel.entryIsValid(),
                     modifier = Modifier.weight(1f).heightIn(min = TouchTarget.workoutControl).testTag("active_complete"),
@@ -674,19 +712,33 @@ private fun Stepper(
 ) {
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onStep(-1) }, modifier = Modifier.size(TouchTarget.minimum).testTag("${tag}_minus")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            FilledTonalIconButton(
+                onClick = { onStep(-1) },
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                modifier = Modifier.size(TouchTarget.minimum).testTag("${tag}_minus"),
+            ) {
                 Text("−", style = MaterialTheme.typography.headlineSmall)
             }
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
-                textStyle = MaterialTheme.typography.titleLarge,
+                textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                 modifier = Modifier.weight(1f).testTag("${tag}_value"),
             )
-            IconButton(onClick = { onStep(1) }, modifier = Modifier.size(TouchTarget.minimum).testTag("${tag}_plus")) {
+            FilledTonalIconButton(
+                onClick = { onStep(1) },
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                modifier = Modifier.size(TouchTarget.minimum).testTag("${tag}_plus"),
+            ) {
                 Text("+", style = MaterialTheme.typography.headlineSmall)
             }
         }

@@ -5,6 +5,7 @@ import com.fitbuddy.domain.progress.Measurement
 import com.fitbuddy.domain.progress.MeasurementType
 import com.fitbuddy.domain.progress.PersonalRecord
 import com.fitbuddy.domain.progress.SessionStats
+import com.fitbuddy.domain.progress.TrainedExercise
 import kotlinx.coroutines.flow.Flow
 
 /** Read-only view of finished workouts. Cancelled workouts never appear. */
@@ -14,6 +15,9 @@ interface HistoryRepository {
 
     /** Newest first; empty when the exercise was never done. */
     fun observeExerciseHistory(exerciseId: String): Flow<List<ExerciseSession>>
+
+    /** Exercises with completed sets in workouts started at or after [since]. */
+    fun observeTrainedExercises(since: Long): Flow<List<TrainedExercise>>
 
     /** Every record ever set, newest first. */
     fun observeRecords(): Flow<List<PersonalRecord>>

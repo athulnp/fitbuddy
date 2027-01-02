@@ -112,7 +112,7 @@ Added in M3 (schema version 2, `AutoMigration(1, 2)`): `exercise`.
 - Muscles, equipment and alternatives were list columns in v2; v4 moved them to join tables (see below). Ordered text (steps, mistakes, safety notes) belongs to one exercise and stays in columns. `ExerciseSeedTest` still checks every equipment ID and alternative ID against the real asset, so a bad edit fails the build before the foreign keys would reject it on a device.
 - Search and filters run in memory (`ExerciseSearch` in `:domain`) on `Dispatchers.Default`. A JVM test filters 5,000 exercises inside the 200 ms budget; the real catalogue has 329.
 - "Can be done at" means every required piece of equipment is available at that location (bodyweight always is).
-- Exercise illustrations are a front/back muscle map drawn with Compose `Canvas` from one shared shape table, so they cost no image files.
+- The body map (`BodyShapes.kt`, `BodyFigure.kt`, `MuscleMap.kt`) is drawn with Compose `Canvas` from corner points, so it costs no image files and stays sharp at any size. The outline is traced from the 3D presenter of the videos. Finding the muscle under a finger is plain Kotlin and unit tested. It serves the body map screen (`MuscleExplorerScreen`), the "Train a muscle" row on Home and Workouts, the exercise page, the "Muscles this week" card on Progress (`ProgressMath.muscleWeek`), and the focus-muscle choice in the profile and generator. Names beside or below the figure always offer the same choice, for screen readers and large fingers.
 
 Added in M4 (schema version 3, `AutoMigration(2, 3)`): `workout_plan`, `workout_day`, `workout_exercise`, `workout_schedule`.
 - A plan is intended training: named, with a split type (Full body, Push/Pull/Legs, Upper/Lower, Bro, A/B, Custom) and an optional location. New plans start with the split's default days, which the user can rename, reorder, duplicate or delete (1–7 days, up to 20 exercises each).
@@ -231,7 +231,7 @@ Versions are pinned in `gradle/libs.versions.toml`: Gradle 9.9.3, AGP 9.5.3 (bui
 ## 6. Assumptions (defaults chosen instead of blocking)
 
 1. One local user per device; no accounts.
-2. Dark theme only.
+2. Dark theme only. One accent colour for actions and progress; gold only for personal records. Every screen uses the shared parts in `core/designsystem/component`: one `PrimaryButton` per view, `SecondaryButton` for the rest, `ActionCard` for anything that opens something, `EmptyState` where content is missing. Checked at 1.3x text on a 352 dp wide screen.
 3. English only for the MVP; all strings are already in `strings.xml`.
 4. Weights stored in kg; default display unit is kg, switchable to lb.
 5. Application ID `com.fitbuddy`. Change it before the first Play upload if that ID is taken.

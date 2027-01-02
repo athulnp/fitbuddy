@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +27,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
@@ -113,7 +113,7 @@ fun BackupContent(
                     BackupCard {
                         SectionTitle(stringResource(R.string.backup_export_title))
                         BodyText(stringResource(R.string.backup_export_body))
-                        Button(
+                        PrimaryButton(
                             onClick = onExport,
                             enabled = idle,
                             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("backup_export"),
@@ -124,7 +124,7 @@ fun BackupContent(
                     BackupCard {
                         SectionTitle(stringResource(R.string.backup_restore_title))
                         BodyText(stringResource(R.string.backup_restore_body))
-                        OutlinedButton(
+                        SecondaryButton(
                             onClick = onOpen,
                             enabled = idle,
                             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("backup_open"),
@@ -184,7 +184,7 @@ private fun PreviewCard(summary: BackupSummary, enabled: Boolean, onMerge: () ->
 
         SectionTitle(stringResource(R.string.backup_merge_title))
         BodyText(stringResource(R.string.backup_merge_body))
-        Button(
+        PrimaryButton(
             onClick = onMerge,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("backup_merge"),
@@ -192,7 +192,7 @@ private fun PreviewCard(summary: BackupSummary, enabled: Boolean, onMerge: () ->
 
         SectionTitle(stringResource(R.string.backup_replace_title))
         BodyText(stringResource(R.string.backup_replace_body))
-        OutlinedButton(
+        SecondaryButton(
             onClick = onReplace,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("backup_replace"),

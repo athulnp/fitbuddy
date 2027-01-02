@@ -1,5 +1,8 @@
 package com.fitbuddy.feature.generator
 
+import com.fitbuddy.feature.library.ExerciseThumbnail
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,13 +17,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.PrimaryButton
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ChipGroup
@@ -53,6 +56,7 @@ import com.fitbuddy.domain.model.ExperienceLevel
 import com.fitbuddy.domain.model.FitnessGoal
 import com.fitbuddy.domain.model.MovementPattern
 import com.fitbuddy.domain.model.MuscleGroup
+import com.fitbuddy.feature.library.MusclePicker
 import com.fitbuddy.domain.model.WeightUnit
 import com.fitbuddy.domain.planner.ScheduleWarning
 import com.fitbuddy.domain.planner.WorkoutDuration
@@ -140,7 +144,7 @@ fun GeneratorScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
             item(key = "sessions") {
                 FormSection(stringResource(R.string.generator_sessions_title)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(
+                        SecondaryButton(
                             onClick = { viewModel.updateForm { it.copy(sessionsPerWeek = it.sessionsPerWeek - 1) } },
                             enabled = form.sessionsPerWeek > ProfileRules.DAYS_PER_WEEK.first,
                             modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("gen_sessions_minus"),
@@ -150,7 +154,7 @@ fun GeneratorScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f).padding(horizontal = Spacing.md).testTag("gen_sessions_value"),
                         )
-                        OutlinedButton(
+                        SecondaryButton(
                             onClick = { viewModel.updateForm { it.copy(sessionsPerWeek = it.sessionsPerWeek + 1) } },
                             enabled = form.sessionsPerWeek < ProfileRules.DAYS_PER_WEEK.last,
                             modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("gen_sessions_plus"),
@@ -182,17 +186,16 @@ fun GeneratorScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
             }
             item(key = "focus") {
                 FormSection(stringResource(R.string.generator_focus)) {
-                    ChipGroup(
+                    MusclePicker(
                         options = MuscleGroup.entries - MuscleGroup.FULL_BODY,
-                        isSelected = { it in form.focusMuscles },
-                        label = { stringResource(it.labelRes()) },
+                        selected = form.focusMuscles,
                         onToggle = { muscle -> viewModel.updateForm { it.copy(focusMuscles = it.focusMuscles.toggle(muscle)) } },
                         testTagPrefix = "gen_focus_",
                     )
                 }
             }
             item(key = "generate") {
-                Button(
+                PrimaryButton(
                     onClick = viewModel::generate,
                     enabled = !state.isGenerating && state.exercises.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("gen_generate"),
@@ -234,8 +237,9 @@ fun GeneratorScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
                             )
                             day.exercises.forEach { planned ->
                                 val exercise = state.exercises[planned.exerciseId]
-                                HorizontalDivider(Modifier.padding(vertical = Spacing.xs), color = MaterialTheme.colorScheme.outline)
+                                HorizontalDivider(Modifier.padding(vertical = Spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("gen_exercise_${planned.exerciseId}")) {
+                                    if (exercise != null) ExerciseThumbnail(exercise, Modifier.padding(end = Spacing.md).size(56.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(exercise?.name ?: planned.exerciseId, style = MaterialTheme.typography.titleSmall)
                                         Text(
@@ -309,12 +313,12 @@ fun GeneratorScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
                     }
                     item(key = "actions") {
                         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            OutlinedButton(
+                            SecondaryButton(
                                 onClick = viewModel::anotherVariation,
                                 enabled = !state.isGenerating && !state.isSaving,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("gen_variation"),
                             ) { Text(stringResource(R.string.generator_regenerate)) }
-                            Button(
+                            PrimaryButton(
                                 onClick = {
                                     val name = resources.getString(R.string.generator_plan_name, resources.getString(form.goal.labelRes()))
                                     viewModel.save(name, onSaved)

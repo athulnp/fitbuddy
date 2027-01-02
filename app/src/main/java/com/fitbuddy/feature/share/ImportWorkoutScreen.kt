@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fitbuddy.core.designsystem.component.PrimaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.FitBuddyCard
@@ -206,7 +206,7 @@ fun ImportWorkoutScreen(uri: String, onBack: () -> Unit, onSaved: (Long) -> Unit
                 item(key = "save_failed") { Text(stringResource(R.string.import_save_failed), color = MaterialTheme.colorScheme.error) }
             }
             item(key = "save") {
-                Button(
+                PrimaryButton(
                     onClick = { viewModel.save(onSaved) },
                     enabled = !state.saving,
                     modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("import_save"),

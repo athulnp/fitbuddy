@@ -1,6 +1,10 @@
 package com.fitbuddy.domain.progress
 
+import com.fitbuddy.domain.model.Difficulty
+import com.fitbuddy.domain.model.Exercise
 import com.fitbuddy.domain.model.Measure
+import com.fitbuddy.domain.model.MovementPattern
+import com.fitbuddy.domain.model.MuscleGroup
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
@@ -53,6 +57,39 @@ class ProgressTest {
         assertEquals(PeriodSummary(2, 22, 90 * 60_000, 1_500.0), ProgressMath.week(sessions, today, utc))
         assertEquals(1, ProgressMath.week(sessions, today, utc, weeksAgo = 1).workouts)
         assertEquals(3, ProgressMath.month(sessions, YearMonth.of(2026, 12), utc).workouts)
+    }
+
+    private fun exercise(id: String, main: Set<MuscleGroup>, helping: Set<MuscleGroup> = emptySet()) = Exercise(
+        id, id, "", main, helping, MovementPattern.entries.first(), Difficulty.entries.first(),
+        emptySet(), emptyList(), emptyList(), emptyList(), emptyList(),
+    )
+
+    @Test
+    fun `the muscle week adds up sets per main muscle and lists what is missing`() {
+        val catalog = listOf(
+            exercise("bench", setOf(MuscleGroup.CHEST), setOf(MuscleGroup.TRICEPS, MuscleGroup.SHOULDERS)),
+            exercise("fly", setOf(MuscleGroup.CHEST)),
+            exercise("dip", setOf(MuscleGroup.TRICEPS), setOf(MuscleGroup.CHEST)),
+            exercise("burpee", setOf(MuscleGroup.FULL_BODY)),
+            exercise("squat", setOf(MuscleGroup.QUADRICEPS)),
+        )
+        val today = LocalDate.parse("2026-12-18")
+        val trained = listOf(
+            TrainedExercise("bench", at("2026-12-14"), 3),
+            TrainedExercise("fly", at("2026-12-16"), 2),
+            TrainedExercise("dip", at("2026-12-16"), 4),
+            TrainedExercise("gone", at("2026-12-16"), 5), // No longer in the catalogue.
+            TrainedExercise("squat", at("2026-12-13"), 5), // The week before.
+        )
+        val week = ProgressMath.muscleWeek(trained, catalog, today, utc)
+        assertEquals(mapOf(MuscleGroup.CHEST to 5, MuscleGroup.TRICEPS to 4), week.sets)
+        assertEquals("a main muscle is not listed as helping too", setOf(MuscleGroup.SHOULDERS), week.helping)
+        assertTrue(MuscleGroup.QUADRICEPS in week.missing)
+        assertFalse(MuscleGroup.SHOULDERS in week.missing || MuscleGroup.FULL_BODY in week.missing)
+
+        val fullBody = ProgressMath.muscleWeek(listOf(TrainedExercise("burpee", at("2026-12-15"), 3)), catalog, today, utc)
+        assertTrue(fullBody.missing.isEmpty())
+        assertTrue(ProgressMath.muscleWeek(emptyList(), catalog, today, utc).isEmpty)
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.fitbuddy.domain.progress.Measurement
 import com.fitbuddy.domain.progress.MeasurementType
 import com.fitbuddy.domain.progress.PersonalRecord
 import com.fitbuddy.domain.progress.SessionStats
+import com.fitbuddy.domain.progress.TrainedExercise
 import com.fitbuddy.domain.repository.HistoryRepository
 import com.fitbuddy.domain.repository.MeasurementRepository
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,9 @@ class FakeHistoryRepository : HistoryRepository {
     val exerciseHistory = MutableStateFlow<Map<String, List<ExerciseSession>>>(emptyMap())
     val records = MutableStateFlow<List<PersonalRecord>>(emptyList())
 
+    val trained = MutableStateFlow<List<TrainedExercise>>(emptyList())
+
+    override fun observeTrainedExercises(since: Long): Flow<List<TrainedExercise>> = trained.map { list -> list.filter { it.startedAt >= since } }
     override fun observeCompletedSessions(): Flow<List<SessionStats>> = sessions
     override fun observeExerciseHistory(exerciseId: String): Flow<List<ExerciseSession>> = exerciseHistory.map { it[exerciseId].orEmpty() }
     override fun observeRecords(): Flow<List<PersonalRecord>> = records

@@ -1,5 +1,9 @@
 package com.fitbuddy.feature.onboarding
 
+import com.fitbuddy.feature.library.BodyView
+import com.fitbuddy.feature.library.BodySide
+import com.fitbuddy.domain.model.MuscleGroup
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +23,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +48,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.PrimaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.ChipGroup
@@ -101,12 +105,10 @@ private fun WelcomeStep(isSaving: Boolean, onStart: () -> Unit, onSkipAll: () ->
             .padding(horizontal = Spacing.screenGutter, vertical = Spacing.xxl),
         verticalArrangement = Arrangement.Bottom,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_nav_workouts),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = Spacing.lg),
-        )
+        // The body map sets the tone: this is what the app is about.
+        Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = Spacing.xl), contentAlignment = Alignment.Center) {
+            BodyView(BodySide.FRONT, setOf(MuscleGroup.CHEST, MuscleGroup.SHOULDERS, MuscleGroup.ABS, MuscleGroup.QUADRICEPS, MuscleGroup.BICEPS), Modifier.fillMaxHeight())
+        }
         Text(
             text = stringResource(R.string.onboarding_welcome_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -119,7 +121,7 @@ private fun WelcomeStep(isSaving: Boolean, onStart: () -> Unit, onSkipAll: () ->
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.xxl))
-        Button(
+        PrimaryButton(
             onClick = onStart,
             enabled = !isSaving,
             modifier = Modifier
@@ -229,7 +231,7 @@ private fun StepControls(
             enabled = !isSaving,
             modifier = Modifier.heightIn(min = TouchTarget.minimum).testTag("onboarding_skip"),
         ) { Text(stringResource(R.string.action_skip)) }
-        Button(
+        PrimaryButton(
             onClick = onNext,
             enabled = !isSaving,
             modifier = Modifier.heightIn(min = TouchTarget.workoutControl).testTag("onboarding_next"),

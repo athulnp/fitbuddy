@@ -103,7 +103,6 @@ class ExerciseMediaTest {
         composeRule.onNodeWithTag("nav_workouts").performClick()
         composeRule.onNodeWithTag("workouts_library").performClick()
         waitFor(hasTestTag("library_search"))
-        composeRule.onNodeWithTag("filter_video").performClick() // Show exercises without a video too.
         composeRule.onNodeWithTag("library_search").performTextInput(search)
         // The results follow the typing, and the exercise may be further down the list than fits on the screen.
         composeRule.waitUntil(timeoutMillis = 10_000) {

@@ -1,5 +1,17 @@
 package com.fitbuddy.feature.plans
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import com.fitbuddy.core.designsystem.component.SupportingText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -62,53 +73,39 @@ fun PlansScreen(onOpenGenerator: () -> Unit) {
         subtitle = stringResource(R.string.plans_subtitle),
         testTag = "screen_plans",
     ) {
+        // Without a plan there is nothing to schedule yet, so making one comes first.
+        val generator: LazyListScope.() -> Unit = {
+            item(key = "generator") {
+                ActionCard(
+                    title = stringResource(R.string.plans_generator_title),
+                    description = stringResource(R.string.generator_card_description),
+                    actionLabel = stringResource(R.string.generator_open),
+                    icon = R.drawable.ic_sparkle,
+                    onClick = onOpenGenerator,
+                    modifier = Modifier.testTag("plans_generator"),
+                )
+            }
+        }
+        if (state.options.isEmpty()) generator()
         item(key = "schedule") {
             FitBuddyCard {
                 SectionTitle(stringResource(R.string.plans_schedule_title))
-                Text(
-                    stringResource(if (state.options.isEmpty()) R.string.schedule_no_days else R.string.schedule_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                SupportingText(stringResource(if (state.options.isEmpty()) R.string.schedule_no_days else R.string.schedule_subtitle))
                 Spacer(Modifier.height(Spacing.sm))
                 DayOfWeek.entries.forEach { weekday ->
-                    val assigned = state.assignments[weekday]
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = TouchTarget.minimum)
-                            .clickable(enabled = state.options.isNotEmpty()) { picking = weekday }
-                            .testTag("schedule_${weekday.name}"),
-                    ) {
-                        val name = weekday.getDisplayName(TextStyle.FULL, Locale.getDefault())
-                        Text(
-                            if (weekday == today) "$name · ${stringResource(R.string.schedule_today)}" else name,
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Text(
-                            assigned?.label() ?: stringResource(R.string.schedule_rest),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (assigned == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                    WeekdayRow(weekday, state.assignments[weekday], weekday == today, enabled = state.options.isNotEmpty()) { picking = weekday }
                 }
             }
         }
         items(state.warnings, key = { it.toString() }) { warning ->
             FitBuddyCard(Modifier.testTag("schedule_warning")) {
-                Text(warning.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    Icon(painterResource(R.drawable.ic_info), contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Text(warning.text(), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
-        item(key = "generator") {
-            ActionCard(
-                title = stringResource(R.string.plans_generator_title),
-                description = stringResource(R.string.generator_card_description),
-                actionLabel = stringResource(R.string.generator_open),
-                onClick = onOpenGenerator,
-                modifier = Modifier.testTag("plans_generator"),
-            )
-        }
+        if (state.options.isNotEmpty()) generator()
     }
 
     val weekday = picking
@@ -123,6 +120,54 @@ fun PlansScreen(onOpenGenerator: () -> Unit) {
             },
             onDismiss = { picking = null },
         )
+    }
+}
+
+@Composable
+private fun WeekdayRow(weekday: DayOfWeek, assigned: ScheduleOption?, isToday: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(enabled = enabled, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .testTag("schedule_${weekday.name}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        Box(
+            Modifier.size(40.dp).background(if (isToday) colors.primary else colors.surfaceVariant, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                weekday.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isToday) colors.onPrimary else colors.onSurface,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            val name = weekday.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            Text(
+                if (isToday) "$name · ${stringResource(R.string.schedule_today)}" else name,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            Text(
+                assigned?.label() ?: stringResource(R.string.schedule_rest),
+                style = MaterialTheme.typography.titleSmall,
+                color = if (assigned == null) colors.onSurfaceVariant else colors.onSurface,
+            )
+        }
+        if (enabled) {
+            Icon(
+                painterResource(if (assigned == null) R.drawable.ic_add else R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 

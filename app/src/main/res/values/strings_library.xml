@@ -7,17 +7,9 @@
     <string name="library_clear_search">Clear</string>
     <string name="library_filters">Filters</string>
     <string name="library_filters_count">Filters (%1$d)</string>
-    <string name="library_hide_filters">Hide filters</string>
     <string name="library_clear_filters">Clear filters</string>
     <string name="library_filter_location">Can be done at</string>
-    <string name="library_filter_muscle">Main muscle</string>
-    <string name="library_filter_equipment">Uses equipment</string>
     <string name="library_filter_difficulty">Difficulty</string>
-    <string name="library_filter_video">Video</string>
-    <plurals name="library_show_without_video">
-        <item quantity="one">Show %1$d more without a video</item>
-        <item quantity="other">Show %1$d more without a video</item>
-    </plurals>
     <plurals name="library_result_count">
         <item quantity="one">%1$d exercise</item>
         <item quantity="other">%1$d exercises</item>
@@ -35,9 +27,6 @@
     <string name="exercise_back">Back</string>
     <string name="exercise_muscle_map_description">Muscle diagram. Main muscles: %1$s. Also works: %2$s.</string>
     <string name="exercise_none">none</string>
-    <string name="exercise_movement">Movement</string>
-    <string name="exercise_difficulty">Difficulty</string>
-    <string name="exercise_equipment">Equipment</string>
     <string name="exercise_available_at">Can be done at</string>
     <string name="exercise_available_nowhere">None of your locations have the equipment for this yet.</string>
     <string name="exercise_how_to">How to do it</string>
@@ -45,4 +34,41 @@
     <string name="exercise_safety">Safety</string>
     <string name="exercise_safety_disclaimer">General guidance, not medical advice. Stop if you feel sharp pain, dizziness or chest discomfort.</string>
     <string name="exercise_alternatives">Alternatives</string>
+    <string name="exercise_muscles">Muscles worked</string>
+    <string name="library_all_muscles">All</string>
+    <string name="library_also_works">Also works %1$s</string>
+    <string name="library_remove_filter">Remove filter: %1$s</string>
+    <plurals name="library_show_results">
+        <item quantity="one">Show %1$d exercise</item>
+        <item quantity="other">Show %1$d exercises</item>
+    </plurals>
+
+    <!-- Body map -->
+    <string name="muscles_title">Body map</string>
+    <string name="muscles_section">Train a muscle</string>
+    <string name="muscles_open_map">Body map</string>
+    <string name="muscles_hint">Tap a muscle or its name to see what it does and how to train it.</string>
+    <string name="muscles_full_body">Or train the full body</string>
+    <string name="muscle_see_exercises">See exercises</string>
+    <plurals name="muscles_see_all">
+        <item quantity="one">See %1$d</item>
+        <item quantity="other">See all %1$d</item>
+    </plurals>
+    <plurals name="muscles_helping">
+        <item quantity="one">%1$d more exercise also works it.</item>
+        <item quantity="other">%1$d more exercises also work it.</item>
+    </plurals>
+    <string name="muscle_about_chest">Pushes your arms forward and together.</string>
+    <string name="muscle_about_back">Pulls your arms towards you and keeps you upright.</string>
+    <string name="muscle_about_shoulders">Lifts your arms and presses overhead.</string>
+    <string name="muscle_about_biceps">Front of the upper arm. Bends your elbow.</string>
+    <string name="muscle_about_triceps">Back of the upper arm. Straightens your elbow.</string>
+    <string name="muscle_about_forearms">Grips, and moves your wrists.</string>
+    <string name="muscle_about_abs">Front of the belly. Bends you forward.</string>
+    <string name="muscle_about_core">Sides and lower back. Keeps your trunk steady and helps it turn.</string>
+    <string name="muscle_about_quadriceps">Front of the thigh. Straightens your knee.</string>
+    <string name="muscle_about_hamstrings">Back of the thigh. Bends your knee and drives your hips.</string>
+    <string name="muscle_about_glutes">Your seat. Drives your hips forward to stand, jump and climb.</string>
+    <string name="muscle_about_calves">Back of the lower leg. Pushes you up onto your toes.</string>
+    <string name="muscle_about_full_body">Many muscles working together in one exercise.</string>
 </resources>

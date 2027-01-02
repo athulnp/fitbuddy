@@ -1,5 +1,15 @@
 package com.fitbuddy.feature.progress
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import com.fitbuddy.core.designsystem.theme.RecordGold
+import com.fitbuddy.core.designsystem.component.StatTile
+import com.fitbuddy.core.designsystem.component.SupportingText
+import com.fitbuddy.core.designsystem.component.IconBadge
+import com.fitbuddy.core.designsystem.component.EmptyState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +34,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fitbuddy.core.designsystem.component.SecondaryButton
 import com.fitbuddy.R
 import com.fitbuddy.app.appContainer
 import com.fitbuddy.core.designsystem.component.BarChart
@@ -56,8 +66,11 @@ import com.fitbuddy.core.designsystem.component.FitBuddyScreen
 import com.fitbuddy.core.designsystem.component.FitBuddyTopBar
 import com.fitbuddy.core.designsystem.component.LineChart
 import com.fitbuddy.core.designsystem.component.SectionTitle
+import com.fitbuddy.core.designsystem.component.labelRes
+import com.fitbuddy.core.designsystem.theme.BodyMapColors
 import com.fitbuddy.core.designsystem.theme.Spacing
 import com.fitbuddy.core.designsystem.theme.TouchTarget
+import com.fitbuddy.domain.model.MuscleGroup
 import com.fitbuddy.domain.model.UserPreferences
 import com.fitbuddy.domain.model.WeightConversion
 import com.fitbuddy.domain.model.WeightUnit
@@ -65,6 +78,7 @@ import com.fitbuddy.domain.progress.ExerciseSession
 import com.fitbuddy.domain.progress.Measurement
 import com.fitbuddy.domain.progress.MeasurementType
 import com.fitbuddy.domain.progress.MeasurementUnit
+import com.fitbuddy.domain.progress.MuscleWeek
 import com.fitbuddy.domain.progress.PeriodSummary
 import com.fitbuddy.domain.progress.PersonalRecord
 import com.fitbuddy.domain.progress.ProgressMath
@@ -72,6 +86,9 @@ import com.fitbuddy.domain.progress.RecordType
 import com.fitbuddy.domain.progress.SeriesKind
 import com.fitbuddy.domain.progress.SessionStats
 import com.fitbuddy.domain.progress.SetPerformance
+import com.fitbuddy.feature.library.BodyPair
+import com.fitbuddy.feature.library.MuscleNames
+import com.fitbuddy.feature.library.labels
 import com.fitbuddy.feature.planner.formatWeightNumber
 import com.fitbuddy.feature.planner.unitLabel
 import com.fitbuddy.feature.planner.weightText
@@ -163,25 +180,59 @@ private fun measurementText(type: MeasurementType, value: Double, unit: WeightUn
 
 @Composable
 private fun SessionRow(session: SessionStats, unit: WeightUnit, onClick: () -> Unit) {
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = TouchTarget.minimum)
+            .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
+            .heightIn(min = 60.dp)
             .padding(vertical = Spacing.sm)
             .testTag("history_session_${session.sessionId}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Text(session.title ?: stringResource(R.string.progress_untitled_workout), style = MaterialTheme.typography.titleSmall)
-        Text(
-            stringResource(
-                R.string.progress_session_line,
-                dateOf(session.startedAt).format(longDate),
-                durationText(session.durationMillis),
-                pluralStringResource(R.plurals.progress_sets, session.completedSets, session.completedSets),
-            ) + if (session.volumeKg > 0) " · " + stringResource(R.string.progress_weight_lifted, massText(session.volumeKg, unit)) else "",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        IconBadge(R.drawable.ic_check, size = 40.dp)
+        Column(Modifier.weight(1f)) {
+            Text(session.title ?: stringResource(R.string.progress_untitled_workout), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(
+                    R.string.progress_session_line,
+                    dateOf(session.startedAt).format(longDate),
+                    durationText(session.durationMillis),
+                    pluralStringResource(R.plurals.progress_sets, session.completedSets, session.completedSets),
+                ) + if (session.volumeKg > 0) " · " + stringResource(R.string.progress_weight_lifted, massText(session.volumeKg, unit)) else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** The body map of this week: what was trained, how much, and what was not. */
+@Composable
+private fun MuscleWeekCard(week: MuscleWeek, onMuscle: (MuscleGroup) -> Unit) {
+    FitBuddyCard(Modifier.testTag("progress_muscles")) {
+        SectionTitle(stringResource(R.string.progress_muscles))
+        Column(Modifier.padding(top = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            // A full-body exercise lights the whole figure softly, so the muscles trained directly still stand out.
+            val direct = week.sets.keys - MuscleGroup.FULL_BODY
+            val helping = week.helping + (week.sets.keys - direct)
+            // The names below say the same, so the picture is left out for screen readers.
+            BodyPair(direct, Modifier.clearAndSetSemantics { }, helping, onMuscle)
+            if (week.isEmpty) {
+                SupportingText(stringResource(R.string.progress_muscles_none))
+            } else {
+                MuscleNames(stringResource(R.string.progress_muscles_trained), week.sets.keys, MaterialTheme.colorScheme.primary, onMuscle) { muscle ->
+                    val sets = week.sets.getValue(muscle)
+                    stringResource(muscle.labelRes()) + " · " + pluralStringResource(R.plurals.progress_sets, sets, sets)
+                }
+                if (week.helping.isNotEmpty()) MuscleNames(stringResource(R.string.progress_muscles_helped), week.helping, BodyMapColors.helping, onMuscle)
+                if (week.missing.isNotEmpty()) {
+                    SupportingText(stringResource(R.string.progress_muscles_missing, week.missing.labels()), Modifier.testTag("progress_muscles_missing"))
+                }
+            }
+        }
     }
 }
 
@@ -193,10 +244,11 @@ fun ProgressScreen(
     onOpenSession: (Long) -> Unit,
     onOpenExercise: (String) -> Unit,
     onOpenMeasurements: () -> Unit,
+    onOpenMuscle: (MuscleGroup) -> Unit,
 ) {
     val container = appContainer()
     val viewModel: ProgressViewModel = viewModel(
-        factory = ProgressViewModel.factory(container.historyRepository, container.measurementRepository, container.userPreferencesRepository),
+        factory = ProgressViewModel.factory(container.historyRepository, container.measurementRepository, container.exerciseRepository, container.userPreferencesRepository),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -204,15 +256,32 @@ fun ProgressScreen(
         if (state.isLoading) return@FitBuddyScreen
         if (!state.hasHistory) {
             item(key = "empty") {
-                FitBuddyCard(Modifier.testTag("progress_empty")) { Text(stringResource(R.string.progress_empty)) }
+                EmptyState(
+                    stringResource(R.string.progress_empty_title),
+                    stringResource(R.string.progress_empty),
+                    R.drawable.ic_nav_progress,
+                    Modifier.testTag("progress_empty"),
+                )
             }
         }
         item(key = "week") {
             FitBuddyCard(Modifier.testTag("progress_week")) {
                 SectionTitle(stringResource(R.string.progress_this_week))
-                Text(periodLine(state.thisWeek), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("progress_week_line"))
+                val line = periodLine(state.thisWeek)
+                Row(
+                    // Read out as one sentence instead of six loose words.
+                    Modifier.padding(vertical = Spacing.md).testTag("progress_week_line").clearAndSetSemantics { text = AnnotatedString(line) },
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    StatTile(state.thisWeek.workouts.toString(), stringResource(R.string.stat_workouts))
+                    StatTile(state.thisWeek.sets.toString(), stringResource(R.string.stat_sets))
+                    StatTile(durationText(state.thisWeek.durationMillis), stringResource(R.string.stat_time))
+                }
                 if (state.thisWeek.volumeKg > 0) {
-                    Text(stringResource(R.string.progress_weight_lifted, massText(state.thisWeek.volumeKg, state.weightUnit)))
+                    Text(
+                        stringResource(R.string.progress_weight_lifted, massText(state.thisWeek.volumeKg, state.weightUnit)),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
                 }
                 Text(
                     stringResource(R.string.progress_vs_last_week, pluralStringResource(R.plurals.progress_workouts, state.lastWeek.workouts, state.lastWeek.workouts)),
@@ -221,7 +290,8 @@ fun ProgressScreen(
                 )
             }
         }
-        item(key = "activity") {
+        if (state.hasHistory) item(key = "muscles") { MuscleWeekCard(state.muscles, onOpenMuscle) }
+        if (state.hasHistory) item(key = "activity") {
             FitBuddyCard {
                 SectionTitle(stringResource(R.string.progress_activity))
                 val total = state.weeks.sumOf { it.workouts }
@@ -255,28 +325,33 @@ fun ProgressScreen(
                 }
             }
         }
-        item(key = "records") {
+        if (state.hasHistory) item(key = "records") {
             FitBuddyCard(Modifier.testTag("progress_records")) {
                 SectionTitle(stringResource(R.string.progress_records))
                 if (state.records.isEmpty()) {
                     Text(stringResource(R.string.progress_records_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 state.records.forEach { record ->
-                    Column(
+                    Row(
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = TouchTarget.minimum)
+                            .clip(MaterialTheme.shapes.small)
                             .clickable { onOpenExercise(record.exerciseId) }
-                            .padding(vertical = Spacing.xs)
+                            .heightIn(min = 60.dp)
                             .testTag("record_${record.id}"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
-                        Text(record.exerciseName, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            stringResource(R.string.record_line, recordLabel(record.type), recordValue(record, state.weightUnit)) +
-                                " · " + dateOf(record.achievedAt).format(shortDate),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        IconBadge(R.drawable.ic_trophy, size = 40.dp, container = RecordGold.copy(alpha = 0.16f), tint = RecordGold)
+                        Column(Modifier.weight(1f)) {
+                            Text(record.exerciseName, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                recordLabel(record.type) + " · " + dateOf(record.achievedAt).format(shortDate),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(recordValue(record, state.weightUnit), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -287,7 +362,8 @@ fun ProgressScreen(
                 val entries = state.bodyWeight
                 val latest = entries.lastOrNull()
                 if (latest == null) {
-                    Text(stringResource(R.string.progress_body_weight_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SupportingText(stringResource(R.string.progress_body_weight_none))
+                    Spacer(Modifier.height(Spacing.md))
                 } else {
                     val weightLabel = unitLabel(state.weightUnit)
                     LineChart(
@@ -301,7 +377,7 @@ fun ProgressScreen(
                         testTag = "progress_weight_chart",
                     )
                 }
-                OutlinedButton(
+                SecondaryButton(
                     onClick = onOpenMeasurements,
                     modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("progress_measurements"),
                 ) { Text(stringResource(R.string.progress_measurements)) }
@@ -312,7 +388,7 @@ fun ProgressScreen(
                 FitBuddyCard(Modifier.testTag("progress_recent")) {
                     SectionTitle(stringResource(R.string.progress_recent))
                     state.recentSessions.forEachIndexed { index, session ->
-                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         SessionRow(session, state.weightUnit) { onOpenSession(session.sessionId) }
                     }
                     TextButton(onClick = onOpenHistory, modifier = Modifier.testTag("progress_all_history")) {
@@ -392,9 +468,9 @@ private fun DayCell(date: LocalDate, worked: Boolean, today: Boolean, selected: 
     Box(
         Modifier
             .fillMaxSize()
-            .then(if (worked) Modifier.background(MaterialTheme.colorScheme.primaryContainer, CircleShape) else Modifier)
+            .then(if (worked) Modifier.background(MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
             .then(
-                if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                 else if (today) Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape) else Modifier,
             )
             .clickable(onClick = onClick)
@@ -405,7 +481,7 @@ private fun DayCell(date: LocalDate, worked: Boolean, today: Boolean, selected: 
         Text(
             date.dayOfMonth.toString(),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (worked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            color = if (worked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -431,7 +507,7 @@ fun HistoryListScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit) {
                 }
                 items(sessions, key = { it.sessionId }) { session ->
                     SessionRow(session, unit.weightUnit) { onOpenSession(session.sessionId) }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -595,7 +671,7 @@ fun MeasurementsScreen(onBack: () -> Unit) {
                             testTag = "measurement_chart",
                         )
                     }
-                    OutlinedButton(
+                    SecondaryButton(
                         onClick = { adding = true },
                         modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget.minimum).testTag("measurement_add"),
                     ) { Text(stringResource(R.string.progress_add_entry)) }
