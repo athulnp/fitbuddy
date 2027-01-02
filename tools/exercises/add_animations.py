@@ -25,7 +25,7 @@ INDEX = os.path.join(DEMOS, "index.json")
 DONE = os.path.join(HERE, "animations.txt")
 CREDIT = "FitBuddy (3D animation)"
 THUMB_SIZE = (216, 192)  # The shape of the picture in lists.
-THUMB_FRAMES = {"EX040": 20, "EX062": 24, "EX178": 41, "EX264": 26, "EX313": 20}  # Clips that run forwards only: the frame to take the list picture from.
+THUMB_FRAMES = {"EX040": 20, "EX062": 24, "EX063": 2, "EX064": 13, "EX066": 4, "EX082": 12, "EX178": 41, "EX264": 26, "EX282": 6, "EX287": 24, "EX313": 20}  # Clips that run forwards only: the frame to take the list picture from.
 
 
 def done():

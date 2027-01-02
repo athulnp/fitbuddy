@@ -20,6 +20,7 @@ import com.fitbuddy.domain.model.NewLocation
 import com.fitbuddy.testing.TestAppState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -37,10 +38,21 @@ class ExerciseLibraryTest {
 
     private val withVideo by lazy { clipIds.size }
 
+    /** Every exercise ships with a clip, so one has its clip taken away: any with a name that finds nothing else. */
+    private val withoutVideo by lazy {
+        exercises.first { one -> exercises.none { it.id != one.id && it.name.contains(one.name, ignoreCase = true) } }
+    }
+
     @Before
     fun setUp() {
         TestAppState.reset(onboardingCompleted = true)
+        TestAppState.container.bundledDemos.overrides = mapOf(withoutVideo.id to null)
         composeRule.setContent { FitBuddyTheme { FitBuddyApp() } }
+    }
+
+    @After
+    fun tearDown() {
+        TestAppState.container.bundledDemos.overrides = emptyMap()
     }
 
     private fun waitForTag(tag: String) = composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -117,16 +129,12 @@ class ExerciseLibraryTest {
         composeRule.onNodeWithTag("filter_video").performClick()
         waitForCount(withVideo)
 
-        // Any exercise that only has a drawing, with a name that finds nothing else.
-        val drawingOnly = exercises.first { one ->
-            one.id !in clipIds && exercises.none { it.id != one.id && it.name.contains(one.name, ignoreCase = true) }
-        }
-        composeRule.onNodeWithTag("library_search").performTextInput(drawingOnly.name)
+        composeRule.onNodeWithTag("library_search").performTextInput(withoutVideo.name)
         waitForCount(0)
         waitForTag("library_show_all")
         composeRule.onNodeWithTag("library_show_all").performClick()
         waitForCount(1)
-        composeRule.onNodeWithTag("exercise_${drawingOnly.id}").assertIsDisplayed()
+        composeRule.onNodeWithTag("exercise_${withoutVideo.id}").assertIsDisplayed()
     }
 
     @Test

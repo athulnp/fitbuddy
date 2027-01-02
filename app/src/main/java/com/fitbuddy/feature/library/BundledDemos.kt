@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
 import android.view.TextureView
+import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -97,6 +98,11 @@ class BundledDemoRepository(private val assets: AssetManager) {
     private var index: Map<String, BundledDemo>? = null
     private val thumbs = LruCache<String, ImageBitmap>(MAX_THUMBS)
 
+    /** Replaces what ships for some exercises (null: nothing), to test the fallbacks: every exercise has a clip. */
+    @VisibleForTesting
+    @Volatile
+    var overrides: Map<String, BundledDemo?> = emptyMap()
+
     suspend fun demo(exerciseId: String): BundledDemo? = index()[exerciseId]
 
     /** Exercises demonstrated on video. */
@@ -106,6 +112,9 @@ class BundledDemoRepository(private val assets: AssetManager) {
         index ?: withContext(Dispatchers.IO) {
             BundledDemos.parse(assets.open(BundledDemos.INDEX).bufferedReader().use { it.readText() })
         }.also { index = it }
+    }.let { shipped ->
+        val replaced = overrides
+        if (replaced.isEmpty()) shipped else (shipped + replaced).mapNotNull { (id, demo) -> demo?.let { id to it } }.toMap()
     }
 
     suspend fun drawings(exerciseId: String, count: Int): List<ImageBitmap> =

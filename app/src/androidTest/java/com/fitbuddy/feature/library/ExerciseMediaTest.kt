@@ -53,19 +53,22 @@ class ExerciseMediaTest {
     /** Not a playable MP4: checksum matches, but the player rejects it, which must fall back cleanly. */
     private val brokenVideo = ByteArray(2_000) { (it % 251).toByte() }
 
-    // Chosen from the catalogue: which exercises have a clip changes as more are made.
-    private val plain by lazy { exercise { it == null } }
-    private val drawn by lazy { exercise { it != null && !it.clip && it.drawings > 0 } }
+    // Every exercise ships with a clip, so the fallbacks are tested on two that have theirs taken away.
+    private val demos get() = TestAppState.container.bundledDemos
+    private val plain by lazy { exercise("EX063") }
+    private val drawn by lazy { exercise("EX090") }
 
-    private fun exercise(matching: (BundledDemo?) -> Boolean): Exercise = runBlocking {
-        val container = TestAppState.container
-        container.exerciseRepository.observeExercises().first { it.isNotEmpty() }.sortedBy { it.id }
-            .first { matching(container.bundledDemos.demo(it.id)) }
+    private fun exercise(id: String): Exercise = runBlocking {
+        TestAppState.container.exerciseRepository.observeExercises().first { it.isNotEmpty() }.first { it.id == id }
     }
 
     @Before
     fun setUp() {
         TestAppState.reset(onboardingCompleted = true)
+        demos.overrides = emptyMap()
+        val drawings = runBlocking { demos.demo(drawn.id) }!!.copy(clip = false, clipCredit = null)
+        assertTrue("${drawn.id} has drawings", drawings.drawings > 0)
+        demos.overrides = mapOf(plain.id to null, drawn.id to drawings)
         server.files["/manifest.json"] = """
             {"version": 1, "exercises": [{"exerciseId": "${plain.id}", "media": [
               {"type": "ANIMATED_WEBP", "path": "ex/demo.webp", "mimeType": "image/webp", "sizeBytes": ${webp.size}, "version": 1, "sha256": "${TestHttpServer.sha256(webp)}"},
@@ -83,6 +86,7 @@ class ExerciseMediaTest {
 
     @After
     fun tearDown() {
+        demos.overrides = emptyMap()
         TestAppState.container.mediaBaseUrlOverride = null
         runBlocking { media.clearAll() }
         server.close()
@@ -101,7 +105,10 @@ class ExerciseMediaTest {
         waitFor(hasTestTag("library_search"))
         composeRule.onNodeWithTag("filter_video").performClick() // Show exercises without a video too.
         composeRule.onNodeWithTag("library_search").performTextInput(search)
-        waitFor(hasTestTag("exercise_$id"))
+        // The results follow the typing, and the exercise may be further down the list than fits on the screen.
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            runCatching { composeRule.onNodeWithTag("library_list").performScrollToNode(hasTestTag("exercise_$id")) }.isSuccess
+        }
         composeRule.onNodeWithTag("exercise_$id").performClick()
         waitFor(hasTestTag("demo_card"))
     }

@@ -3,7 +3,7 @@
 | Content | Source | Author | Licence |
 |---|---|---|---|
 | `assets/demos/drawings`, ink thumbnails, steps of EX071–EX306 | [everkinetic/data](https://github.com/everkinetic/data) | Everkinetic, started by Greg Priday | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Other `assets/demos/clips` and photo thumbnails | [wger.de](https://wger.de) exercise videos | Goulart | CC BY-SA 4.0 |
+| Other `assets/demos/clips` and photo thumbnails (none at present: every exercise is in `animations.txt`) | [wger.de](https://wger.de) exercise videos | Goulart | CC BY-SA 4.0 |
 | Clips and photo thumbnails of the exercises in `tools/exercises/animations.txt` | FitBuddy, rendered with Blender from [MakeHuman/MPFB](https://static.makehumancommunity.org/mpfb.html) bodies, skins, hair and shoes | Assets by the MakeHuman community | Assets are CC0 1.0; the renders are FitBuddy's own |
 | Texts of EX001–EX070 and EX307–EX329, animated figure | FitBuddy | | |
 
